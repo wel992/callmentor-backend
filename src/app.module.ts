@@ -5,6 +5,8 @@ import { dataSourceOptions } from './mysqlDataSource';
 import { UserModule } from '@/module/user/user.module';
 import { SessionModule } from './module/login/login.module';
 import { OrderModule } from './module/order/order.module';
+import { APP_GUARD } from '@nestjs/core';
+import { GlobalGuard } from './base/guard/global.guard';
 
 const mysqlTypeDynamicOrmModule: DynamicModule = TypeOrmModule.forRoot({
     ...dataSourceOptions,
@@ -41,6 +43,11 @@ const jwtModule = JwtModule.register({
         jwtModule,
     ],
     controllers: [],
-    providers: [],
+    providers: [
+        {
+            provide: APP_GUARD,
+            useClass: GlobalGuard,
+        },
+    ],
 })
 export class AppModule {}
