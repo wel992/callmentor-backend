@@ -28,9 +28,9 @@ export class loginController {
      */
     @Post('/login')
     async login(@Body() loginBodyObj: loginDto) {
-        // const { username, password } = loginBodyObj;
+        const { username, password } = loginBodyObj;
         Logger.log(loginBodyObj);
-        // if (!loginBodyObj) throw new BadRequestException();
+        if (!username) throw new BadRequestException('lululalalalalala');
         return {
             name: this.loginService.create(loginBodyObj),
             token: await this.jwtService.signAsync({
