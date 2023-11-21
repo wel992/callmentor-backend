@@ -1,7 +1,8 @@
 import { registerAs } from '@nestjs/config';
-const devConfig = registerAs<Configurations>('development', () => ({}));
-const prodConfig = registerAs<Configurations>('production', () => ({}));
-const testConfig = registerAs<Configurations>('test', () => ({}));
+
+const devConfig = registerAs<Configurations>(process.env.NODE_ENV, () => ({}));
+const prodConfig = registerAs<Configurations>(process.env.NODE_ENV, () => ({}));
+const testConfig = registerAs<Configurations>(process.env.NODE_ENV, () => ({}));
 
 const configObjMap = {
     development: devConfig,
