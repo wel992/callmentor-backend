@@ -10,6 +10,7 @@ import { GlobalGuard } from './base/guard/global.guard';
 import { CustomHttpExceptionFilter } from './base/exception-filter/custom-http-exception/custom-http-exception.filter';
 import { CommonResInterceptor } from './base/interceptor/common-response.interceptor';
 import { ConfigModule } from '@nestjs/config';
+import envConfigObj from './config/config';
 
 const mysqlTypeDynamicOrmModule: DynamicModule = TypeOrmModule.forRoot({
     ...dataSourceOptions,
@@ -49,7 +50,8 @@ const jwtModule = JwtModule.register({
          * Config Global Registration:
          */
         ConfigModule.forRoot({
-            // validationOptions: {},
+            load: [envConfigObj],
+            isGlobal: true,
         }),
 
         /**
