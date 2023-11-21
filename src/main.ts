@@ -1,4 +1,3 @@
-import { CommonResInterceptor } from './base/interceptor/common-response.interceptor';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
@@ -22,8 +21,6 @@ async function bootstrap() {
         .build();
     const document = SwaggerModule.createDocument(app, config);
     SwaggerModule.setup('doc', app, document);
-
-    app.useGlobalInterceptors(new CommonResInterceptor<object>());
 
     /**
      * Launch

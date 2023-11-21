@@ -3,18 +3,30 @@ import {
     NestInterceptor,
     ExecutionContext,
     CallHandler,
+    HttpStatus,
 } from '@nestjs/common';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
-export interface Response<T> {
+type DataType = object | any[];
+
+interface OKResponse<T> {
     data: T;
     msg?: string;
 }
 
 @Injectable()
-export class CommonResInterceptor<T> implements NestInterceptor<T, Response<T>> {
-    intercept(context: ExecutionContext, next: CallHandler<T>): Observable<Response<T>> {
-        return next.handle().pipe(map(data => ({ data, msg: 'Succeed!' })));
+export class CommonResInterceptor
+    implements NestInterceptor<DataType, OKResponse<DataType>>
+{
+    intercept(
+        context: ExecutionContext,
+        next: CallHandler<DataType>
+    ): Observable<OKResponse<DataType>> | Promise<Observable<OKResponse<DataType>>> {
+        return next
+            .handle()
+            .pipe(
+                map(data => ({ code: HttpStatus.OK.toString(), msg: 'Succeed!', data }))
+            );
     }
 }

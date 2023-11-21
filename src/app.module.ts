@@ -5,9 +5,10 @@ import { dataSourceOptions } from './mysqlDataSource';
 import { UserModule } from '@/module/user/user.module';
 import { SessionModule } from './module/login/login.module';
 import { OrderModule } from './module/order/order.module';
-import { APP_FILTER, APP_GUARD } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { GlobalGuard } from './base/guard/global.guard';
 import { CustomHttpExceptionFilter } from './base/exception-filter/custom-http-exception/custom-http-exception.filter';
+import { CommonResInterceptor } from './base/interceptor/common-response.interceptor';
 
 const mysqlTypeDynamicOrmModule: DynamicModule = TypeOrmModule.forRoot({
     ...dataSourceOptions,
@@ -30,9 +31,10 @@ const jwtModule = JwtModule.register({
 /**
  * TODO:
  *  1. Interceptor: 可拦截 200 OK 返回结果，或者做logger等
- *  2. Filter： 拦截其他300重定向,以及400 500错误返回结果
- *  3. Guard： 拦截权限
- *  4. Pipe： 拦截处理Controller入参
+ *  2. Filter： 拦截其他300重定向,以及400 500错误返回结果 (已完成)
+ *  3. Guard： 拦截权限 （还有一些模板代码未完成）
+ *  4. Pipe： 拦截处理Controller入参，安装validator
+ *  5. configModule：统一的nestjs config方式，底层是dotenv
  *  其中：Interceptor和Pipe等纯函数，官方建议使用Rxjs
  */
 @Module({
@@ -52,6 +54,10 @@ const jwtModule = JwtModule.register({
         {
             provide: APP_FILTER,
             useClass: CustomHttpExceptionFilter,
+        },
+        {
+            provide: APP_INTERCEPTOR,
+            useClass: CommonResInterceptor,
         },
     ],
 })
