@@ -28,6 +28,13 @@ const [mainMysql] = envConfigObj()?.mysql;
 @Module({
     imports: [
         /**
+         * Feature Modules below:
+         */
+        UserModule,
+        SessionModule,
+        OrderModule,
+
+        /**
          * Config Global Registration:
          */
         ConfigModule.forRoot({
@@ -38,19 +45,12 @@ const [mainMysql] = envConfigObj()?.mysql;
         /**
          * TypeOrm Global Registration with the first MySQL Data Source
          */
-        TypeOrmModule.forRoot(mainMysql),
+        ...envConfigObj()?.mysql.map(config => TypeOrmModule.forRoot(config)),
 
         /**
          * Jwt Global Registration
          */
         JwtModule.register(envConfigObj().jwt),
-
-        /**
-         * Feature Modules below:
-         */
-        UserModule,
-        SessionModule,
-        OrderModule,
     ],
     providers: [
         {

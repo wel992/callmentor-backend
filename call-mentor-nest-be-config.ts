@@ -34,18 +34,22 @@ const devConfig = (): Configurations => ({
  * Production Environment Configuration
  * @returns configuration for Production environment
  */
-const prodConfig = () => ({});
+const prodConfig = (): Configurations => ({});
 
 /**
  * Test Environment Configuration
  * @returns configuration for Test environment
  */
-const testConfig = () => ({});
+const testConfig = (): Configurations => ({});
 
 /**
  * Type of Configuration Object
  */
 export interface Configurations {
+    /**
+     * It probably has multiple mysql database source,
+     * so here it should be an array contain many pieces of configuration object
+     */
     mysql?: TypeOrmModuleOptions[];
     jwt?: JwtModuleOptions;
 }
