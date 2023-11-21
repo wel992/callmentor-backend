@@ -1,7 +1,6 @@
-import { DynamicModule, Module } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { dataSourceOptions } from './mysqlDataSource';
 import { UserModule } from '@/module/user/user.module';
 import { SessionModule } from './module/login/login.module';
 import { OrderModule } from './module/order/order.module';
@@ -10,27 +9,14 @@ import { GlobalGuard } from './base/guard/global.guard';
 import { CustomHttpExceptionFilter } from './base/exception-filter/custom-http-exception/custom-http-exception.filter';
 import { CommonResInterceptor } from './base/interceptor/common-response.interceptor';
 import { ConfigModule } from '@nestjs/config';
-import envConfigObj from './config/config';
+import { envConfigObj } from '@/../call-mentor-nest-be-config';
 
-const mysqlTypeDynamicOrmModule: DynamicModule = TypeOrmModule.forRoot({
-    ...dataSourceOptions,
-    autoLoadEntities: true,
-});
-
-const jwtModule = JwtModule.register({
-    secret: 'string',
-    global: true,
-    signOptions: {
-        expiresIn: '7d',
-    },
-});
+const [mainMysql] = envConfigObj()?.mysql;
 
 /**
  * Module按照业务（功能）模块分，需要什么业务建什么模块，
  * 不按照数据库或者领域模块分，数据库划分靠entity
- */
-
-/**
+ *
  * TODO:
  *  1. Interceptor: 可拦截 200 OK 返回结果，或者做logger等
  *  2. Filter： 拦截其他300重定向,以及400 500错误返回结果 (已完成)
@@ -42,11 +28,6 @@ const jwtModule = JwtModule.register({
 @Module({
     imports: [
         /**
-         * MySQL Data Source Global Registration
-         */
-        mysqlTypeDynamicOrmModule,
-
-        /**
          * Config Global Registration:
          */
         ConfigModule.forRoot({
@@ -55,14 +36,22 @@ const jwtModule = JwtModule.register({
         }),
 
         /**
-         * Modules below:
+         * TypeOrm Global Registration with the first MySQL Data Source
+         */
+        TypeOrmModule.forRoot(mainMysql),
+
+        /**
+         * Jwt Global Registration
+         */
+        JwtModule.register(envConfigObj().jwt),
+
+        /**
+         * Feature Modules below:
          */
         UserModule,
         SessionModule,
         OrderModule,
-        jwtModule,
     ],
-    controllers: [],
     providers: [
         {
             provide: APP_GUARD,
