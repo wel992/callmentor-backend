@@ -9,6 +9,7 @@ import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { GlobalGuard } from './base/guard/global.guard';
 import { CustomHttpExceptionFilter } from './base/exception-filter/custom-http-exception/custom-http-exception.filter';
 import { CommonResInterceptor } from './base/interceptor/common-response.interceptor';
+import { ConfigModule } from '@nestjs/config';
 
 const mysqlTypeDynamicOrmModule: DynamicModule = TypeOrmModule.forRoot({
     ...dataSourceOptions,
@@ -39,7 +40,21 @@ const jwtModule = JwtModule.register({
  */
 @Module({
     imports: [
+        /**
+         * MySQL Data Source Global Registration
+         */
         mysqlTypeDynamicOrmModule,
+
+        /**
+         * Config Global Registration:
+         */
+        ConfigModule.forRoot({
+            // validationOptions: {},
+        }),
+
+        /**
+         * Modules below:
+         */
         UserModule,
         SessionModule,
         OrderModule,

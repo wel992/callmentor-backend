@@ -36,6 +36,9 @@ describe('UserService', () => {
             .compile();
 
         service = module.get<UserService>(UserService);
+
+        Logger.debug(`Env Now: ${process.env.NODE_ENV}`);
+        Logger.debug(`Env Now: ${process.env.NODE_ENV}`);
     });
 
     afterAll(() => {
