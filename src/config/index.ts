@@ -19,11 +19,12 @@ export const envConfigObj = (): Configurations => ({
             username: process.env.DATABASE_USER || 'root',
             password: process.env.DATABASE_PASSWORD || '123',
             database: process.env.DATABASE_NAME || 'call_mentor',
-            entities: [__dirname + '/../entity/*.entity{.ts,.js}'],
-            synchronize: false,
+            synchronize: process.env.DATABASE_SYNCHRONIZE === 'true',
             dropSchema: process.env.DATABASE_DROP_SCHEMA === 'true',
+            entities: [__dirname + '/../entity/*.entity{.ts,.js}'],
             migrations: [__dirname + '/../migrations/**/*{.ts,.js}'],
             migrationsTableName: 'custom_migration_table',
+            autoLoadEntities: true,
             logging: ((): LoggerOptions => {
                 if (process.env.DATABASE_LOGGING === 'all') return 'all';
                 if (['true', 'false'].includes(process.env.DATABASE_LOGGING))
@@ -33,7 +34,6 @@ export const envConfigObj = (): Configurations => ({
                     val.trim()
                 ) as LogLevel[];
             })(),
-            autoLoadEntities: true,
         },
     ],
     jwt: {

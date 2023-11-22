@@ -8,7 +8,6 @@ import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { GlobalGuard } from './base/guard/global.guard';
 import { CustomHttpExceptionFilter } from './base/exception-filter/custom-http-exception/custom-http-exception.filter';
 import { CommonResInterceptor } from './base/interceptor/common-response.interceptor';
-import { ConfigModule } from '@nestjs/config';
 import { envConfigObj } from '@/config';
 
 /**
@@ -23,6 +22,8 @@ import { envConfigObj } from '@/config';
  *  5. configModule：统一的nestjs config方式，底层是dotenv
  *  其中：Interceptor和Pipe等纯函数，官方建议使用Rxjs
  */
+// console.log(envConfigObj().mysql);
+
 @Module({
     imports: [
         /**
@@ -35,10 +36,10 @@ import { envConfigObj } from '@/config';
         /**
          * Config Global Registration:
          */
-        ConfigModule.forRoot({
-            load: [envConfigObj],
-            isGlobal: true,
-        }),
+        // ConfigModule.forRoot({
+        //     load: [envConfigObj],
+        //     isGlobal: true,
+        // }),
 
         /**
          * TypeOrm Global Registration with the first MySQL Data Source
