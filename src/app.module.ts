@@ -9,9 +9,7 @@ import { GlobalGuard } from './base/guard/global.guard';
 import { CustomHttpExceptionFilter } from './base/exception-filter/custom-http-exception/custom-http-exception.filter';
 import { CommonResInterceptor } from './base/interceptor/common-response.interceptor';
 import { ConfigModule } from '@nestjs/config';
-import { envConfigObj } from '@/../call-mentor-nest-be-config';
-
-const [mainMysql] = envConfigObj()?.mysql;
+import { envConfigObj } from '@/config';
 
 /**
  * Module按照业务（功能）模块分，需要什么业务建什么模块，

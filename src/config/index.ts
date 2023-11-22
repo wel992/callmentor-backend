@@ -9,8 +9,8 @@ const devConfig = (): Configurations => ({
     mysql: [
         {
             type: 'mysql',
-            host: 'localhost',
-            port: 3306,
+            host: process.env.host || 'localhost',
+            port: parseInt(process.env.port, 10) || 3306,
             username: 'lalala',
             password: '123',
             database: 'Lalala',
