@@ -1,46 +1,37 @@
 import { JwtModuleOptions } from '@nestjs/jwt';
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
+import 'dotenv/config';
 
 /**
- * Development Environment Configuration
- * @returns configuration for development environment
+ * Environment Configuration
+ * @returns configuration for environment
  */
-const devConfig = (): Configurations => ({
+export const envConfigObj = (): Configurations => ({
     mysql: [
         {
             type: 'mysql',
-            host: process.env.host || 'localhost',
-            port: parseInt(process.env.port, 10) || 3306,
-            username: 'lalala',
-            password: '123',
-            database: 'Lalala',
-            // entities: [userEntity],
-            synchronize: true,
+            host: process.env.DATABASE_HOST || 'localhost',
+            port: parseInt(process.env.DATABASE_PORT, 10) || 3306,
+            username: process.env.DATABASE_USER,
+            password: process.env.DATABASE_PASSWORD,
+            database: process.env.DATABASE_NAME,
+            entities: [__dirname + '/../entity/*.entity{.ts,.js}'],
+            synchronize: false,
+            migrations: [__dirname + '/../migrations/**/*{.ts,.js}'],
+            migrationsTableName: 'custom_migration_table',
             logging: true,
             autoLoadEntities: true,
         },
     ],
 
     jwt: {
-        secret: 'string',
+        secret: process.env.JWT_SECRET,
         global: true,
         signOptions: {
             expiresIn: '7d',
         },
     },
 });
-
-/**
- * Production Environment Configuration
- * @returns configuration for Production environment
- */
-const prodConfig = (): Configurations => ({});
-
-/**
- * Test Environment Configuration
- * @returns configuration for Test environment
- */
-const testConfig = (): Configurations => ({});
 
 /**
  * Type of Configuration Object
@@ -53,17 +44,6 @@ export interface Configurations {
     mysql?: TypeOrmModuleOptions[];
     jwt?: JwtModuleOptions;
 }
-
-/**
- * Select an ENV based on "process.env.NODE_ENV",
- * and return a correct configuration object corresponding to "process.env.NODE_ENV"
- */
-const configObjMap: Record<string, () => Configurations> = {
-    development: devConfig,
-    production: prodConfig,
-    test: testConfig,
-};
-export const envConfigObj = configObjMap[process.env.NODE_ENV];
 
 /**
  * Export an NODE_ENV name

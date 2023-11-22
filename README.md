@@ -45,6 +45,15 @@ $ pnpm run start:dev
 $ pnpm run start:prod
 ```
 
+## Typeorm Migration
+
+```bash
+# Create migration when changing entities
+$ pnpm run typeorm:<env> migration:generate src/migrations/<migrationName>
+
+# Run Migration
+$ pnpm run typeorm:<env> migration:run
+
 ## Test
 
 ```bash
