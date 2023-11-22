@@ -1,6 +1,10 @@
 import { JwtModuleOptions } from '@nestjs/jwt';
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
-import 'dotenv/config';
+import { config } from 'dotenv';
+import * as path from 'path';
+import { LogLevel, LoggerOptions } from 'typeorm';
+
+config({ path: path.resolve(`.env.${process.env.CURRENT_ENV}`) });
 
 /**
  * Environment Configuration
@@ -12,20 +16,28 @@ export const envConfigObj = (): Configurations => ({
             type: 'mysql',
             host: process.env.DATABASE_HOST || 'localhost',
             port: parseInt(process.env.DATABASE_PORT, 10) || 3306,
-            username: process.env.DATABASE_USER,
-            password: process.env.DATABASE_PASSWORD,
-            database: process.env.DATABASE_NAME,
+            username: process.env.DATABASE_USER || 'root',
+            password: process.env.DATABASE_PASSWORD || '123',
+            database: process.env.DATABASE_NAME || 'call_mentor',
             entities: [__dirname + '/../entity/*.entity{.ts,.js}'],
             synchronize: false,
+            dropSchema: process.env.DATABASE_DROP_SCHEMA === 'true',
             migrations: [__dirname + '/../migrations/**/*{.ts,.js}'],
             migrationsTableName: 'custom_migration_table',
-            logging: true,
+            logging: ((): LoggerOptions => {
+                if (process.env.DATABASE_LOGGING === 'all') return 'all';
+                if (['true', 'false'].includes(process.env.DATABASE_LOGGING))
+                    return process.env.DATABASE_LOGGING === 'true';
+
+                return process.env.DATABASE_LOGGING.split(',').map(val =>
+                    val.trim()
+                ) as LogLevel[];
+            })(),
             autoLoadEntities: true,
         },
     ],
-
     jwt: {
-        secret: process.env.JWT_SECRET,
+        secret: process.env.JWT_SECRET || 'call_mentor_123456',
         global: true,
         signOptions: {
             expiresIn: '7d',
@@ -46,13 +58,13 @@ export interface Configurations {
 }
 
 /**
- * Export an NODE_ENV name
+ * Export an CURRENT_ENV name
  */
-export const envStatus = process.env.NODE_ENV;
+export const envStatus = process.env.CURRENT_ENV;
 
 /**
  * Export ENV Assertions
  */
-export const IS_DEV = process.env.NODE_ENV === 'development';
-export const IS_PROD = process.env.NODE_ENV === 'production';
-export const IS_TEST = process.env.NODE_ENV === 'test';
+export const IS_DEV = process.env.CURRENT_ENV === 'development';
+export const IS_PROD = process.env.CURRENT_ENV === 'production';
+export const IS_TEST = process.env.CURRENT_ENV === 'test';
