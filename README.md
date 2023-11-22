@@ -53,6 +53,18 @@ $ pnpm run typeorm:<env> migration:generate src/migrations/<migrationName>
 
 # Run Migration
 $ pnpm run typeorm:<env> migration:run
+```
+
+## Env Template
+
+```
+DATABASE_USER=root
+DATABASE_PASSWORD=<YOUR_PASSWORD>
+DATABASE_HOST=localhost
+DATABASE_NAME=call-mentor
+DATABASE_PORT=3306
+JWT_SECRET=<CAN_BE_ANYTHING_YOU_LIKE>
+```
 
 ## Test
 
