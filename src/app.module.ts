@@ -9,6 +9,7 @@ import { GlobalGuard } from './base/guard/global.guard';
 import { CustomHttpExceptionFilter } from './base/exception-filter/custom-http-exception/custom-http-exception.filter';
 import { CommonResInterceptor } from './base/interceptor/common-response.interceptor';
 import { envConfigObj } from '@/config';
+import { MentorModule } from '@/module/mentor/mentor.module';
 
 /**
  * Module按照业务（功能）模块分，需要什么业务建什么模块，
@@ -32,6 +33,7 @@ import { envConfigObj } from '@/config';
         UserModule,
         SessionModule,
         OrderModule,
+        MentorModule,
 
         /**
          * Config Global Registration:
