@@ -4,7 +4,11 @@ import { config } from 'dotenv';
 import * as path from 'path';
 import { LogLevel, LoggerOptions } from 'typeorm';
 
-config({ path: path.resolve(`.env.${process.env.CURRENT_ENV}`) });
+config({
+    path: path.resolve(
+        `.env${process.env.CURRENT_ENV ? `.${process.env.CURRENT_ENV}` : ''}`
+    ),
+});
 
 /**
  * Environment Configuration
@@ -26,13 +30,12 @@ export const envConfigObj = (): Configurations => ({
             migrationsTableName: 'custom_migration_table',
             autoLoadEntities: true,
             logging: ((): LoggerOptions => {
-                if (process.env.DATABASE_LOGGING === 'all') return 'all';
-                if (['true', 'false'].includes(process.env.DATABASE_LOGGING))
-                    return process.env.DATABASE_LOGGING === 'true';
+                const database_logging = process.env.DATABASE_LOGGING ?? 'log';
+                if (database_logging === 'all') return 'all';
+                if (['true', 'false'].includes(database_logging))
+                    return database_logging === 'true';
 
-                return process.env.DATABASE_LOGGING.split(',').map(val =>
-                    val.trim()
-                ) as LogLevel[];
+                return database_logging.split(',').map(val => val.trim()) as LogLevel[];
             })(),
         },
     ],
