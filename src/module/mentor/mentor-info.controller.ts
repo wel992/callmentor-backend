@@ -1,40 +1,62 @@
-import { BadRequestException, Controller, Post } from '@nestjs/common';
-import { mentorCRUD } from './mentor.interfaces';
+import {
+    BadRequestException,
+    Controller,
+    Get,
+    Inject,
+    Logger,
+    ParseArrayPipe,
+    Post,
+    Query,
+} from '@nestjs/common';
+import { IMentorCRUD, mentorCRUD } from './mentor.interfaces';
 // import { CreateMentorInfoDto } from './dto/create-mentor-info.dto';
 // import { UpdateMentorInfoDto } from './dto/update-mentor-info.dto';
 // import { MentorInfoService } from './mentor-info.service';
 
-@Controller('mentor')
+@Controller('mentors')
 export class MentorInfoController {
-    constructor() {}
-    // constructor(private readonly mentorInfoCRUDService: mentorCRUD) {}
+    constructor(
+        @Inject(mentorCRUD)
+        private readonly mentorInfoCRUDService: IMentorCRUD
+    ) {}
 
-    @Post('/get-cards')
-    getMentorCardInfoByMentorIDs() {
-        throw new BadRequestException();
+    @Get('/brief-info')
+    getMentorCardInfoByMentorIDs(
+        @Query(
+            'id',
+            new ParseArrayPipe({
+                items: String,
+                exceptionFactory: err => {
+                    throw new BadRequestException('lululala');
+                },
+            })
+        )
+        ids: string[]
+    ) {
+        return this.mentorInfoCRUDService.getMentorBriefInfo(ids);
     }
 
-    @Post('/get-service-types')
-    getServiceTypesByMentorIDs() {
-        throw new BadRequestException();
-    }
-
-    @Post('/get-detail')
+    @Post('/detail-info')
     getDetailedMentorByID() {
         throw new BadRequestException();
     }
 
-    @Post('/get-price-range')
+    @Post('/service-types')
+    getServiceTypesByMentorIDs() {
+        throw new BadRequestException();
+    }
+
+    @Post('/price-range')
     getPriceRangeByMentorIDs() {
         throw new BadRequestException();
     }
 
-    @Post('/get-locations')
+    @Post('/locations')
     getLocationsByMentorIDs() {
         throw new BadRequestException();
     }
 
-    @Post('/get-industries')
+    @Post('/industries')
     getIndustriesByMentorIDs() {
         throw new BadRequestException();
     }
