@@ -6,10 +6,11 @@ import { SessionModule } from './module/login/login.module';
 import { OrderModule } from './module/order/order.module';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { GlobalGuard } from './base/guard/global.guard';
-import { CustomHttpExceptionFilter } from './base/exception-filter/custom-http-exception/custom-http-exception.filter';
+import { CustomHttpExceptionFilter } from './base/exception/filter/custom-http-exception/custom-http-exception.filter';
 import { CommonResInterceptor } from './base/interceptor/common-response.interceptor';
 import { envConfigObj } from '@/config';
 import { MentorModule } from '@/module/mentor/mentor.module';
+import { ValidatorErrorExceptionFilter } from './base/exception/filter/validator-error-exception/validator-error-exception.filter';
 
 /**
  * Module按照业务（功能）模块分，需要什么业务建什么模块，
@@ -61,6 +62,10 @@ import { MentorModule } from '@/module/mentor/mentor.module';
         {
             provide: APP_FILTER,
             useClass: CustomHttpExceptionFilter,
+        },
+        {
+            provide: APP_FILTER,
+            useClass: ValidatorErrorExceptionFilter,
         },
         {
             provide: APP_INTERCEPTOR,

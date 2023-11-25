@@ -1,11 +1,9 @@
-export const mentorCRUD = 'mentorCRUD';
+export const mentorCRUD = 'mentor-CRUD';
 export interface IMentorCRUD {
-    getMentorBriefInfo(mentorIDs: string[]): {
+    getMentorBriefInfo(mentorIDs: number[]): {
         ccc: string;
     };
-    getMentorDetailInfo(mentorID: string): {
+    getMentorDetailInfo(mentorID: number): {
         bbb: string;
     };
 }
-
-export interface mentorService extends IMentorCRUD {}

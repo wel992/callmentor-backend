@@ -1,17 +1,18 @@
 import { Module } from '@nestjs/common';
-import { MentorInfoController } from './mentor-info.controller';
-import { mentorCRUDService } from './mentor-crud.service';
+import { MentorControllerPublic } from './mentor.controller';
+import { mentorCRUDService } from './service/mentor-crud.service';
 import { mentorCRUD } from './mentor.interfaces';
+import { MentorByConditionService } from './service/mentor-conditional.service';
 
 @Module({
-    controllers: [MentorInfoController],
+    controllers: [MentorControllerPublic],
     providers: [
         {
             provide: mentorCRUD,
             useClass: mentorCRUDService,
         },
+        MentorByConditionService,
     ],
-    // exports: [mentorCRUDService],
-    // providers: [],
+    exports: [mentorCRUD],
 })
 export class MentorModule {}

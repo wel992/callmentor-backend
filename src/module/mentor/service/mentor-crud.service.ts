@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { IMentorCRUD } from './mentor.interfaces';
+import { IMentorCRUD } from '../mentor.interfaces';
 
 @Injectable()
 export class mentorCRUDService implements IMentorCRUD {
-    getMentorBriefInfo(mentorIDs: string[]) {
+    getMentorBriefInfo(mentorIDs: number[]) {
         return { ccc: 'lslaala' };
     }
-    getMentorDetailInfo(mentorID: string) {
+    getMentorDetailInfo(mentorID: number) {
         return { bbb: 'lalalal' };
     }
 }
