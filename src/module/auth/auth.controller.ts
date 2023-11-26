@@ -1,0 +1,65 @@
+import { Controller, Post, Body, Inject, UseGuards } from '@nestjs/common';
+import { AuthService } from './auth.service';
+import { LoginDto } from './dto/login.dto';
+import { SignupDto } from './dto/signup.dto';
+import { JwtService } from '@nestjs/jwt';
+import { AuthGuard } from '@nestjs/passport';
+import { CurrentUser } from '@/decorators/currentUser.decorator';
+import { User } from '@/entity/user.entity';
+import { OneTimePasswordReqDto } from './dto/oneTimePasswordReq.dto';
+import { TokenInfoDto } from './dto/tokenInfo.dto';
+
+/**
+ * TODO: Restful抽象为Session，也就是登录登出
+ */
+@Controller('auth')
+export class AuthController {
+    constructor(
+        private readonly authService: AuthService,
+        @Inject(JwtService) private readonly jwtService: JwtService
+    ) {}
+
+    /**
+     * login
+     * @param LoginDto
+     * @returns token obj
+     */
+    @UseGuards(AuthGuard('local'))
+    @Post('/login')
+    async login(@Body() loginDto: LoginDto, @CurrentUser() user: User) {
+        const tokenInfo: TokenInfoDto = {
+            id: user.id,
+        };
+        return {
+            token: await this.jwtService.signAsync(tokenInfo),
+        };
+    }
+
+    /**
+     * signup
+     * @param LoginDto
+     * @returns token obj
+     */
+    @Post('/signup')
+    async signup(@Body() signupDto: SignupDto) {
+        const user = await this.authService.signup(signupDto);
+        return {
+            token: await this.jwtService.signAsync({
+                user: {
+                    id: user.id,
+                },
+            }),
+        };
+    }
+
+    /**
+     * send one time password
+     * @param oneTimePasswordReqDto
+     * @returns token obj
+     */
+    @Post('/sendOneTimePassword')
+    async sendOneTimePassword(@Body() oneTimePasswordReqDto: OneTimePasswordReqDto) {
+        await this.authService.sendOneTimePassword(oneTimePasswordReqDto);
+        return 'success';
+    }
+}

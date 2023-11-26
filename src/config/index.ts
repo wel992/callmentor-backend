@@ -3,6 +3,7 @@ import { TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { config } from 'dotenv';
 import * as path from 'path';
 import { LogLevel, LoggerOptions } from 'typeorm';
+import { MailerOptions } from '@nestjs-modules/mailer';
 
 config({
     path: path.resolve(
@@ -46,6 +47,17 @@ export const envConfigObj = (): Configurations => ({
             expiresIn: '7d',
         },
     },
+    email: {
+        transport: {
+            host: process.env.EMAIL_HOST,
+            port: 465,
+            secure: true,
+            auth: {
+                user: process.env.EMAIL,
+                pass: process.env.EMAIL_PASSWORD,
+            },
+        },
+    },
 });
 
 /**
@@ -58,6 +70,7 @@ export interface Configurations {
      */
     mysql?: TypeOrmModuleOptions[];
     jwt?: JwtModuleOptions;
+    email?: MailerOptions;
 }
 
 /**

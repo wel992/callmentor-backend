@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UserModule } from '@/module/user/user.module';
-import { SessionModule } from './module/login/login.module';
+import { AuthModule } from './module/auth/auth.module';
 import { OrderModule } from './module/order/order.module';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { GlobalGuard } from './base/guard/global.guard';
@@ -10,6 +10,7 @@ import { CustomHttpExceptionFilter } from './base/exception-filter/custom-http-e
 import { CommonResInterceptor } from './base/interceptor/common-response.interceptor';
 import { envConfigObj } from '@/config';
 import { MentorModule } from '@/module/mentor/mentor.module';
+import { MailerModule } from '@nestjs-modules/mailer';
 
 /**
  * Module按照业务（功能）模块分，需要什么业务建什么模块，
@@ -31,7 +32,7 @@ import { MentorModule } from '@/module/mentor/mentor.module';
          * Feature Modules below:
          */
         UserModule,
-        SessionModule,
+        AuthModule,
         OrderModule,
         MentorModule,
 
@@ -52,6 +53,7 @@ import { MentorModule } from '@/module/mentor/mentor.module';
          * Jwt Global Registration
          */
         JwtModule.register(envConfigObj().jwt),
+        MailerModule.forRoot(envConfigObj().email),
     ],
     providers: [
         {
