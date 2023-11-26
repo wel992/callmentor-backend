@@ -58,6 +58,13 @@ export class AuthService {
 
     async signup(signupDto: SignupDto): Promise<User> {
         const { email, password, oneTimePassword } = signupDto;
+        // check if email is already registered
+        const tryGetUser = await this.userRepo.findOne({
+            where: { email },
+        });
+        if (tryGetUser) {
+            throw new BadRequestException('Email already used!');
+        }
         const oneTimePasswords = await this.oneTimePasswordRepo.find({
             where: {
                 email,
