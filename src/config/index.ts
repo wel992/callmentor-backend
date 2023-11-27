@@ -29,6 +29,7 @@ export const envConfigObj = (): Configurations => ({
             migrations: [__dirname + '/../migrations/**/*{.ts,.js}'],
             migrationsTableName: 'custom_migration_table',
             autoLoadEntities: true,
+            poolSize: 10,
             logging: ((): LoggerOptions => {
                 const database_logging = process.env.DATABASE_LOGGING ?? 'log';
                 if (database_logging === 'all') return 'all';

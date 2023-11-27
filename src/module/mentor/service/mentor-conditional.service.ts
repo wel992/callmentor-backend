@@ -1,33 +1,78 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { Injectable } from '@nestjs/common';
-import { IsArray, IsNotEmpty, Length } from 'class-validator';
+import { User } from '@/entity/user.entity';
+import { Injectable, Optional } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { ArrayMaxSize, IsArray, IsInt, IsPositive } from 'class-validator';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class MentorByConditionService {
-    getFiltersByMentorIDs(mentorIDs: number[]): Partial<FilterDTO> {
+    constructor(
+        @Optional()
+        @InjectRepository(User)
+        private readonly userRepo: Repository<User>
+    ) {}
+
+    /**
+     * @TODO:
+     * Connect user and filters entity and get filters
+     * @param mentorIDs
+     * @returns Filters Object
+     */
+    getFiltersByMentorIDs(mentorIDs: number[]): FilterDataDTO {
         return {
-            serviceTypes: ['interview'],
+            serviceTypes: [{ id: 1, prompt: 'str' }],
+            locations: [],
+            industries: [],
+            priceRange: [1, 3],
         };
     }
-    getMentorsByFilters(filters: FilterDTO): number[] {
-        return [1, 2];
+
+    /**
+     * Return Mentors By conditional filters
+     * @param filters
+     * @returns
+     */
+    getMentorsByFilters(filters: FilterArgsDTO): number[] {
+        // const { serviceTypes, priceRange, locations, industries } = filters;
+        // this.userRepo.find({ where: [] });
+        return [...Object.values(filters)];
     }
 }
 
-export class FilterDTO {
+export class FilterArgsDTO {
     @IsArray()
-    @Length(0)
-    readonly serviceTypes?: string[];
+    @IsInt({ each: true })
+    @IsPositive({ each: true })
+    readonly serviceTypes: number[];
+
+    /**
+     * Not ids but actual price ranges
+     */
+    @IsArray()
+    @ArrayMaxSize(2)
+    // @IsInt({ each: true })
+    @IsPositive({ each: true })
+    readonly priceRange: [number, number];
 
     @IsArray()
-    // @Length(0)
-    readonly priceRange?: [number, number];
+    @IsInt({ each: true })
+    @IsPositive({ each: true })
+    readonly locations: number[];
 
     @IsArray()
-    @Length(0)
-    readonly locations?: string[];
+    @IsInt({ each: true })
+    @IsPositive({ each: true })
+    readonly industries: number[];
+}
 
-    @IsArray()
-    @Length(0)
-    readonly industries?: string[];
+interface FilterData {
+    id: number;
+    prompt: string;
+}
+export class FilterDataDTO {
+    readonly serviceTypes: FilterData[];
+    readonly priceRange: number[];
+    readonly locations: FilterData[];
+    readonly industries: FilterData[];
 }

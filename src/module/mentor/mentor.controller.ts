@@ -7,42 +7,18 @@ import {
     ParseArrayPipe,
     Post,
     Query,
-    UsePipes,
-    ValidationPipe,
-    ValidationError,
-    BadRequestException,
 } from '@nestjs/common';
 import { IMentorCRUD, mentorCRUD } from './mentor.interfaces';
 import {
-    FilterDTO,
+    FilterArgsDTO,
     MentorByConditionService,
 } from './service/mentor-conditional.service';
-import { ValidatorErrorException } from '@/base/exception/validator-error-exception';
 
 @Controller('mentors')
-@UsePipes(
-    new ValidationPipe({
-        exceptionFactory(errObjs) {
-            const newErrObjs = errObjs.reduce((currErrStrArr, errObj) => {
-                const newErrArr = [];
-                for (const key in errObj.constraints) {
-                    newErrArr.push(`${errObj.constraints[key]}`);
-                }
-                return currErrStrArr.concat(newErrArr);
-            }, [] as string[]);
-            throw new ValidatorErrorException(newErrObjs);
-        },
-        transform: true,
-        enableDebugMessages: true,
-        // disableErrorMessages: false,
-        // skipUndefinedProperties: true,
-    })
-)
 export class MentorControllerPublic {
     constructor(
         @Inject(mentorCRUD)
         private readonly mentorInfoCRUDService: IMentorCRUD,
-        // @Inject(MentorByConditionService)
         private readonly mentorByCondition: MentorByConditionService
     ) {}
 
@@ -80,7 +56,7 @@ export class MentorControllerPublic {
     @Get('/filtered')
     getMentorsByFilters(
         @Body()
-        filters: FilterDTO
+        filters: FilterArgsDTO
     ) {
         console.log('lalala');
 

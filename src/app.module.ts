@@ -1,16 +1,18 @@
-import { Module } from '@nestjs/common';
+import { Module, ValidationPipe } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UserModule } from '@/module/user/user.module';
 import { SessionModule } from './module/login/login.module';
 import { OrderModule } from './module/order/order.module';
-import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { GlobalGuard } from './base/guard/global.guard';
 import { CustomHttpExceptionFilter } from './base/exception/filter/custom-http-exception/custom-http-exception.filter';
 import { CommonResInterceptor } from './base/interceptor/common-response.interceptor';
 import { envConfigObj } from '@/config';
 import { MentorModule } from '@/module/mentor/mentor.module';
 import { ValidatorErrorExceptionFilter } from './base/exception/filter/validator-error-exception/validator-error-exception.filter';
+import { ValidatorErrorException } from './base/exception/validator-error-exception';
+import { ConfigModule } from '@nestjs/config';
 
 /**
  * Module按照业务（功能）模块分，需要什么业务建什么模块，
@@ -39,10 +41,10 @@ import { ValidatorErrorExceptionFilter } from './base/exception/filter/validator
         /**
          * Config Global Registration:
          */
-        // ConfigModule.forRoot({
-        //     load: [envConfigObj],
-        //     isGlobal: true,
-        // }),
+        ConfigModule.forRoot({
+            load: [envConfigObj],
+            isGlobal: true,
+        }),
 
         /**
          * TypeOrm Global Registration with the first MySQL Data Source
@@ -70,6 +72,23 @@ import { ValidatorErrorExceptionFilter } from './base/exception/filter/validator
         {
             provide: APP_INTERCEPTOR,
             useClass: CommonResInterceptor,
+        },
+        {
+            provide: APP_PIPE,
+            useFactory: () =>
+                new ValidationPipe({
+                    exceptionFactory(errObjs) {
+                        return new ValidatorErrorException(
+                            errObjs.reduce((currErrStrArr, errObj) => {
+                                return currErrStrArr.concat(
+                                    Object.values(errObj.constraints)
+                                );
+                            }, [] as string[])
+                        );
+                    },
+                    transform: true,
+                    enableDebugMessages: true,
+                }),
         },
     ],
 })
