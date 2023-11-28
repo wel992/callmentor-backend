@@ -3,7 +3,6 @@ import {
     CreateDateColumn,
     DeleteDateColumn,
     Entity,
-    JoinColumn,
     ManyToOne,
     PrimaryGeneratedColumn,
     UpdateDateColumn,
@@ -16,13 +15,12 @@ export class Service {
     @PrimaryGeneratedColumn()
     id: number;
 
-    @ManyToOne(() => User)
-    @JoinColumn({ name: 'userId' })
-    userId: number;
+    @ManyToOne(() => User, { createForeignKeyConstraints: false })
+    // @JoinColumn({})
+    user: User;
 
-    @ManyToOne(() => ServiceType)
-    @JoinColumn({ name: 'serviceTypeId' })
-    serviceTypeId: number;
+    @ManyToOne(() => ServiceType, { createForeignKeyConstraints: false })
+    serviceType: ServiceType;
 
     @Column()
     description: string;

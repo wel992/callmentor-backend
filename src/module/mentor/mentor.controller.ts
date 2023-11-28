@@ -41,7 +41,7 @@ export class MentorControllerPublic {
     }
 
     @Get('/filters')
-    getFiltersByMentorIDs(
+    async getFiltersByMentorIDs(
         @Query(
             'id',
             new ParseArrayPipe({
@@ -50,17 +50,18 @@ export class MentorControllerPublic {
         )
         ids: number[]
     ) {
-        return this.mentorByCondition.getFiltersByMentorIDs(ids);
+        const retData = await this.mentorByCondition.getFiltersByMentorIDs(ids);
+        return retData;
     }
 
     @Get('/filtered')
-    getMentorsByFilters(
+    async getMentorsByFilters(
         @Body()
         filters: FilterArgsDTO
     ) {
         console.log('lalala');
 
-        return this.mentorByCondition.getMentorsByFilters(filters);
+        return await this.mentorByCondition.getMentorsByFilters(filters);
     }
 }
 
