@@ -15,7 +15,7 @@ import { TokenInfoDto } from './dto/tokenInfo.dto';
 @Controller('auth')
 export class AuthController {
     constructor(
-        private readonly authService: AuthService,
+        @Inject(AuthService) private readonly authService: AuthService,
         @Inject(JwtService) private readonly jwtService: JwtService
     ) {}
 

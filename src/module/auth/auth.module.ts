@@ -6,9 +6,11 @@ import { User } from '@/entity/user.entity';
 import { OneTimePassword } from '@/entity/oneTimePassword.entity';
 import { LocalStorage } from './local.strategy';
 import { JwtStorage } from './jwt.strategy';
+import { UserRole } from '@/entity/userRole.entity';
+import { Permission } from '@/entity/permission.entity';
 
 @Module({
-    imports: [TypeOrmModule.forFeature([User, OneTimePassword])],
+    imports: [TypeOrmModule.forFeature([User, OneTimePassword, UserRole, Permission])],
     controllers: [AuthController],
     providers: [AuthService, LocalStorage, JwtStorage],
 })

@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { LoginDto } from './dto/login.dto';
 import { InjectRepository } from '@nestjs/typeorm';
-import { MoreThanOrEqual, Repository } from 'typeorm';
+import { In, MoreThanOrEqual, Repository } from 'typeorm';
 import { User } from '@/entity/user.entity';
 import { compareSync, hashSync } from 'bcryptjs';
 import { SignupDto } from './dto/signup.dto';
@@ -16,6 +16,7 @@ import { OneTimePasswordReqDto } from './dto/oneTimePasswordReq.dto';
 import * as moment from 'moment';
 import { MailerService } from '@nestjs-modules/mailer';
 import { TokenInfoDto } from './dto/tokenInfo.dto';
+import { Permission } from '@/entity/permission.entity';
 
 @Injectable()
 export class AuthService {
@@ -24,6 +25,9 @@ export class AuthService {
 
     @InjectRepository(OneTimePassword)
     private oneTimePasswordRepo: Repository<OneTimePassword>;
+
+    @InjectRepository(Permission)
+    private permissionRepo: Repository<Permission>;
 
     @Inject(MailerService)
     private readonly mailerService: MailerService;
@@ -119,6 +123,24 @@ export class AuthService {
             throw new UnauthorizedException('wrong token');
         }
         return existUser;
+    }
+
+    async getByUserRoleIds(userRoleIds: number[]): Promise<any> {
+        const permissions = await this.permissionRepo.find({
+            where: { userRoleId: In(userRoleIds) },
+        });
+        const actions = ['Create', 'Update', 'Read', 'Delete'];
+        const retVal = {};
+        for (const permission of permissions) {
+            const entity = permission.entity;
+            if (!retVal[entity]) {
+                retVal[entity] = {};
+            }
+            for (const action of actions) {
+                retVal[entity][action] ||= permission[`can${action}`];
+            }
+        }
+        return retVal;
     }
 
     private generateOneTimePassword(): string {

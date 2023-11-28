@@ -5,7 +5,10 @@ import {
     CreateDateColumn,
     UpdateDateColumn,
     DeleteDateColumn,
+    JoinTable,
+    ManyToMany,
 } from 'typeorm';
+import { UserRole } from './userRole.entity';
 
 @Entity()
 export class User {
@@ -23,6 +26,10 @@ export class User {
 
     @Column()
     lastName: string;
+
+    @ManyToMany(() => UserRole)
+    @JoinTable()
+    userRoles: UserRole[];
 
     @Column({ default: () => '0' })
     isSuperadmin: boolean;
