@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
+import { Mentor } from '@/entity/mentor.entity';
 import { Service } from '@/entity/service.entity';
 import { PartialUser, User } from '@/entity/user.entity';
 import { Injectable, Optional } from '@nestjs/common';
@@ -9,18 +10,15 @@ import { Between, In, Repository } from 'typeorm';
 @Injectable()
 export class MentorByConditionService {
     constructor(
-        @Optional()
         @InjectRepository(Service)
         private readonly serviceRepo: Repository<Service>,
 
-        @Optional()
-        @InjectRepository(User)
-        private readonly userRepo: Repository<User>
+        @InjectRepository(Mentor)
+        private readonly mentorRepo: Repository<Mentor>
     ) {}
 
     /**
-     * @TODO:
-     * Connect user and filters entity and get filters
+     *
      * @param mentorIDs
      * @returns Filters Object
      */
@@ -40,16 +38,16 @@ export class MentorByConditionService {
         ];
 
         // Remove duplicates and Get the service types of these mentors totally
-        const resultMap = new Map<number, FilterData>();
+        const serviceTypeResultMap = new Map<number, FilterData>();
         serviceEntities.forEach(
             ({ serviceType }) =>
-                !resultMap.has(serviceType.id) &&
-                resultMap.set(serviceType.id, {
+                !serviceTypeResultMap.has(serviceType.id) &&
+                serviceTypeResultMap.set(serviceType.id, {
                     id: serviceType.id,
                     prompt: serviceType.name,
                 })
         );
-        const retServiceTypes = Array.from(resultMap.values());
+        const retServiceTypes = Array.from(serviceTypeResultMap.values());
 
         console.log('retServiceTypes', retServiceTypes);
 
@@ -68,10 +66,32 @@ export class MentorByConditionService {
         //         }, {})
         // );
 
+        const mentorEntities = await this.mentorRepo.find({
+            select: {
+                field: { id: true, name: true },
+                company: { id: true, name: true },
+            },
+            relations: { field: true, company: true },
+            where: { user: { id: In(mentorIDs) } },
+        });
+
+        const industriesResultMap = new Map<number, FilterData>();
+        mentorEntities.forEach(
+            ({ field }) =>
+                !industriesResultMap.has(field.id) &&
+                industriesResultMap.set(field.id, {
+                    id: field.id,
+                    prompt: field.name,
+                })
+        );
+        const retIndustries = Array.from(industriesResultMap.values());
+
+        console.log('retIndustries', retIndustries);
+
         return {
             serviceTypes: retServiceTypes,
             priceRange: priceRange,
-            industries: [],
+            industries: retIndustries,
             locations: [],
         };
     }

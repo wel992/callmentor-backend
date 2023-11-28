@@ -7,9 +7,12 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { Service } from '@/entity/service.entity';
 import { ServiceType } from '@/entity/service-type.entity';
 import { User } from '@/entity/user.entity';
+import { Field } from '@/entity/field.entity';
+import { Company } from '@/entity/company.entity';
+import { Mentor } from '@/entity/mentor.entity';
 
 @Module({
-    imports: [TypeOrmModule.forFeature([Service, ServiceType])],
+    imports: [TypeOrmModule.forFeature([Service, Mentor])],
     controllers: [MentorControllerPublic],
     providers: [
         {

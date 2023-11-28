@@ -4,6 +4,8 @@ import {
     DeleteDateColumn,
     Entity,
     JoinColumn,
+    JoinTable,
+    ManyToMany,
     ManyToOne,
     OneToOne,
     PrimaryGeneratedColumn,
@@ -14,7 +16,7 @@ import { Field } from './field.entity';
 import { Company } from './company.entity';
 
 /**
- * 从业者所在领域
+ * 从业者(导师)
  */
 @Entity()
 export class Mentor {
@@ -25,12 +27,18 @@ export class Mentor {
     @JoinColumn()
     user: User;
 
-    @ManyToOne(() => Field, { createForeignKeyConstraints: false })
+    @ManyToMany(() => Field, (field: Field) => field.mentor, {
+        createForeignKeyConstraints: false,
+    })
+    @JoinTable({ name: 'mentor_field' })
     field: Field;
 
     // jobTitle: JobTitle;
 
-    @ManyToOne(() => Company, { createForeignKeyConstraints: false })
+    @ManyToMany(() => Company, (company: Company) => company.mentor, {
+        createForeignKeyConstraints: false,
+    })
+    @JoinTable({ name: 'mentor_company' })
     company: Company;
 
     @Column()
