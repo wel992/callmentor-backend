@@ -2,10 +2,12 @@
 import { Mentor } from '@/entity/mentor.entity';
 import { Service } from '@/entity/service.entity';
 import { PartialUser, User } from '@/entity/user.entity';
+import { removeObjectArrDuplicates } from '@/util';
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ArrayMaxSize, IsArray, IsInt, IsPositive } from 'class-validator';
 import { Between, In, Repository } from 'typeorm';
+import { Field } from '../../../entity/field.entity';
 
 @Injectable()
 export class MentorByConditionService {
@@ -27,44 +29,27 @@ export class MentorByConditionService {
         const serviceEntities = await this.serviceRepo.find({
             select: { price: true, serviceType: { id: true, name: true } },
             relations: { serviceType: true },
-            where: { user: { id: In(mentorIDs) } },
+            where: { mentor: { id: In(mentorIDs) } },
             order: { price: 'asc' },
         });
 
+        // Remove duplicates and Get the service types of these mentors totally
+        const retServiceTypes = removeObjectArrDuplicates(
+            serviceEntities.map(({ serviceType: { id, name } }) => ({
+                id: id,
+                prompt: name,
+            })),
+            'id'
+        );
+
+        console.log('retServiceTypes', retServiceTypes);
+
+        // eslint-disable-next-line prettier/prettier
         // PriceRange of these mentors
         const priceRange = [
             serviceEntities[0].price,
             serviceEntities[serviceEntities.length - 1].price,
         ];
-
-        // Remove duplicates and Get the service types of these mentors totally
-        const serviceTypeResultMap = new Map<number, FilterData>();
-        serviceEntities.forEach(
-            ({ serviceType }) =>
-                !serviceTypeResultMap.has(serviceType.id) &&
-                serviceTypeResultMap.set(serviceType.id, {
-                    id: serviceType.id,
-                    prompt: serviceType.name,
-                })
-        );
-        const retServiceTypes = Array.from(serviceTypeResultMap.values());
-
-        console.log('retServiceTypes', retServiceTypes);
-
-        // const retServiceTypes = Object.values(
-        //     serviceEntities
-        //         .map<FilterData>(({ serviceType: { id, name } }) => ({
-        //             id,
-        //             prompt: name,
-        //         }))
-        //         .reduce<Record<number, FilterData>>((reducedObj, { id, prompt }) => {
-        //             if (reducedObj[id]) {
-        //                 return reducedObj;
-        //             }
-        //             reducedObj[id] = { id, prompt };
-        //             return reducedObj;
-        //         }, {})
-        // );
 
         const mentorEntities = await this.mentorRepo.find({
             select: {
@@ -75,16 +60,11 @@ export class MentorByConditionService {
             where: { user: { id: In(mentorIDs) } },
         });
 
-        const industriesResultMap = new Map<number, FilterData>();
-        mentorEntities.forEach(
-            ({ field }) =>
-                !industriesResultMap.has(field.id) &&
-                industriesResultMap.set(field.id, {
-                    id: field.id,
-                    prompt: field.name,
-                })
+        // Remove duplicates and Get the industries of these mentors totally
+        const retIndustries = removeObjectArrDuplicates<FilterData>(
+            mentorEntities.map(({ field: { id, name } }) => ({ id, prompt: name })),
+            'id'
         );
-        const retIndustries = Array.from(industriesResultMap.values());
 
         console.log('retIndustries', retIndustries);
 
