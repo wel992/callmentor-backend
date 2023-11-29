@@ -20,6 +20,9 @@
         "paths": {
             "@/*": ["src/*"],
             "@Helper/*": ["src/common/helper/*"]
-        },
-    }
+        }
+    },
+    "ts-node": {
+        "esm": true
+    },
 }

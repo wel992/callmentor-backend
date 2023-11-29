@@ -3,6 +3,7 @@ import {
     CreateDateColumn,
     DeleteDateColumn,
     Entity,
+    Index,
     JoinColumn,
     JoinTable,
     ManyToMany,
@@ -14,6 +15,8 @@ import {
 import { User } from './user.entity';
 import { Field } from './field.entity';
 import { Company } from './company.entity';
+import { Location } from './location.entity';
+import { Service } from './service.entity';
 
 /**
  * 从业者(导师)
@@ -27,19 +30,36 @@ export class Mentor {
     @JoinColumn()
     user: User;
 
+    @Column()
+    jobTitle: string;
+
     @ManyToMany(() => Field, (field: Field) => field.mentor, {
         createForeignKeyConstraints: false,
     })
     @JoinTable({ name: 'mentor_field' })
-    field: Field;
+    field: Field[];
 
-    // jobTitle: JobTitle;
+    // @ManyToMany(() => Company, (company: Company) => company.mentor, {
+    //     createForeignKeyConstraints: false,
+    // })
+    // @JoinTable({ name: 'mentor_company' })
+    // company: Company[];
 
-    @ManyToMany(() => Company, (company: Company) => company.mentor, {
+    @ManyToOne(() => Company, {
         createForeignKeyConstraints: false,
     })
-    @JoinTable({ name: 'mentor_company' })
     company: Company;
+
+    // @ManyToMany(() => Service, (service: Service) => service.mentor, {
+    //     createForeignKeyConstraints: false,
+    // })
+    // @JoinTable({ name: 'mentor_service' })
+    // service: Service[];
+    @ManyToMany(() => Location, (location: Location) => location.mentor, {
+        createForeignKeyConstraints: false,
+    })
+    @JoinTable({ name: 'mentor_location' })
+    location: Location[];
 
     @Column()
     entryDate: Date;

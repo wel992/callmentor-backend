@@ -3,21 +3,24 @@ import {
     CreateDateColumn,
     DeleteDateColumn,
     Entity,
+    JoinColumn,
+    JoinTable,
+    ManyToMany,
     ManyToOne,
     PrimaryGeneratedColumn,
     UpdateDateColumn,
 } from 'typeorm';
 import { User } from './user.entity';
 import { ServiceType } from './service-type.entity';
+import { Mentor } from './mentor.entity';
 
 @Entity()
 export class Service {
     @PrimaryGeneratedColumn()
     id: number;
 
-    @ManyToOne(() => User, { createForeignKeyConstraints: false })
-    // @JoinColumn({})
-    user: User;
+    @ManyToOne(() => Mentor, { createForeignKeyConstraints: false })
+    mentor: Mentor;
 
     @ManyToOne(() => ServiceType, { createForeignKeyConstraints: false })
     serviceType: ServiceType;
