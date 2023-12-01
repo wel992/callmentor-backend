@@ -97,13 +97,18 @@ export class MentorFilterService {
             sortedPriceRange[sortedPriceRange.length - 1],
         ];
 
-        // Remove duplicates
+        // Remove duplicates and sort them by ids
         retFilters.serviceTypes = removeObjectArrDuplicates(
             retFilters.serviceTypes,
             'id'
+        ).sort(({ id: id1 }, { id: id2 }) => id1 - id2);
+        retFilters.industries = removeObjectArrDuplicates(
+            retFilters.industries,
+            'id'
+        ).sort(({ id: id1 }, { id: id2 }) => id1 - id2);
+        retFilters.locations = removeObjectArrDuplicates(retFilters.locations, 'id').sort(
+            ({ id: id1 }, { id: id2 }) => id1 - id2
         );
-        retFilters.industries = removeObjectArrDuplicates(retFilters.industries, 'id');
-        retFilters.locations = removeObjectArrDuplicates(retFilters.locations, 'id');
 
         return retFilters;
     }
