@@ -3,7 +3,7 @@ import {
     CreateDateColumn,
     DeleteDateColumn,
     Entity,
-    ManyToMany,
+    OneToMany,
     PrimaryGeneratedColumn,
     UpdateDateColumn,
 } from 'typeorm';
@@ -20,10 +20,8 @@ export class Company {
     @Column()
     name: string;
 
-    @ManyToMany(() => Mentor, (mentor: Mentor) => mentor.company, {
-        createForeignKeyConstraints: false,
-    })
-    mentor: Mentor;
+    @OneToMany(() => Mentor, (mentor: Mentor) => mentor.company)
+    mentor: Mentor[];
 
     @CreateDateColumn({
         type: 'timestamp',

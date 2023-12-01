@@ -1,22 +1,31 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
+import { Location } from '@/entity/location.entity';
 import { Mentor } from '@/entity/mentor.entity';
 import { Service } from '@/entity/service.entity';
-import { PartialUser, User } from '@/entity/user.entity';
 import { removeObjectArrDuplicates } from '@/util';
-import { Injectable, Optional } from '@nestjs/common';
+import {
+    Injectable,
+    InternalServerErrorException,
+    Logger,
+    Optional,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ArrayMaxSize, IsArray, IsInt, IsPositive } from 'class-validator';
 import { Between, In, Repository } from 'typeorm';
-import { Field } from '../../../entity/field.entity';
-
+import { convertUTCToFormatedDateStr } from '../../../util/index';
+import { ServiceType } from '../../../entity/service-type.entity';
+import { FilterDataDTO, FilterArgsDTO, MentorInfoDTO } from '../mentor.dto';
 @Injectable()
-export class MentorByConditionService {
+export class MentorFilterService {
     constructor(
         @InjectRepository(Service)
         private readonly serviceRepo: Repository<Service>,
 
         @InjectRepository(Mentor)
-        private readonly mentorRepo: Repository<Mentor>
+        private readonly mentorRepo: Repository<Mentor>,
+
+        @InjectRepository(Location)
+        private readonly locaRepo: Repository<Location>
     ) {}
 
     /**
@@ -25,102 +34,147 @@ export class MentorByConditionService {
      * @returns Filters Object
      */
     async getFiltersByMentorIDs(mentorIDs: number[]): Promise<FilterDataDTO> {
-        // SQL Query
-        const serviceEntities = await this.serviceRepo.find({
-            select: { price: true, serviceType: { id: true, name: true } },
-            relations: { serviceType: true },
-            where: { mentor: { id: In(mentorIDs) } },
-            order: { price: 'asc' },
-        });
+        let mentorEntities1: Mentor[] = [];
+        try {
+            mentorEntities1 = await this.mentorRepo.find({
+                relations: {
+                    user: true,
+                    location: true,
+                    service: { serviceType: true },
+                    field: true,
+                    company: true,
+                },
+                where: { id: In(mentorIDs) },
+            });
+        } catch (error) {
+            Logger.error('\n' + error.message, 'MentorFilterService');
+            throw new InternalServerErrorException('Database Queries Threw An Error!!');
+        }
 
-        // Remove duplicates and Get the service types of these mentors totally
-        const retServiceTypes = removeObjectArrDuplicates(
-            serviceEntities.map(({ serviceType: { id, name } }) => ({
-                id: id,
-                prompt: name,
-            })),
-            'id'
+        const retFilters = mentorEntities1.reduce(
+            (
+                lastObj,
+                {
+                    service: services,
+                    location: locations,
+                    field: { id: fieldId, name: fieldName },
+                }
+            ) => {
+                return {
+                    serviceTypes: [
+                        ...lastObj.serviceTypes,
+                        ...services.map(({ serviceType: { id, name } }) => ({
+                            id,
+                            prompt: name,
+                        })),
+                    ],
+                    priceRange: [
+                        ...lastObj.priceRange,
+                        ...services.map(({ price }) => price),
+                    ],
+                    industries: [
+                        ...lastObj.industries,
+                        { id: fieldId, prompt: fieldName },
+                    ],
+                    locations: [
+                        ...lastObj.locations,
+                        ...locations.map(({ id, name }) => ({ id, prompt: name })),
+                    ],
+                };
+            },
+            {
+                serviceTypes: [],
+                priceRange: [],
+                industries: [],
+                locations: [],
+            } as FilterDataDTO
         );
 
-        console.log('retServiceTypes', retServiceTypes);
-
-        // eslint-disable-next-line prettier/prettier
-        // PriceRange of these mentors
-        const priceRange = [
-            serviceEntities[0].price,
-            serviceEntities[serviceEntities.length - 1].price,
+        // Get max price and min price, and put them into a 2-bit tuple
+        const sortedPriceRange = retFilters.priceRange.sort();
+        retFilters.priceRange = [
+            sortedPriceRange[0],
+            sortedPriceRange[sortedPriceRange.length - 1],
         ];
 
-        const mentorEntities = await this.mentorRepo.find({
-            select: {
-                field: { id: true, name: true },
-                company: { id: true, name: true },
-            },
-            relations: { field: true, company: true },
-            where: { user: { id: In(mentorIDs) } },
-        });
-
-        // Remove duplicates and Get the industries of these mentors totally
-        const retIndustries = removeObjectArrDuplicates<FilterData>(
-            mentorEntities.map(({ field: { id, name } }) => ({ id, prompt: name })),
+        // Remove duplicates
+        retFilters.serviceTypes = removeObjectArrDuplicates(
+            retFilters.serviceTypes,
             'id'
         );
+        retFilters.industries = removeObjectArrDuplicates(retFilters.industries, 'id');
+        retFilters.locations = removeObjectArrDuplicates(retFilters.locations, 'id');
 
-        console.log('retIndustries', retIndustries);
-
-        return {
-            serviceTypes: retServiceTypes,
-            priceRange: priceRange,
-            industries: retIndustries,
-            locations: [],
-        };
+        return retFilters;
     }
 
     /**
      * Return Mentors By conditional filters
-     * @param filters
-     * @returns
+     * @param filters 4 kinds of FilterArgs
+     * @returns MentorInfo
      */
-    async getMentorsByFilters(filters: FilterArgsDTO): Promise<number[]> {
-        // const { serviceTypes, priceRange, locations, industries } = filters;
-        // this.userRepo.find({ where: [] });
-        return [...Object.values(filters)];
+    async getMentorsByFilters(filters: FilterArgsDTO): Promise<MentorInfoDTO[]> {
+        // Get data from database;
+        let mentorEntities: Mentor[] = [];
+        try {
+            mentorEntities = await this.mentorRepo.find({
+                relations: {
+                    user: true,
+                    location: true,
+                    service: { serviceType: true },
+                    field: true,
+                    company: true,
+                },
+                where: {
+                    field: { id: In(filters.industries) },
+                    service: {
+                        serviceType: In(filters.serviceTypes),
+                        price: Between(filters.priceRange[0], filters.priceRange[1]),
+                    },
+                    location: { id: In(filters.locations) },
+                },
+            });
+        } catch (error) {
+            Logger.error('\n' + error.message, 'MentorFilterService');
+            throw new InternalServerErrorException('Database Queries Threw An Error!!');
+        }
+
+        // Remove Duplicates and product the return mentor objects Array
+        const retMentors = mentorEntities.map(mentor => {
+            const {
+                id,
+                jobTitle = '',
+                linkedinUrl = '',
+                entryDate,
+                user,
+                field,
+                company,
+                location,
+            } = mentor;
+
+            // Set default value for avoiding error when an 'undefined' or 'null' value is deconstructed, and return correct values with no error or exceptions
+            // user,field and company could be null, location could be empty array, entryDate could be null
+            const safeEntryDate = entryDate
+                ? convertUTCToFormatedDateStr(entryDate, 'YYYY-MM-DD')
+                : '';
+            const { firstName = '', lastName = '' } = user ?? {};
+            const { name: fieldName = '' } = field ?? {};
+            const { name: companyName = '' } = company ?? {};
+            const safeLocation = location ? location.map(({ name }) => name) : [];
+
+            return {
+                id,
+                firstName,
+                lastName,
+                jobTitle,
+                industry: fieldName,
+                company: companyName,
+                locations: safeLocation,
+                entryDate: safeEntryDate,
+                linkedinUrl,
+            };
+        });
+
+        return retMentors;
     }
-}
-
-export class FilterArgsDTO {
-    @IsArray()
-    @IsInt({ each: true })
-    @IsPositive({ each: true })
-    readonly serviceTypes: number[];
-
-    /**
-     * Not ids but actual price ranges
-     */
-    @IsArray()
-    @ArrayMaxSize(2)
-    // @IsInt({ each: true })
-    @IsPositive({ each: true })
-    readonly priceRange: [number, number];
-
-    @IsArray()
-    @IsInt({ each: true })
-    @IsPositive({ each: true })
-    readonly locations: number[];
-
-    @IsArray()
-    @IsInt({ each: true })
-    @IsPositive({ each: true })
-    readonly industries: number[];
-}
-
-interface FilterData {
-    id: number;
-    prompt: string;
-}
-export class FilterDataDTO {
-    readonly serviceTypes: FilterData[];
-    readonly priceRange: number[];
-    readonly locations: FilterData[];
-    readonly industries: FilterData[];
 }

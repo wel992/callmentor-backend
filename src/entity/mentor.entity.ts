@@ -3,11 +3,11 @@ import {
     CreateDateColumn,
     DeleteDateColumn,
     Entity,
-    Index,
     JoinColumn,
     JoinTable,
     ManyToMany,
     ManyToOne,
+    OneToMany,
     OneToOne,
     PrimaryGeneratedColumn,
     UpdateDateColumn,
@@ -31,37 +31,34 @@ export class Mentor {
     user: User;
 
     @Column()
-    jobTitle: string;
+    jobTitle: string = '';
 
-    @ManyToMany(() => Field, (field: Field) => field.mentor, {
+    @ManyToOne(() => Field, {
         createForeignKeyConstraints: false,
     })
-    @JoinTable({ name: 'mentor_field' })
-    field: Field[];
-
-    // @ManyToMany(() => Company, (company: Company) => company.mentor, {
-    //     createForeignKeyConstraints: false,
-    // })
-    // @JoinTable({ name: 'mentor_company' })
-    // company: Company[];
+    field: Field;
 
     @ManyToOne(() => Company, {
         createForeignKeyConstraints: false,
     })
-    company: Company;
+    company: Company | null;
 
-    // @ManyToMany(() => Service, (service: Service) => service.mentor, {
-    //     createForeignKeyConstraints: false,
-    // })
-    // @JoinTable({ name: 'mentor_service' })
-    // service: Service[];
+    @OneToMany(() => Service, (service: Service) => service.mentor)
+    service: Service[];
+
     @ManyToMany(() => Location, (location: Location) => location.mentor, {
         createForeignKeyConstraints: false,
     })
     @JoinTable({ name: 'mentor_location' })
     location: Location[];
 
-    @Column()
+    // @OneToMany(() => Service, (service: Service) => service.mentor)
+    // service: Service[];
+
+    @Column({
+        type: 'timestamp',
+        default: () => 'CURRENT_TIMESTAMP()',
+    })
     entryDate: Date;
 
     @Column({

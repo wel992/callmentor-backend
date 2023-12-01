@@ -25,13 +25,13 @@ export class User {
     lastName: string;
 
     @Column({ default: () => '0' })
-    isSuperadmin: boolean;
+    isSuperadmin: boolean = false;
 
     @Column({ default: () => '0' })
-    loginAttempt: number;
+    loginAttempt: number = 0;
 
     @Column({ default: () => '0' })
-    verificationEmailAttempt: number;
+    verificationEmailAttempt: number = 0;
 
     @CreateDateColumn({
         type: 'timestamp',

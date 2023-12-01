@@ -9,17 +9,15 @@ import {
     Query,
 } from '@nestjs/common';
 import { IMentorCRUD, mentorCRUD } from './mentor.interfaces';
-import {
-    FilterArgsDTO,
-    MentorByConditionService,
-} from './service/mentor-conditional.service';
+import { FilterArgsDTO } from './mentor.dto';
+import { MentorFilterService } from './service/mentor-conditional.service';
 
 @Controller('mentors')
 export class MentorControllerPublic {
     constructor(
         @Inject(mentorCRUD)
         private readonly mentorInfoCRUDService: IMentorCRUD,
-        private readonly mentorByCondition: MentorByConditionService
+        private readonly mentorByCondition: MentorFilterService
     ) {}
 
     @Get('/brief-info')
@@ -59,8 +57,6 @@ export class MentorControllerPublic {
         @Body()
         filters: FilterArgsDTO
     ) {
-        console.log('lalala');
-
         return await this.mentorByCondition.getMentorsByFilters(filters);
     }
 }
