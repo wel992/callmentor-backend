@@ -1,4 +1,4 @@
-import { Controller, Post, Body, Inject, UseGuards } from '@nestjs/common';
+import { Controller, Post, Body, Inject, UseGuards, Get } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { SignupDto } from './dto/signup.dto';
@@ -18,6 +18,16 @@ export class AuthController {
         @Inject(AuthService) private readonly authService: AuthService,
         @Inject(JwtService) private readonly jwtService: JwtService
     ) {}
+
+    /**
+     * get current user
+     * @returns user
+     */
+    @UseGuards(AuthGuard('jwt'))
+    @Get('/self')
+    async getSelf(@CurrentUser() user: User) {
+        return user;
+    }
 
     /**
      * login

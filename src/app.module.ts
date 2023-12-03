@@ -11,6 +11,7 @@ import { CommonResInterceptor } from './base/interceptor/common-response.interce
 import { envConfigObj } from '@/config';
 import { MentorModule } from '@/module/mentor/mentor.module';
 import { MailerModule } from '@nestjs-modules/mailer';
+import { FormBuilderModule } from './module/formBuilder/formBuilder.module';
 
 /**
  * Module按照业务（功能）模块分，需要什么业务建什么模块，
@@ -54,6 +55,7 @@ import { MailerModule } from '@nestjs-modules/mailer';
          */
         JwtModule.register(envConfigObj().jwt),
         MailerModule.forRoot(envConfigObj().email),
+        FormBuilderModule,
     ],
     providers: [
         {

@@ -13,5 +13,6 @@ import { Permission } from '@/entity/permission.entity';
     imports: [TypeOrmModule.forFeature([User, OneTimePassword, UserRole, Permission])],
     controllers: [AuthController],
     providers: [AuthService, LocalStorage, JwtStorage],
+    exports: [AuthService],
 })
 export class AuthModule {}
