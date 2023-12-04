@@ -1,4 +1,13 @@
-import { Controller, Post, Body, Inject, UseGuards, Get } from '@nestjs/common';
+import {
+    Controller,
+    Post,
+    Body,
+    Inject,
+    UseGuards,
+    Get,
+    Param,
+    ParseIntPipe,
+} from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { SignupDto } from './dto/signup.dto';
@@ -8,9 +17,11 @@ import { CurrentUser } from '@/decorators/currentUser.decorator';
 import { User } from '@/entity/user.entity';
 import { OneTimePasswordReqDto } from './dto/oneTimePasswordReq.dto';
 import { TokenInfoDto } from './dto/tokenInfo.dto';
+import { Permission } from '@/entity/permission.entity';
+import { RolesGuard } from '@/guards/roles.guard';
 
 /**
- * TODO: Restful抽象为Session，也就是登录登出
+ * auth controller
  */
 @Controller('auth')
 export class AuthController {
@@ -71,5 +82,30 @@ export class AuthController {
     async sendOneTimePassword(@Body() oneTimePasswordReqDto: OneTimePasswordReqDto) {
         await this.authService.sendOneTimePassword(oneTimePasswordReqDto);
         return 'success';
+    }
+
+    /**
+     * get permission by user role id
+     * @param userRoleId
+     * @returns permissions
+     */
+    @UseGuards(AuthGuard('jwt'), RolesGuard('UserRole', 'Read'))
+    @Get('/permission/:userRoleId')
+    public async getPermissionsByUserRoleId(
+        @Param('userRoleId', ParseIntPipe) userRoleId: number
+    ): Promise<Permission[]> {
+        return this.authService.getPermissionsByUserRoleId(userRoleId);
+    }
+
+    /**
+     * save permissions
+     * @param permissionDto
+     * @returns saved permissions
+     */
+
+    @UseGuards(AuthGuard('jwt'), RolesGuard('UserRole', 'Update'))
+    @Post('/permission')
+    public async savePermission(@Body() body: any): Promise<Permission[]> {
+        return this.authService.savePermission(body);
     }
 }

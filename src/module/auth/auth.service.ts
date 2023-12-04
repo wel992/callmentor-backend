@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { LoginDto } from './dto/login.dto';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, MoreThanOrEqual, Repository } from 'typeorm';
+import { In, MoreThanOrEqual, Repository, UpdateResult } from 'typeorm';
 import { User } from '@/entity/user.entity';
 import { compareSync, hashSync } from 'bcryptjs';
 import { SignupDto } from './dto/signup.dto';
@@ -17,6 +17,7 @@ import * as moment from 'moment';
 import { MailerService } from '@nestjs-modules/mailer';
 import { TokenInfoDto } from './dto/tokenInfo.dto';
 import { Permission } from '@/entity/permission.entity';
+import { entityConfigs } from '../formBuilder/entityConfigs';
 
 @Injectable()
 export class AuthService {
@@ -125,7 +126,7 @@ export class AuthService {
         return existUser;
     }
 
-    async getByUserRoleIds(userRoleIds: number[]): Promise<any> {
+    async getPermissionsByUserRoleIds(userRoleIds: number[]): Promise<any> {
         const permissions = await this.permissionRepo.find({
             where: { userRoleId: In(userRoleIds) },
         });
@@ -141,6 +142,34 @@ export class AuthService {
             }
         }
         return retVal;
+    }
+
+    async getPermissionsByUserRoleId(userRoleId): Promise<Permission[]> {
+        const entities = Object.keys(entityConfigs);
+        const permissions = await this.permissionRepo.find({
+            where: { userRoleId },
+        });
+        const retVal = [];
+        for (const entity of entities) {
+            let permission = permissions.find(p => p.entity === entity);
+            if (!permission) {
+                permission = new Permission();
+                permission.userRoleId = userRoleId;
+                permission.entity = entity;
+                permission = await this.permissionRepo.save(permission);
+            }
+            retVal.push(permission);
+        }
+        return retVal;
+    }
+
+    async savePermission(permissions): Promise<Permission[]> {
+        const elements = permissions as Permission[];
+        return this.permissionRepo.save(elements);
+    }
+
+    async deletePermissionById(id: number): Promise<UpdateResult> {
+        return this.permissionRepo.softDelete(id);
     }
 
     private generateOneTimePassword(): string {
