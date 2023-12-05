@@ -7,3 +7,8 @@ export interface IMentorCRUD {
         bbb: string;
     }>;
 }
+
+export interface FilterData {
+    id: number;
+    prompt: string;
+}

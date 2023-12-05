@@ -1,31 +1,15 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import { Location } from '@/entity/location.entity';
 import { Mentor } from '@/entity/mentor.entity';
-import { Service } from '@/entity/service.entity';
 import { removeObjectArrDuplicates } from '@/util';
-import {
-    Injectable,
-    InternalServerErrorException,
-    Logger,
-    Optional,
-} from '@nestjs/common';
+import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { ArrayMaxSize, IsArray, IsInt, IsPositive } from 'class-validator';
 import { Between, In, Repository } from 'typeorm';
 import { convertUTCToFormatedDateStr } from '../../../util/index';
-import { ServiceType } from '../../../entity/service-type.entity';
 import { FilterDataDTO, FilterArgsDTO, MentorInfoDTO } from '../mentor.dto';
 @Injectable()
 export class MentorFilterService {
     constructor(
-        @InjectRepository(Service)
-        private readonly serviceRepo: Repository<Service>,
-
         @InjectRepository(Mentor)
-        private readonly mentorRepo: Repository<Mentor>,
-
-        @InjectRepository(Location)
-        private readonly locaRepo: Repository<Location>
+        private readonly mentorRepo: Repository<Mentor>
     ) {}
 
     /**
@@ -57,7 +41,7 @@ export class MentorFilterService {
                 {
                     service: services,
                     location: locations,
-                    field: { id: fieldId, name: fieldName },
+                    field: { id: fieldId = -1, name: fieldName = '' } = {},
                 }
             ) => {
                 return {
@@ -145,40 +129,9 @@ export class MentorFilterService {
         }
 
         // Remove Duplicates and product the return mentor objects Array
-        const retMentors = mentorEntities.map(mentor => {
-            const {
-                id,
-                jobTitle = '',
-                linkedinUrl = '',
-                entryDate,
-                user,
-                field,
-                company,
-                location,
-            } = mentor;
-
-            // Set default value for avoiding error when an 'undefined' or 'null' value is deconstructed, and return correct values with no error or exceptions
-            // user,field and company could be null, location could be empty array, entryDate could be null
-            const safeEntryDate = entryDate
-                ? convertUTCToFormatedDateStr(entryDate, 'YYYY-MM-DD')
-                : '';
-            const { firstName = '', lastName = '' } = user ?? {};
-            const { name: fieldName = '' } = field ?? {};
-            const { name: companyName = '' } = company ?? {};
-            const safeLocation = location ? location.map(({ name }) => name) : [];
-
-            return {
-                id,
-                firstName,
-                lastName,
-                jobTitle,
-                industry: fieldName,
-                company: companyName,
-                locations: safeLocation,
-                entryDate: safeEntryDate,
-                linkedinUrl,
-            };
-        });
+        const retMentors = mentorEntities.map(mentor =>
+            MentorInfoDTO.convertMentorEntityToReturnDTO(mentor)
+        );
 
         return retMentors;
     }

@@ -33,9 +33,9 @@ import { ConfigModule } from '@nestjs/config';
         /**
          * Feature Modules below:
          */
-        UserModule,
-        SessionModule,
-        OrderModule,
+        // UserModule,
+        // SessionModule,
+        // OrderModule,
         MentorModule,
 
         /**

@@ -1,5 +1,6 @@
 import * as dayjs from 'dayjs';
 import * as utc from 'dayjs/plugin/utc';
+dayjs.extend(utc);
 
 export const removeObjectArrDuplicates = <Ret = any[]>(
     objArr: Ret[],
@@ -43,6 +44,5 @@ export const removeObjectArrDuplicates = <Ret = any[]>(
  * @param formatStr
  */
 export const convertUTCToFormatedDateStr = (dateObj: Date, formatTemplate: string) => {
-    dayjs.extend(utc);
     return dayjs.utc(dateObj).format(formatTemplate);
 };

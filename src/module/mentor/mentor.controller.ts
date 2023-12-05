@@ -1,4 +1,5 @@
 import {
+    BadRequestException,
     Body,
     Controller,
     Get,
@@ -9,17 +10,24 @@ import {
     Query,
 } from '@nestjs/common';
 import { IMentorCRUD, mentorCRUD } from './mentor.interfaces';
-import { FilterArgsDTO } from './mentor.dto';
-import { MentorFilterService } from './service/mentor-conditional.service';
+import { FilterArgsDTO, SearchDTO } from './mentor.dto';
+import { MentorFilterService } from './service/mentor-filter.service';
+import { MentorSearchingService } from './service/mentor-search.service';
 
 @Controller('mentors')
 export class MentorControllerPublic {
     constructor(
         @Inject(mentorCRUD)
         private readonly mentorInfoCRUDService: IMentorCRUD,
-        private readonly mentorByCondition: MentorFilterService
+        private readonly mentorByCondition: MentorFilterService,
+        private readonly mentorSearching: MentorSearchingService
     ) {}
 
+    /**
+     * Get the brief info ( which is usually used on cards)
+     * @param ids
+     * @returns
+     */
     @Get('/brief-info')
     getMentorCardInfoByMentorIDs(
         @Query(
@@ -44,12 +52,14 @@ export class MentorControllerPublic {
             'id',
             new ParseArrayPipe({
                 items: Number,
+                exceptionFactory() {
+                    return new BadRequestException('Empty array is not allowed!');
+                },
             })
         )
         ids: number[]
     ) {
-        const retData = await this.mentorByCondition.getFiltersByMentorIDs(ids);
-        return retData;
+        return await this.mentorByCondition.getFiltersByMentorIDs(ids);
     }
 
     @Get('/filtered')
@@ -58,6 +68,11 @@ export class MentorControllerPublic {
         filters: FilterArgsDTO
     ) {
         return await this.mentorByCondition.getMentorsByFilters(filters);
+    }
+
+    @Get('/search')
+    async getMentorsBySearchStringAndDateRange(@Body() searchDTO: SearchDTO) {
+        return await this.mentorSearching.getMentorsBySearchStringAndDateRange(searchDTO);
     }
 }
 
