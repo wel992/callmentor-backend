@@ -12,7 +12,7 @@ import { envConfigObj } from '@/config';
 import { MentorModule } from '@/module/mentor/mentor.module';
 import { MailerModule } from '@nestjs-modules/mailer';
 import { FormBuilderModule } from './module/formBuilder/formBuilder.module';
-
+import { FileModule } from './module/file/file.module';
 /**
  * Module按照业务（功能）模块分，需要什么业务建什么模块，
  * 不按照数据库或者领域模块分，数据库划分靠entity
@@ -56,6 +56,7 @@ import { FormBuilderModule } from './module/formBuilder/formBuilder.module';
         JwtModule.register(envConfigObj().jwt),
         MailerModule.forRoot(envConfigObj().email),
         FormBuilderModule,
+        FileModule,
     ],
     providers: [
         {
