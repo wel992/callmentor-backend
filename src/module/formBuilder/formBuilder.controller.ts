@@ -27,7 +27,7 @@ export class FormBuilderController {
         private dataSource: DataSource
     ) {}
 
-    // @UseGuards(AuthGuard('jwt'), RolesGuard(null, 'Read'))
+    @UseGuards(AuthGuard('jwt'), RolesGuard(null, 'Read'))
     @Get('metadata/:entityType')
     public getMetadata(@Param('entityType') entityType: string): any {
         const repository = this.dataSource.getRepository(entityType);
@@ -118,7 +118,7 @@ export class FormBuilderController {
         };
     }
 
-    // @UseGuards(AuthGuard('jwt'), RolesGuard(null, 'Read'))
+    @UseGuards(AuthGuard('jwt'), RolesGuard(null, 'Read'))
     @Get('general/:entityType')
     public async getAll(
         @Param('entityType') entityType: string,
@@ -133,7 +133,7 @@ export class FormBuilderController {
         return paginate(query, repository, entityConfig['paginateConfig']);
     }
 
-    // @UseGuards(AuthGuard('jwt'), RolesGuard(null, 'Read'))
+    @UseGuards(AuthGuard('jwt'), RolesGuard(null, 'Read'))
     @Get('general/:entityType/:id')
     public async get(
         @Param('entityType') entityType: string,
@@ -161,7 +161,7 @@ export class FormBuilderController {
         return tempBuilder.getOneOrFail();
     }
 
-    // @UseGuards(AuthGuard('jwt'), RolesGuard(null, 'Create'))
+    @UseGuards(AuthGuard('jwt'), RolesGuard(null, 'Create'))
     @Post('general/:entityType')
     public async create(
         @Param('entityType') entityType: string,
@@ -173,7 +173,7 @@ export class FormBuilderController {
         return this.save(entityType, body);
     }
 
-    // @UseGuards(AuthGuard('jwt'), RolesGuard(null, 'Update'))
+    @UseGuards(AuthGuard('jwt'), RolesGuard(null, 'Update'))
     @Put('general/:entityType')
     public async update(
         @Param('entityType') entityType: string,
@@ -185,7 +185,7 @@ export class FormBuilderController {
         return this.save(entityType, body);
     }
 
-    // @UseGuards(AuthGuard('jwt'), RolesGuard(null, 'Delete'))
+    @UseGuards(AuthGuard('jwt'), RolesGuard(null, 'Delete'))
     @Delete('general/:entityType/:id')
     public async delete(
         @Param('entityType') entityType: string,

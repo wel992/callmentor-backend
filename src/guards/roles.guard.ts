@@ -14,7 +14,7 @@ export const RolesGuard = (entity: string, requiredAction: string): Type<CanActi
             }
             const params = request.params;
             const entityType = entity || params.entityType;
-            const userRoleIds = user.userRoles.map(u => u.id);
+            const userRoleIds = user.userRoles ? user.userRoles.map(u => u.id) : [];
             const permission =
                 await this.authService.getPermissionsByUserRoleIds(userRoleIds);
             return (

@@ -24,7 +24,7 @@ export const entityConfigs = {
             searchableColumns: ['name'],
         },
         reportableColumns: ['name'],
-        noneditableColumns: ['id', 'deletedAt'],
+        noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
     },
     // Notification: {
     //     paginateConfig: {

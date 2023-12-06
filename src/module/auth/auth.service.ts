@@ -116,9 +116,9 @@ export class AuthService {
     async authorize(tokenInfo: TokenInfoDto): Promise<User> {
         const existUser = await this.userRepo.findOne({
             where: { id: tokenInfo.id },
-            // relations: {
-            //     userRoles: true,
-            // },
+            relations: {
+                userRoles: true,
+            },
         });
         if (!existUser) {
             throw new UnauthorizedException('wrong token');
@@ -144,7 +144,7 @@ export class AuthService {
         return retVal;
     }
 
-    async getPermissionsByUserRoleId(userRoleId): Promise<Permission[]> {
+    async getPermissionsByUserRoleId(userRoleId: number): Promise<Permission[]> {
         const entities = Object.keys(entityConfigs);
         const permissions = await this.permissionRepo.find({
             where: { userRoleId },
@@ -163,7 +163,7 @@ export class AuthService {
         return retVal;
     }
 
-    async savePermission(permissions): Promise<Permission[]> {
+    async savePermissions(permissions: Permission[]): Promise<Permission[]> {
         const elements = permissions as Permission[];
         return this.permissionRepo.save(elements);
     }

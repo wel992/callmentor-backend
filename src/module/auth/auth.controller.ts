@@ -37,7 +37,13 @@ export class AuthController {
     @UseGuards(AuthGuard('jwt'))
     @Get('/self')
     async getSelf(@CurrentUser() user: User) {
-        return user;
+        const retVal = { ...user } as any;
+        if (user.userRoles) {
+            const userRoleIds = user.userRoles.map(u => u.id);
+            retVal.permission =
+                await this.authService.getPermissionsByUserRoleIds(userRoleIds);
+        }
+        return retVal;
     }
 
     /**
@@ -90,7 +96,7 @@ export class AuthController {
      * @returns permissions
      */
     @UseGuards(AuthGuard('jwt'), RolesGuard('UserRole', 'Read'))
-    @Get('/permission/:userRoleId')
+    @Get('/permissions/:userRoleId')
     public async getPermissionsByUserRoleId(
         @Param('userRoleId', ParseIntPipe) userRoleId: number
     ): Promise<Permission[]> {
@@ -99,13 +105,15 @@ export class AuthController {
 
     /**
      * save permissions
-     * @param permissionDto
+     * @param permissions
      * @returns saved permissions
      */
 
     @UseGuards(AuthGuard('jwt'), RolesGuard('UserRole', 'Update'))
-    @Post('/permission')
-    public async savePermission(@Body() body: any): Promise<Permission[]> {
-        return this.authService.savePermission(body);
+    @Post('/permissions')
+    public async savePermissions(
+        @Body() permissions: Permission[]
+    ): Promise<Permission[]> {
+        return this.authService.savePermissions(permissions);
     }
 }
