@@ -29,7 +29,7 @@ export class User {
     @Column()
     lastName: string;
 
-    @ManyToOne(() => File, { nullable: true })
+    @ManyToOne(() => File, { nullable: true, eager: true })
     avatar?: File;
 
     @Column({ nullable: true })

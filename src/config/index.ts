@@ -58,6 +58,9 @@ export const envConfigObj = (): Configurations => ({
             },
         },
     },
+    general: {
+        host: process.env.HOST || 'http://localhost:3000',
+    },
 });
 
 /**
@@ -71,6 +74,11 @@ export interface Configurations {
     mysql?: TypeOrmModuleOptions[];
     jwt?: JwtModuleOptions;
     email?: MailerOptions;
+    general?: GeneralOptions;
+}
+
+export interface GeneralOptions {
+    host?: string;
 }
 
 /**

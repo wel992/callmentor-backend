@@ -23,6 +23,16 @@ export class CommonResInterceptor
         context: ExecutionContext,
         next: CallHandler<DataType>
     ): Observable<OKResponse<DataType>> | Promise<Observable<OKResponse<DataType>>> {
+        // The following code may be used for loading private files in the future
+
+        // const request = context.switchToHttp().getRequest();
+        // const isGetRequest = request.method === 'GET';
+        // const requestURl = request.path;
+        // const excludePaths = ['/file'];
+
+        // if (isGetRequest && excludePaths.some(url => requestURl.includes(url))) {
+        //     return next.handle();
+        // }
         return next
             .handle()
             .pipe(

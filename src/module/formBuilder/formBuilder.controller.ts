@@ -139,26 +139,38 @@ export class FormBuilderController {
         @Param('entityType') entityType: string,
         @Param('id') id: number
     ): Promise<any> {
-        const repository = this.dataSource.getRepository(entityType);
-        let tempBuilder = repository
-            .createQueryBuilder(entityType)
-            .where(`${entityType}.id = :id`, { id });
-
         const entityConfig = entityConfigs[entityType];
         if (!entityConfig)
             throw new InternalServerErrorException(
                 '该entity没有定义config，请到entityPaginateConfig.ts中定义'
             );
 
-        if (entityConfig.m2mRelations) {
-            for (const m2mRelation of entityConfig.m2mRelations) {
-                tempBuilder = tempBuilder.leftJoinAndSelect(
-                    m2mRelation.field,
-                    m2mRelation.table
-                );
+        const repository = this.dataSource.getRepository(entityType);
+
+        // let tempBuilder = repository
+        //     .createQueryBuilder(entityType)
+        //     .where(`${entityType}.id = :id`, { id });
+
+        // if (entityConfig.m2mRelations) {
+        //     for (const m2mRelation of entityConfig.m2mRelations) {
+        //         tempBuilder = tempBuilder.leftJoinAndSelect(
+        //             m2mRelation.field,
+        //             m2mRelation.table
+        //         );
+        //     }
+        // }
+        // return tempBuilder.getOneOrFail();
+
+        const relations = {};
+        if (entityConfig.paginateConfig?.relations) {
+            for (const re of entityConfig.paginateConfig.relations) {
+                relations[re] = true;
             }
         }
-        return tempBuilder.getOneOrFail();
+        return await repository.findOneOrFail({
+            where: { id },
+            relations,
+        });
     }
 
     @UseGuards(AuthGuard('jwt'), RolesGuard(null, 'Create'))

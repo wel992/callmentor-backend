@@ -19,6 +19,7 @@ import { extname, join } from 'path';
 import { Repository } from 'typeorm';
 import { File } from '@/entity/file.entity';
 import { createReadStream } from 'fs';
+import { envConfigObj } from '@/config';
 
 /**
  * file controller
@@ -36,10 +37,11 @@ export class FileController {
                 destination: './uploads',
                 filename: (req, file, cb) => {
                     // Generating a 32 random chars long string
-                    const randomName = Array(32)
-                        .fill(null)
-                        .map(() => Math.round(Math.random() * 16).toString(16))
-                        .join('');
+                    const randomName =
+                        Array(16)
+                            .fill(null)
+                            .map(() => Math.round(Math.random() * 16).toString(16))
+                            .join('') + new Date().getTime();
                     //Calling the callback passing the random name generated with the original extension name
                     cb(null, `${randomName}${extname(file.originalname)}`);
                 },
@@ -52,7 +54,7 @@ export class FileController {
     ) {
         const fileEntity = new File();
         fileEntity.createdById = user.id;
-        fileEntity.location = file.destination + '/' + file.filename;
+        fileEntity.location = envConfigObj().general.host + '/uploads/' + file.filename;
         fileEntity.size = this.calculateFileSize(file.size);
         fileEntity.name = file.originalname;
         return await this.fileRepo.save(fileEntity);

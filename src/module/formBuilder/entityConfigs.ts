@@ -3,19 +3,13 @@
 export const entityConfigs = {
     User: {
         paginateConfig: {
-            relations: ['userRoles'],
+            relations: ['userRoles', 'avatar'],
             sortableColumns: ['id', 'email', 'firstName', 'lastName'],
             defaultSortBy: [['id', 'DESC']],
             searchableColumns: ['email', 'firstName', 'lastName'],
         },
-        reportableColumns: ['email', 'firstName', 'lastName', 'userRoles'],
+        reportableColumns: ['avatarId', 'email', 'firstName', 'lastName', 'userRoles'],
         noneditableColumns: ['id', 'isSuperadmin', 'createdAt', 'updatedAt', 'deletedAt'],
-        m2mRelations: [
-            {
-                field: 'User.userRoles',
-                table: 'UserRole',
-            },
-        ],
     },
     UserRole: {
         paginateConfig: {
@@ -24,6 +18,16 @@ export const entityConfigs = {
             searchableColumns: ['name'],
         },
         reportableColumns: ['name'],
+        noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
+    },
+    File: {
+        paginateConfig: {
+            relations: ['createdBy'],
+            sortableColumns: ['id', 'name'],
+            defaultSortBy: [['id', 'ASC']],
+            searchableColumns: ['name'],
+        },
+        reportableColumns: ['name', 'location', 'size'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
     },
     // Notification: {

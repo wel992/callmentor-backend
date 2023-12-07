@@ -13,6 +13,9 @@ import { MentorModule } from '@/module/mentor/mentor.module';
 import { MailerModule } from '@nestjs-modules/mailer';
 import { FormBuilderModule } from './module/formBuilder/formBuilder.module';
 import { FileModule } from './module/file/file.module';
+import { ServeStaticModule } from '@nestjs/serve-static';
+import { join } from 'path';
+
 /**
  * Module按照业务（功能）模块分，需要什么业务建什么模块，
  * 不按照数据库或者领域模块分，数据库划分靠entity
@@ -57,6 +60,20 @@ import { FileModule } from './module/file/file.module';
         MailerModule.forRoot(envConfigObj().email),
         FormBuilderModule,
         FileModule,
+        ServeStaticModule.forRoot({
+            serveRoot: '/',
+            rootPath: join(__dirname, '..', 'frontend'),
+            serveStaticOptions: {
+                dotfiles: 'ignore',
+            },
+        }),
+        ServeStaticModule.forRoot({
+            serveRoot: '/uploads',
+            rootPath: join(__dirname, '..', 'uploads'),
+            serveStaticOptions: {
+                dotfiles: 'ignore',
+            },
+        }),
     ],
     providers: [
         {
