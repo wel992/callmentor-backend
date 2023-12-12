@@ -32,8 +32,8 @@ export class User {
     @ManyToOne(() => File, { nullable: true, eager: true })
     avatar?: File;
 
-    @Column({ nullable: true })
-    avatarId?: number;
+    // @Column({ nullable: true })
+    // avatarId?: number;
 
     @ManyToMany(() => UserRole)
     @JoinTable()
