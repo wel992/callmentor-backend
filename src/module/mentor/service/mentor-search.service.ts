@@ -2,7 +2,7 @@ import { Mentor } from '@/entity/mentor.entity';
 import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { MentorInfoDTO, SearchDTO } from '../mentor.dto';
+import { MentorRetDTO, SearchArgDTO } from '../mentor.dto';
 @Injectable()
 export class MentorSearchingService {
     constructor(
@@ -14,8 +14,8 @@ export class MentorSearchingService {
      * TODO: Search By DateRange
      */
     async getMentorsBySearchStringAndDateRange(
-        searchDto: SearchDTO
-    ): Promise<MentorInfoDTO[]> {
+        searchDto: SearchArgDTO
+    ): Promise<MentorRetDTO[]> {
         let mentorEntities: Mentor[] = [];
         try {
             mentorEntities = await this.mentorRepo
@@ -44,7 +44,7 @@ export class MentorSearchingService {
         }
 
         const retMentors = mentorEntities.map(mentor =>
-            MentorInfoDTO.convertMentorEntityToReturnDTO(mentor)
+            MentorRetDTO.convertMentorEntityToReturnDTO(mentor)
         );
 
         return retMentors;

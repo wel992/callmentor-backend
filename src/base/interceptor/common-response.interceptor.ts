@@ -10,7 +10,8 @@ import { map } from 'rxjs/operators';
 
 type DataType = object | any[];
 
-interface OKResponse<T> {
+export class OKResponse<T> {
+    code: string;
     data: T;
     msg?: string;
 }

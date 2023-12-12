@@ -2,13 +2,17 @@ import { IsArray, IsInt, IsPositive, ArrayMaxSize, IsString } from 'class-valida
 import { FilterData } from './mentor.interfaces';
 import { Mentor } from '@/entity/mentor.entity';
 import { convertUTCToFormatedDateStr } from '@/util';
+import { OKResponse } from '@/base/interceptor/common-response.interceptor';
 
-export class SearchDTO {
+export class SearchArgDTO {
     @IsString()
-    searchStr: string;
+    readonly searchStr: string;
 
-    @IsArray()
-    dateRange: string[];
+    @IsString()
+    readonly dateRangeFrom: string;
+
+    @IsString()
+    readonly dateRangeTo: string;
 }
 
 export class FilterArgsDTO {
@@ -37,15 +41,15 @@ export class FilterArgsDTO {
     readonly industries: number[];
 }
 
-export class FilterDataDTO {
-    serviceTypes: FilterData[];
-    priceRange: number[];
-    locations: FilterData[];
-    industries: FilterData[];
+export class FilterRetDTO {
+    serviceTypes?: FilterData[];
+    priceRange?: number[];
+    locations?: FilterData[];
+    industries?: FilterData[];
 }
 
-export class MentorInfoDTO {
-    static convertMentorEntityToReturnDTO(mentor: Mentor): MentorInfoDTO {
+export class MentorRetDTO {
+    static convertMentorEntityToReturnDTO(mentor: Mentor): MentorRetDTO {
         {
             const {
                 id,
@@ -97,7 +101,7 @@ export class MentorInfoDTO {
 
     locations?: string[];
 
-    entryDate: string;
+    entryDate?: string;
 
-    linkedinUrl: string;
+    linkedinUrl?: string;
 }

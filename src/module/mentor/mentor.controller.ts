@@ -10,16 +10,29 @@ import {
     Query,
 } from '@nestjs/common';
 import { IMentorCRUD, mentorCRUD } from './mentor.interfaces';
-import { FilterArgsDTO, SearchDTO } from './mentor.dto';
+import { FilterArgsDTO, SearchArgDTO } from './mentor.dto';
 import { MentorFilterService } from './service/mentor-filter.service';
 import { MentorSearchingService } from './service/mentor-search.service';
+// import { ApiResponse, getSchemaPath } from '@nestjs/swagger';
+// import { OKResponse } from '@/base/interceptor/common-response.interceptor';
+// import { ApiExtraModels } from '@nestjs/swagger';
+// import { OKResponse } from '@/base/interceptor/common-response.interceptor';
 
+// @ApiExtraModels(OKResponse)
+// @ApiResponse({
+//     status: 200,
+//     schema: {
+//         $ref: getSchemaPath(OKResponse),
+//     },
+// })
 @Controller('mentors')
 export class MentorControllerPublic {
     constructor(
         @Inject(mentorCRUD)
         private readonly mentorInfoCRUDService: IMentorCRUD,
+
         private readonly mentorByCondition: MentorFilterService,
+
         private readonly mentorSearching: MentorSearchingService
     ) {}
 
@@ -29,7 +42,7 @@ export class MentorControllerPublic {
      * @returns
      */
     @Get('/brief-info')
-    getMentorCardInfoByMentorIDs(
+    async getMentorCardInfoByMentorIDs(
         @Query(
             'id',
             new ParseArrayPipe({
@@ -38,11 +51,11 @@ export class MentorControllerPublic {
         )
         ids: number[]
     ) {
-        return this.mentorInfoCRUDService.getMentorBriefInfo(ids);
+        return await this.mentorInfoCRUDService.getMentorBriefInfo(ids);
     }
 
-    @Post('/detail-info')
-    getDetailedMentorByID() {
+    @Get('/detail-info')
+    async getDetailedMentorByID() {
         throw new NotFoundException('unfinished api!');
     }
 
@@ -62,7 +75,7 @@ export class MentorControllerPublic {
         return await this.mentorByCondition.getFiltersByMentorIDs(ids);
     }
 
-    @Get('/filtered')
+    @Post('/filtered')
     async getMentorsByFilters(
         @Body()
         filters: FilterArgsDTO
@@ -71,7 +84,7 @@ export class MentorControllerPublic {
     }
 
     @Get('/search')
-    async getMentorsBySearchStringAndDateRange(@Body() searchDTO: SearchDTO) {
+    async getMentorsBySearchStringAndDateRange(@Query() searchDTO: SearchArgDTO) {
         return await this.mentorSearching.getMentorsBySearchStringAndDateRange(searchDTO);
     }
 }

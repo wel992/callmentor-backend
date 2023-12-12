@@ -3,8 +3,7 @@ import { removeObjectArrDuplicates } from '@/util';
 import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Between, In, Repository } from 'typeorm';
-import { convertUTCToFormatedDateStr } from '../../../util/index';
-import { FilterDataDTO, FilterArgsDTO, MentorInfoDTO } from '../mentor.dto';
+import { FilterRetDTO, FilterArgsDTO, MentorRetDTO } from '../mentor.dto';
 @Injectable()
 export class MentorFilterService {
     constructor(
@@ -17,7 +16,7 @@ export class MentorFilterService {
      * @param mentorIDs
      * @returns Filters Object
      */
-    async getFiltersByMentorIDs(mentorIDs: number[]): Promise<FilterDataDTO> {
+    async getFiltersByMentorIDs(mentorIDs: number[]): Promise<FilterRetDTO> {
         let mentorEntities1: Mentor[] = [];
         try {
             mentorEntities1 = await this.mentorRepo.find({
@@ -43,35 +42,30 @@ export class MentorFilterService {
                     location: locations,
                     field: { id: fieldId = -1, name: fieldName = '' } = {},
                 }
-            ) => {
-                return {
-                    serviceTypes: [
-                        ...lastObj.serviceTypes,
-                        ...services.map(({ serviceType: { id, name } }) => ({
-                            id,
-                            prompt: name,
-                        })),
-                    ],
-                    priceRange: [
-                        ...lastObj.priceRange,
-                        ...services.map(({ price }) => price),
-                    ],
-                    industries: [
-                        ...lastObj.industries,
-                        { id: fieldId, prompt: fieldName },
-                    ],
-                    locations: [
-                        ...lastObj.locations,
-                        ...locations.map(({ id, name }) => ({ id, prompt: name })),
-                    ],
-                };
-            },
+            ) => ({
+                serviceTypes: [
+                    ...lastObj.serviceTypes,
+                    ...services.map(({ serviceType: { id, name } }) => ({
+                        id,
+                        prompt: name,
+                    })),
+                ],
+                priceRange: [
+                    ...lastObj.priceRange,
+                    ...services.map(({ price }) => price),
+                ],
+                industries: [...lastObj.industries, { id: fieldId, prompt: fieldName }],
+                locations: [
+                    ...lastObj.locations,
+                    ...locations.map(({ id, name }) => ({ id, prompt: name })),
+                ],
+            }),
             {
                 serviceTypes: [],
                 priceRange: [],
                 industries: [],
                 locations: [],
-            } as FilterDataDTO
+            } as FilterRetDTO
         );
 
         // Get max price and min price, and put them into a 2-bit tuple
@@ -102,7 +96,7 @@ export class MentorFilterService {
      * @param filters 4 kinds of FilterArgs
      * @returns MentorInfo
      */
-    async getMentorsByFilters(filters: FilterArgsDTO): Promise<MentorInfoDTO[]> {
+    async getMentorsByFilters(filters: FilterArgsDTO): Promise<MentorRetDTO[]> {
         // Get data from database;
         let mentorEntities: Mentor[] = [];
         try {
@@ -130,7 +124,7 @@ export class MentorFilterService {
 
         // Remove Duplicates and product the return mentor objects Array
         const retMentors = mentorEntities.map(mentor =>
-            MentorInfoDTO.convertMentorEntityToReturnDTO(mentor)
+            MentorRetDTO.convertMentorEntityToReturnDTO(mentor)
         );
 
         return retMentors;
