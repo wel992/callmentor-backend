@@ -1,0 +1,119 @@
+import {
+    Controller,
+    Post,
+    Body,
+    Inject,
+    UseGuards,
+    Get,
+    Param,
+    ParseIntPipe,
+} from '@nestjs/common';
+import { AuthService } from './auth.service';
+import { LoginDto } from './dto/login.dto';
+import { SignupDto } from './dto/signup.dto';
+import { JwtService } from '@nestjs/jwt';
+import { AuthGuard } from '@nestjs/passport';
+import { CurrentUser } from '@/decorators/currentUser.decorator';
+import { User } from '@/entity/user.entity';
+import { OneTimePasswordReqDto } from './dto/oneTimePasswordReq.dto';
+import { TokenInfoDto } from './dto/tokenInfo.dto';
+import { Permission } from '@/entity/permission.entity';
+import { RolesGuard } from '@/guards/roles.guard';
+
+/**
+ * auth controller
+ */
+@Controller('auth')
+export class AuthController {
+    constructor(
+        @Inject(AuthService) private readonly authService: AuthService,
+        @Inject(JwtService) private readonly jwtService: JwtService
+    ) {}
+
+    /**
+     * get current user
+     * @returns user
+     */
+    @UseGuards(AuthGuard('jwt'))
+    @Get('/self')
+    async getSelf(@CurrentUser() user: User) {
+        const retVal = { ...user } as any;
+        if (user.userRoles) {
+            const userRoleIds = user.userRoles.map(u => u.id);
+            retVal.permission =
+                await this.authService.getPermissionsByUserRoleIds(userRoleIds);
+        }
+        return retVal;
+    }
+
+    /**
+     * login
+     * @param LoginDto
+     * @returns token obj
+     */
+    @UseGuards(AuthGuard('local'))
+    @Post('/login')
+    async login(@Body() loginDto: LoginDto, @CurrentUser() user: User) {
+        const tokenInfo: TokenInfoDto = {
+            id: user.id,
+        };
+        return {
+            token: await this.jwtService.signAsync(tokenInfo),
+        };
+    }
+
+    /**
+     * signup
+     * @param LoginDto
+     * @returns token obj
+     */
+    @Post('/signup')
+    async signup(@Body() signupDto: SignupDto) {
+        const user = await this.authService.signup(signupDto);
+        return {
+            token: await this.jwtService.signAsync({
+                user: {
+                    id: user.id,
+                },
+            }),
+        };
+    }
+
+    /**
+     * send one time password
+     * @param oneTimePasswordReqDto
+     * @returns token obj
+     */
+    @Post('/sendOneTimePassword')
+    async sendOneTimePassword(@Body() oneTimePasswordReqDto: OneTimePasswordReqDto) {
+        await this.authService.sendOneTimePassword(oneTimePasswordReqDto);
+        return 'success';
+    }
+
+    /**
+     * get permission by user role id
+     * @param userRoleId
+     * @returns permissions
+     */
+    @UseGuards(AuthGuard('jwt'), RolesGuard('UserRole', 'Read'))
+    @Get('/permissions/:userRoleId')
+    public async getPermissionsByUserRoleId(
+        @Param('userRoleId', ParseIntPipe) userRoleId: number
+    ): Promise<Permission[]> {
+        return this.authService.getPermissionsByUserRoleId(userRoleId);
+    }
+
+    /**
+     * save permissions
+     * @param permissions
+     * @returns saved permissions
+     */
+
+    @UseGuards(AuthGuard('jwt'), RolesGuard('UserRole', 'Update'))
+    @Post('/permissions')
+    public async savePermissions(
+        @Body() permissions: Permission[]
+    ): Promise<Permission[]> {
+        return this.authService.savePermissions(permissions);
+    }
+}

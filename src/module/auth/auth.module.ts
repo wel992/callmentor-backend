@@ -1,0 +1,18 @@
+import { Module } from '@nestjs/common';
+import { AuthService } from './auth.service';
+import { AuthController } from './auth.controller';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { User } from '@/entity/user.entity';
+import { OneTimePassword } from '@/entity/oneTimePassword.entity';
+import { LocalStorage } from './local.strategy';
+import { JwtStorage } from './jwt.strategy';
+import { UserRole } from '@/entity/userRole.entity';
+import { Permission } from '@/entity/permission.entity';
+
+@Module({
+    imports: [TypeOrmModule.forFeature([User, OneTimePassword, UserRole, Permission])],
+    controllers: [AuthController],
+    providers: [AuthService, LocalStorage, JwtStorage],
+    exports: [AuthService],
+})
+export class AuthModule {}

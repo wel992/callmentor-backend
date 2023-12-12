@@ -1,0 +1,184 @@
+import {
+    Inject,
+    BadRequestException,
+    Injectable,
+    InternalServerErrorException,
+    UnauthorizedException,
+} from '@nestjs/common';
+import { LoginDto } from './dto/login.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { In, MoreThanOrEqual, Repository, UpdateResult } from 'typeorm';
+import { User } from '@/entity/user.entity';
+import { compareSync, hashSync } from 'bcryptjs';
+import { SignupDto } from './dto/signup.dto';
+import { OneTimePassword } from '@/entity/oneTimePassword.entity';
+import { OneTimePasswordReqDto } from './dto/oneTimePasswordReq.dto';
+import * as moment from 'moment';
+import { MailerService } from '@nestjs-modules/mailer';
+import { TokenInfoDto } from './dto/tokenInfo.dto';
+import { Permission } from '@/entity/permission.entity';
+import { entityConfigs } from '../formBuilder/entityConfigs';
+
+@Injectable()
+export class AuthService {
+    @InjectRepository(User)
+    private userRepo: Repository<User>;
+
+    @InjectRepository(OneTimePassword)
+    private oneTimePasswordRepo: Repository<OneTimePassword>;
+
+    @InjectRepository(Permission)
+    private permissionRepo: Repository<Permission>;
+
+    @Inject(MailerService)
+    private readonly mailerService: MailerService;
+
+    public MAX_LOGIN_ATTEMPT = 3;
+
+    public EXPIRE_HOURS = 2;
+
+    async localAuth(loginDto: LoginDto): Promise<User> {
+        const { username, password } = loginDto;
+        let user = await this.userRepo.findOne({ where: { email: username } });
+        if (!user) {
+            throw new BadRequestException('No such a user!');
+        }
+
+        if (user.loginAttempt >= this.MAX_LOGIN_ATTEMPT) {
+            throw new InternalServerErrorException(
+                'Your account is locked because of too many login attempts. '
+            );
+        }
+
+        if (compareSync(password, user.passwordHashed)) {
+            user.loginAttempt = 0;
+            user = await this.userRepo.save(user);
+            return user;
+        }
+
+        user.loginAttempt += 1;
+        user = await this.userRepo.save(user);
+        throw new BadRequestException('Wrong password!');
+    }
+
+    async signup(signupDto: SignupDto): Promise<User> {
+        const { email, password, oneTimePassword } = signupDto;
+        // check if email is already registered
+        const tryGetUser = await this.userRepo.findOne({
+            where: { email },
+        });
+        if (tryGetUser) {
+            throw new BadRequestException('Email already used!');
+        }
+        const oneTimePasswords = await this.oneTimePasswordRepo.find({
+            where: {
+                email,
+                expire: MoreThanOrEqual(new Date()),
+            },
+        });
+        for (const otp of oneTimePasswords) {
+            if (compareSync(oneTimePassword, otp.passwordHash)) {
+                let user = new User();
+                user.email = email;
+                user.passwordHashed = await hashSync(password);
+                user.firstName = email.split('@')[0];
+                user.lastName = email.split('@')[0];
+                user = await this.userRepo.save(user);
+                return user;
+            }
+        }
+        throw new BadRequestException('wrong one time password!');
+    }
+
+    async sendOneTimePassword(oneTimePasswordReqDto: OneTimePasswordReqDto) {
+        const { email } = oneTimePasswordReqDto;
+        const password = this.generateOneTimePassword();
+        let oneTimePassword = new OneTimePassword();
+        oneTimePassword.passwordHash = await hashSync(password);
+        oneTimePassword.expire = this.generateExpire();
+        oneTimePassword.email = email;
+        oneTimePassword = await this.oneTimePasswordRepo.save(oneTimePassword);
+
+        // send verify email
+        await this.mailerService.sendMail({
+            to: email, // list of receivers
+            from: process.env.EMAIL, // sender address
+            subject: 'CallMentor Verification Code', // Subject line
+            html: `\
+               <h1>Verify your login</h1>\
+               <p>Here's your one-time password to sign up to CallMentor:</p>\
+               <p>${password}</p>\
+               <p>This code will expire in ${this.EXPIRE_HOURS} hours.</p>\
+           `, // HTML body content
+        });
+    }
+
+    async authorize(tokenInfo: TokenInfoDto): Promise<User> {
+        const existUser = await this.userRepo.findOne({
+            where: { id: tokenInfo.id },
+            relations: {
+                userRoles: true,
+            },
+        });
+        if (!existUser) {
+            throw new UnauthorizedException('wrong token');
+        }
+        return existUser;
+    }
+
+    async getPermissionsByUserRoleIds(userRoleIds: number[]): Promise<any> {
+        const permissions = await this.permissionRepo.find({
+            where: { userRoleId: In(userRoleIds) },
+        });
+        const actions = ['Create', 'Update', 'Read', 'Delete'];
+        const retVal = {};
+        for (const permission of permissions) {
+            const entity = permission.entity;
+            if (!retVal[entity]) {
+                retVal[entity] = {};
+            }
+            for (const action of actions) {
+                retVal[entity][action] ||= permission[`can${action}`];
+            }
+        }
+        return retVal;
+    }
+
+    async getPermissionsByUserRoleId(userRoleId: number): Promise<Permission[]> {
+        const entities = Object.keys(entityConfigs);
+        const permissions = await this.permissionRepo.find({
+            where: { userRoleId },
+        });
+        const retVal = [];
+        for (const entity of entities) {
+            let permission = permissions.find(p => p.entity === entity);
+            if (!permission) {
+                permission = new Permission();
+                permission.userRoleId = userRoleId;
+                permission.entity = entity;
+                permission = await this.permissionRepo.save(permission);
+            }
+            retVal.push(permission);
+        }
+        return retVal;
+    }
+
+    async savePermissions(permissions: Permission[]): Promise<Permission[]> {
+        const elements = permissions as Permission[];
+        return this.permissionRepo.save(elements);
+    }
+
+    async deletePermissionById(id: number): Promise<UpdateResult> {
+        return this.permissionRepo.softDelete(id);
+    }
+
+    private generateOneTimePassword(): string {
+        const minm = 100000;
+        const maxm = 999999;
+        return (Math.floor(Math.random() * (maxm - minm + 1)) + minm).toString();
+    }
+
+    private generateExpire(): Date {
+        return moment().add(this.EXPIRE_HOURS, 'hours').toDate();
+    }
+}

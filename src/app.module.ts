@@ -2,17 +2,22 @@ import { Module, ValidationPipe } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UserModule } from '@/module/user/user.module';
-import { SessionModule } from './module/login/login.module';
-import { OrderModule } from './module/order/order.module';
+import { AuthModule } from '@/module/auth/auth.module';
+import { OrderModule } from '@/module/order/order.module';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { GlobalGuard } from './base/guard/global.guard';
-import { CustomHttpExceptionFilter } from './base/exception/filter/custom-http-exception/custom-http-exception.filter';
-import { CommonResInterceptor } from './base/interceptor/common-response.interceptor';
+import { CustomHttpExceptionFilter } from '@/base/exception/filter/custom-http-exception/custom-http-exception.filter';
+import { CommonResInterceptor } from '@/base/interceptor/common-response.interceptor';
 import { envConfigObj } from '@/config';
 import { MentorModule } from '@/module/mentor/mentor.module';
-import { ValidatorErrorExceptionFilter } from './base/exception/filter/validator-error-exception/validator-error-exception.filter';
-import { ValidatorErrorException } from './base/exception/validator-error-exception';
+import { MailerModule } from '@nestjs-modules/mailer';
+import { FormBuilderModule } from './module/formBuilder/formBuilder.module';
+import { FileModule } from './module/file/file.module';
+import { ServeStaticModule } from '@nestjs/serve-static';
+import { join } from 'path';
 import { ConfigModule } from '@nestjs/config';
+import { ValidatorErrorExceptionFilter } from '@/base/exception/filter/validator-error-exception/validator-error-exception.filter';
+import { ValidatorErrorException } from '@/base/exception/validator-error-exception';
 
 /**
  * Module按照业务（功能）模块分，需要什么业务建什么模块，
@@ -33,9 +38,9 @@ import { ConfigModule } from '@nestjs/config';
         /**
          * Feature Modules below:
          */
-        // UserModule,
-        // SessionModule,
-        // OrderModule,
+        UserModule,
+        AuthModule,
+        OrderModule,
         MentorModule,
 
         /**
@@ -55,6 +60,23 @@ import { ConfigModule } from '@nestjs/config';
          * Jwt Global Registration
          */
         JwtModule.register(envConfigObj().jwt),
+        MailerModule.forRoot(envConfigObj().email),
+        FormBuilderModule,
+        FileModule,
+        ServeStaticModule.forRoot({
+            serveRoot: '/',
+            rootPath: join(__dirname, '..', 'frontend'),
+            serveStaticOptions: {
+                dotfiles: 'ignore',
+            },
+        }),
+        ServeStaticModule.forRoot({
+            serveRoot: '/uploads',
+            rootPath: join(__dirname, '..', 'uploads'),
+            serveStaticOptions: {
+                dotfiles: 'ignore',
+            },
+        }),
     ],
     providers: [
         {

@@ -5,7 +5,12 @@ import {
     CreateDateColumn,
     UpdateDateColumn,
     DeleteDateColumn,
+    JoinTable,
+    ManyToMany,
+    ManyToOne,
 } from 'typeorm';
+import { UserRole } from './userRole.entity';
+import { File } from './file.entity';
 
 @Entity()
 export class User {
@@ -23,6 +28,16 @@ export class User {
 
     @Column()
     lastName: string;
+
+    @ManyToOne(() => File, { nullable: true, eager: true })
+    avatar?: File;
+
+    @Column({ nullable: true })
+    avatarId?: number;
+
+    @ManyToMany(() => UserRole)
+    @JoinTable()
+    userRoles: UserRole[];
 
     @Column({ default: () => '0' })
     isSuperadmin: boolean = false;
