@@ -17,6 +17,7 @@ import { Field } from './field.entity';
 import { Company } from './company.entity';
 import { Location } from './location.entity';
 import { Service } from './service.entity';
+import Timeslot from './timeslot.entity';
 
 /**
  * 从业者(导师)
@@ -31,7 +32,7 @@ export class Mentor {
     user: User;
 
     @Column()
-    jobTitle: string = '';
+    jobTitle: string;
 
     @ManyToOne(() => Field, {
         createForeignKeyConstraints: false,
@@ -64,6 +65,9 @@ export class Mentor {
 
     @Column({ type: 'varchar', length: 255 })
     linkedinUrl: string;
+
+    @OneToMany(() => Timeslot, (timeslot: Timeslot) => timeslot.mentor)
+    timeslot: Timeslot[];
 
     @CreateDateColumn({
         type: 'timestamp',

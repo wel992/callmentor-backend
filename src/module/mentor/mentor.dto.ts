@@ -1,17 +1,80 @@
-import { IsArray, IsInt, IsPositive, ArrayMaxSize, IsString } from 'class-validator';
+import {
+    IsArray,
+    IsInt,
+    IsPositive,
+    ArrayMaxSize,
+    IsString,
+    IsNumber,
+    ValidationArguments,
+    ValidationOptions,
+    ValidateBy,
+    buildMessage,
+    Min,
+    IsOptional,
+} from 'class-validator';
 import { FilterData } from './mentor.interfaces';
 import { Mentor } from '@/entity/mentor.entity';
 import { convertUTCToFormatedDateStr } from '@/util';
+import { Type } from 'class-transformer';
+import dayjs from '@/util/dayjs/index';
 
-export class SearchArgDTO {
-    @IsString()
-    readonly searchStr: string;
+function IsValidTimestampSameOrAfterToday(
+    validationOptions?: ValidationOptions
+): PropertyDecorator {
+    return ValidateBy({
+        name: 'isValidTimestampSameOrAfterToday',
+        validator: {
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+            validate(timestamp: number, args: ValidationArguments) {
+                // determine whether the time passed in is same or after today
+                return dayjs(timestamp - 3600000).isSameOrAfter(dayjs());
+            },
+            defaultMessage: buildMessage(
+                eachPrefix => eachPrefix + '$property must be same or after today',
+                validationOptions
+            ),
+        },
+    });
+}
 
-    @IsString()
-    readonly dateRangeFrom: string;
+export class PaginateArgs {
+    @Min(1)
+    @IsInt()
+    @Type(() => Number)
+    @IsOptional()
+    page?: number = 1;
 
+    @Min(1)
+    @IsInt()
+    @Type(() => Number)
+    @IsOptional()
+    size?: number = 20;
+}
+
+export class PaginatedFormat<T> {
+    data?: T;
+    meta?: {
+        page?: number;
+        size?: number;
+    };
+    // links:
+}
+
+export class SearchArgDTO extends PaginateArgs {
     @IsString()
-    readonly dateRangeTo: string;
+    searchStr: string;
+
+    @IsValidTimestampSameOrAfterToday()
+    @IsInt()
+    @IsNumber()
+    @Type(() => Number)
+    dateRangeFrom: number;
+
+    @IsValidTimestampSameOrAfterToday()
+    @IsInt()
+    @IsNumber()
+    @Type(() => Number)
+    dateRangeTo: number;
 }
 
 export class FilterArgsDTO {

@@ -3,12 +3,14 @@ import {
     CreateDateColumn,
     DeleteDateColumn,
     Entity,
+    ManyToMany,
     ManyToOne,
     PrimaryGeneratedColumn,
     UpdateDateColumn,
 } from 'typeorm';
 import { ServiceType } from './service-type.entity';
 import { Mentor } from './mentor.entity';
+import Timeslot from './timeslot.entity';
 
 @Entity()
 export class Service {
@@ -20,6 +22,11 @@ export class Service {
 
     @ManyToOne(() => ServiceType, { createForeignKeyConstraints: false })
     serviceType: ServiceType;
+
+    @ManyToMany(() => Timeslot, (timeslot: Timeslot) => timeslot.servicesAccepted, {
+        createForeignKeyConstraints: false,
+    })
+    Timeslot: Timeslot[];
 
     @Column()
     description: string;

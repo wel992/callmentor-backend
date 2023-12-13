@@ -6,7 +6,10 @@ import { AuthModule } from '@/module/auth/auth.module';
 import { OrderModule } from '@/module/order/order.module';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { GlobalGuard } from './base/guard/global.guard';
-import { CustomHttpExceptionFilter } from '@/base/exception/filter/custom-http-exception/custom-http-exception.filter';
+import {
+    CustomHttpExceptionFilter,
+    CustomOtherErrorFilter,
+} from '@/base/exception/filter/custom-http-exception/custom-http-exception.filter';
 import { CommonResInterceptor } from '@/base/interceptor/common-response.interceptor';
 import { envConfigObj } from '@/config';
 import { MentorModule } from '@/module/mentor/mentor.module';
@@ -57,7 +60,7 @@ import { ValidatorErrorException } from '@/base/exception/validator-error-except
         ...envConfigObj()?.mysql.map(config => TypeOrmModule.forRoot(config)),
 
         /**
-         * Jwt Global Registration
+         * Global Modules Registration
          */
         JwtModule.register(envConfigObj().jwt),
         MailerModule.forRoot(envConfigObj().email),
@@ -84,6 +87,14 @@ import { ValidatorErrorException } from '@/base/exception/validator-error-except
             useClass: GlobalGuard,
         },
         {
+            /**
+             *  抓取错误范围大（基类父类）的先注册
+             *  @see https://juejin.cn/post/6933414586498580494#heading-11
+             */
+            provide: APP_FILTER,
+            useClass: CustomOtherErrorFilter,
+        },
+        {
             provide: APP_FILTER,
             useClass: CustomHttpExceptionFilter,
         },
@@ -100,6 +111,7 @@ import { ValidatorErrorException } from '@/base/exception/validator-error-except
             useFactory: () =>
                 new ValidationPipe({
                     exceptionFactory(errObjs) {
+                        console.log('errObjs', errObjs);
                         return new ValidatorErrorException(
                             errObjs.reduce((currErrStrArr, errObj) => {
                                 return currErrStrArr.concat(

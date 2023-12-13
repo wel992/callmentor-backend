@@ -1,5 +1,11 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { ArgumentsHost, Catch, ExceptionFilter, HttpException } from '@nestjs/common';
+import {
+    ArgumentsHost,
+    Catch,
+    ExceptionFilter,
+    HttpException,
+    InternalServerErrorException,
+} from '@nestjs/common';
 import { CommonErrorResponse } from '../../interface/ErrorResponse';
 import { Response } from 'express';
 import { STATUS_CODES } from 'http';
@@ -18,6 +24,21 @@ export class CustomHttpExceptionFilter implements ExceptionFilter {
                 code: httpException.getStatus().toString(),
                 error: STATUS_CODES[httpException.getStatus()],
                 message: httpException.message,
+            });
+        console.log();
+    }
+}
+
+@Catch(Error)
+export class CustomOtherErrorFilter implements ExceptionFilter {
+    catch(httpException: HttpException, host: ArgumentsHost) {
+        host.switchToHttp()
+            .getResponse<Response<CommonErrorResponse>>()
+            .status(500)
+            .json({
+                code: '500',
+                error: STATUS_CODES[500],
+                message: 'InternalServerErrorException',
             });
         console.log();
     }

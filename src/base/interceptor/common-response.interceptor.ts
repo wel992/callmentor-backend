@@ -49,7 +49,7 @@ export class CommonResInterceptor
                 msg: 'Succeed!',
                 data: retObj.hasOwnProperty('meta') ? retObj.data : retObj, // 如果普通对象（没有套用paginate）内部有meta属性，则此方法无法准确判断返回值，应暂时尽量避免meta同名字段
                 meta: retObj.hasOwnProperty('meta') ? retObj['meta'] : {},
-                link: retObj.hasOwnProperty('link') ? retObj['link'] : {},
+                link: retObj.hasOwnProperty('links') ? retObj['links'] : {},
             }))
         );
     }
