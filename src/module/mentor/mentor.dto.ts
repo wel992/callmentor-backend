@@ -2,7 +2,6 @@ import { IsArray, IsInt, IsPositive, ArrayMaxSize, IsString } from 'class-valida
 import { FilterData } from './mentor.interfaces';
 import { Mentor } from '@/entity/mentor.entity';
 import { convertUTCToFormatedDateStr } from '@/util';
-import { OKResponse } from '@/base/interceptor/common-response.interceptor';
 
 export class SearchArgDTO {
     @IsString()
@@ -71,7 +70,7 @@ export class MentorRetDTO {
             const { firstName = '', lastName = '' } = user ?? {};
             const { name: fieldName = '' } = field ?? {};
             const { name: companyName = '' } = company ?? {};
-            const safeLocation = location ? location.map(({ name }) => name) : [];
+            const { name: locationName = '' } = location ?? {};
 
             return {
                 id,
@@ -80,7 +79,7 @@ export class MentorRetDTO {
                 jobTitle,
                 industry: fieldName,
                 company: companyName,
-                locations: safeLocation,
+                location: locationName,
                 entryDate: safeEntryDate,
                 linkedinUrl,
             };
@@ -99,7 +98,7 @@ export class MentorRetDTO {
 
     company?: string;
 
-    locations?: string[];
+    location?: string;
 
     entryDate?: string;
 

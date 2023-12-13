@@ -46,14 +46,10 @@ export class Mentor {
     @OneToMany(() => Service, (service: Service) => service.mentor)
     service: Service[];
 
-    @ManyToMany(() => Location, (location: Location) => location.mentor, {
+    @ManyToOne(() => Location, (location: Location) => location.mentor, {
         createForeignKeyConstraints: false,
     })
-    @JoinTable({ name: 'mentor_location' })
-    location: Location[];
-
-    // @OneToMany(() => Service, (service: Service) => service.mentor)
-    // service: Service[];
+    location: Location;
 
     @Column({
         type: 'timestamp',

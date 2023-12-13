@@ -17,9 +17,9 @@ export class MentorFilterService {
      * @returns Filters Object
      */
     async getFiltersByMentorIDs(mentorIDs: number[]): Promise<FilterRetDTO> {
-        let mentorEntities1: Mentor[] = [];
+        let mentorEntities: Mentor[] = [];
         try {
-            mentorEntities1 = await this.mentorRepo.find({
+            mentorEntities = await this.mentorRepo.find({
                 relations: {
                     user: true,
                     location: true,
@@ -34,32 +34,33 @@ export class MentorFilterService {
             throw new InternalServerErrorException('Database Queries Threw An Error!!');
         }
 
-        const retFilters = mentorEntities1.reduce(
-            (
-                lastObj,
-                {
-                    service: services,
-                    location: locations,
-                    field: { id: fieldId = -1, name: fieldName = '' } = {},
-                }
-            ) => ({
-                serviceTypes: [
-                    ...lastObj.serviceTypes,
-                    ...services.map(({ serviceType: { id, name } }) => ({
-                        id,
-                        prompt: name,
-                    })),
-                ],
-                priceRange: [
-                    ...lastObj.priceRange,
-                    ...services.map(({ price }) => price),
-                ],
-                industries: [...lastObj.industries, { id: fieldId, prompt: fieldName }],
-                locations: [
-                    ...lastObj.locations,
-                    ...locations.map(({ id, name }) => ({ id, prompt: name })),
-                ],
-            }),
+        const retFilters = mentorEntities.reduce(
+            (lastObj, { service: services, location, field }) => {
+                // Resolve default or error boundery
+                const safeServices = services ?? [];
+                const safeField = !!field
+                    ? [{ id: field['id'], prompt: field['name'] }]
+                    : [];
+                const safeLocation = !!location
+                    ? [{ id: location['id'], prompt: location['name'] }]
+                    : [];
+
+                return {
+                    serviceTypes: [
+                        ...lastObj.serviceTypes,
+                        ...safeServices.map(({ serviceType: { id, name } }) => ({
+                            id,
+                            prompt: name,
+                        })),
+                    ],
+                    priceRange: [
+                        ...lastObj.priceRange,
+                        ...services.map(({ price }) => price),
+                    ],
+                    industries: [...lastObj['industries'], ...safeField],
+                    locations: [...lastObj['locations'], ...safeLocation],
+                };
+            },
             {
                 serviceTypes: [],
                 priceRange: [],
@@ -109,12 +110,21 @@ export class MentorFilterService {
                     company: true,
                 },
                 where: {
-                    field: { id: In(filters.industries) },
+                    field:
+                        filters.industries.length !== 0
+                            ? { id: In(filters.industries) }
+                            : false,
                     service: {
-                        serviceType: In(filters.serviceTypes),
+                        serviceType:
+                            filters.serviceTypes.length !== 0
+                                ? In(filters.serviceTypes)
+                                : false,
                         price: Between(filters.priceRange[0], filters.priceRange[1]),
                     },
-                    location: { id: In(filters.locations) },
+                    location:
+                        filters.locations.length !== 0
+                            ? { id: In(filters.locations) }
+                            : false,
                 },
             });
         } catch (error) {

@@ -4,6 +4,8 @@ import {
     DeleteDateColumn,
     Entity,
     ManyToMany,
+    ManyToOne,
+    OneToMany,
     PrimaryGeneratedColumn,
     UpdateDateColumn,
 } from 'typeorm';
@@ -20,9 +22,7 @@ export class Location {
     @Column()
     name: string;
 
-    @ManyToMany(() => Mentor, (mentor: Mentor) => mentor.location, {
-        createForeignKeyConstraints: false,
-    })
+    @OneToMany(() => Mentor, (mentor: Mentor) => mentor.location)
     mentor: Mentor[];
 
     @CreateDateColumn({
