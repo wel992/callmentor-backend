@@ -3,6 +3,7 @@ import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common
 import { InjectRepository } from '@nestjs/typeorm';
 import { Brackets, Repository } from 'typeorm';
 import { MentorRetDTO, PaginatedFormat, SearchArgDTO } from '@/module/mentor/mentor.dto';
+import dayjs from '@/util/dayjs';
 @Injectable()
 export class MentorSearchingService {
     constructor(
@@ -22,20 +23,14 @@ export class MentorSearchingService {
         try {
             mentorEntities = await this.mentorRepo
                 .createQueryBuilder('mentor')
-                .select(['mentor.id'])
                 .leftJoinAndSelect('mentor.user', 'user')
                 .leftJoinAndSelect('mentor.location', 'location')
                 .leftJoinAndSelect('mentor.company', 'company')
                 .leftJoinAndSelect('mentor.field', 'field')
                 .leftJoinAndSelect('mentor.timeslot', 'timeslot')
-
-                // .andWhere('timeslot.end < :rangeEnd', { rangeEnd: `${dateRangeTo}` })
-                // .where('user.firstName like :likeStr', {
-                //     likeStr: `%${searchStr}%`,
-                // })
                 .where(
                     new Brackets(qb => {
-                        qb.where('user.firstName like :likeStr', {
+                        qb.orWhere('user.firstName like :likeStr', {
                             likeStr: `%${searchStr}%`,
                         })
                             .orWhere('user.lastName like :likeStr', {
@@ -49,35 +44,18 @@ export class MentorSearchingService {
                             });
                     })
                 )
-                // .andWhere(
-                //     new Brackets(qb => {
-                //         qb.where(
-                //             'timeslot.start between from_unixtime(:rangeFrom) and from_unixtime(:rangeEnd)',
-                //             {
-                //                 rangeFrom: `${Math.floor(dateRangeFrom / 1000)}`,
-                //                 rangeEnd: `${Math.floor(dateRangeTo / 1000)}`,
-                //             }
-                //         ).orWhere(
-                //             'timeslot.end between from_unixtime(:rangeFrom) and from_unixtime(:rangeEnd)',
-                //             {
-                //                 rangeFrom: `${Math.floor(dateRangeFrom / 1000)}`,
-                //                 rangeEnd: `${Math.floor(dateRangeTo / 1000)}`,
-                //             }
-                //         );
-                //     })
-                // )
                 .andWhere(
                     'timeslot.start between from_unixtime(:rangeFrom) and from_unixtime(:rangeEnd)',
                     {
-                        rangeFrom: `${Math.floor(dateRangeFrom / 1000)}`,
-                        rangeEnd: `${Math.floor(dateRangeTo / 1000)}`,
+                        rangeFrom: `${dayjs(dateRangeFrom).unix()}`,
+                        rangeEnd: `${dayjs(dateRangeTo).unix()}`,
                     }
                 )
                 .andWhere(
                     'timeslot.end between from_unixtime(:rangeFrom) and from_unixtime(:rangeEnd)',
                     {
-                        rangeFrom: `${Math.floor(dateRangeFrom / 1000)}`,
-                        rangeEnd: `${Math.floor(dateRangeTo / 1000)}`,
+                        rangeFrom: `${dayjs(dateRangeFrom).unix()}`,
+                        rangeEnd: `${dayjs(dateRangeTo).unix()}`,
                     }
                 )
                 .distinct()
@@ -99,6 +77,8 @@ export class MentorSearchingService {
                 size,
             },
         };
+
+        console.log('retMentors.length', mentorEntities.length);
 
         return retPaginatedMentors;
     }

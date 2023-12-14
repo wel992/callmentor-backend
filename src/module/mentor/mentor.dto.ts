@@ -14,7 +14,6 @@ import {
 } from 'class-validator';
 import { FilterData } from './mentor.interfaces';
 import { Mentor } from '@/entity/mentor.entity';
-import { convertUTCToFormatedDateStr } from '@/util';
 import { Type } from 'class-transformer';
 import dayjs from '@/util/dayjs/index';
 
@@ -52,8 +51,8 @@ export class PaginateArgs {
 }
 
 export class PaginatedFormat<T> {
-    data?: T;
-    meta?: {
+    data: T;
+    meta: {
         page?: number;
         size?: number;
     };
@@ -63,7 +62,7 @@ export class SearchArgDTO extends PaginateArgs {
     @IsString()
     searchStr: string;
 
-    @IsValidTimestampSameOrAfterToday()
+    // @IsValidTimestampSameOrAfterToday()
     @IsInt()
     @IsNumber()
     @Type(() => Number)
@@ -76,7 +75,7 @@ export class SearchArgDTO extends PaginateArgs {
     dateRangeTo: number;
 }
 
-export class FilterArgsDTO {
+export class FilterArgsDTO extends PaginateArgs {
     @IsArray()
     @IsInt({ each: true })
     @IsPositive({ each: true })
@@ -111,24 +110,16 @@ export class FilterRetDTO {
 
 export class MentorRetDTO {
     static convertMentorEntityToReturnDTO(mentor: Mentor): MentorRetDTO {
-        const {
-            id,
-            jobTitle,
-            linkedinUrl = '',
-            entryDate,
-            user,
-            field,
-            company,
-            location,
-        } = mentor;
+        const { id, jobTitle, linkedinUrl, entryDate, user, field, company, location } =
+            mentor;
         console.log(mentor);
 
         // Set default value for avoiding error when an 'undefined' or 'null' value is deconstructed, and return correct values with no error or exceptions
         // user,field and company could be null, location could be empty array, entryDate could be null
-        const safeEntryDate = entryDate
-            ? convertUTCToFormatedDateStr(entryDate, 'YYYY-MM-DD')
-            : '';
-        const { firstName = '', lastName = '' } = user ?? {};
+        const safeLinkedinUrl = linkedinUrl ?? '';
+        const { firstName = '', lastName = '', avatar } = user ?? {};
+        const { location: avatarSrc = '' } = avatar ?? {};
+
         const { name: jobTitleName = '' } = jobTitle ?? {};
         const { name: fieldName = '' } = field ?? {};
         const { name: companyName = '' } = company ?? {};
@@ -142,8 +133,9 @@ export class MentorRetDTO {
             industry: fieldName,
             company: companyName,
             location: locationName,
-            entryDate: safeEntryDate,
-            linkedinUrl,
+            entryDate: entryDate.getTime(),
+            linkedinUrl: safeLinkedinUrl,
+            avatarSrc,
         };
     }
 
@@ -161,7 +153,9 @@ export class MentorRetDTO {
 
     location?: string;
 
-    entryDate?: string;
+    entryDate?: number;
 
     linkedinUrl?: string;
+
+    avatarSrc?: string;
 }

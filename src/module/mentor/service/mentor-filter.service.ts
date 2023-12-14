@@ -3,7 +3,12 @@ import { removeObjectArrDuplicates } from '@/util';
 import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Between, In, Repository } from 'typeorm';
-import { FilterRetDTO, FilterArgsDTO, MentorRetDTO } from '../mentor.dto';
+import {
+    FilterRetDTO,
+    FilterArgsDTO,
+    MentorRetDTO,
+    PaginatedFormat,
+} from '../mentor.dto';
 @Injectable()
 export class MentorFilterService {
     constructor(
@@ -97,7 +102,18 @@ export class MentorFilterService {
      * @param filters 4 kinds of FilterArgs
      * @returns MentorInfo
      */
-    async getMentorsByFilters(filters: FilterArgsDTO): Promise<MentorRetDTO[]> {
+    async getMentorsByFilters(
+        filters: FilterArgsDTO
+    ): Promise<PaginatedFormat<MentorRetDTO[]>> {
+        const {
+            page = 1,
+            size = 5,
+            industries,
+            locations,
+            serviceTypes,
+            priceRange,
+        } = filters;
+
         // Get data from database;
         let mentorEntities: Mentor[] = [];
         try {
@@ -110,22 +126,15 @@ export class MentorFilterService {
                     company: true,
                 },
                 where: {
-                    field:
-                        filters.industries.length !== 0
-                            ? { id: In(filters.industries) }
-                            : false,
+                    field: industries.length !== 0 ? { id: In(industries) } : false,
                     service: {
-                        serviceType:
-                            filters.serviceTypes.length !== 0
-                                ? In(filters.serviceTypes)
-                                : false,
-                        price: Between(filters.priceRange[0], filters.priceRange[1]),
+                        serviceType: serviceTypes.length !== 0 ? In(serviceTypes) : false,
+                        price: Between(priceRange[0], priceRange[1]),
                     },
-                    location:
-                        filters.locations.length !== 0
-                            ? { id: In(filters.locations) }
-                            : false,
+                    location: locations.length !== 0 ? { id: In(locations) } : false,
                 },
+                skip: (page - 1) * size,
+                take: size,
             });
         } catch (error) {
             Logger.error('\n' + error.message, 'MentorFilterService');
@@ -133,10 +142,16 @@ export class MentorFilterService {
         }
 
         // Remove Duplicates and product the return mentor objects Array
-        const retMentors = mentorEntities.map(mentor =>
-            MentorRetDTO.convertMentorEntityToReturnDTO(mentor)
-        );
+        const retPaginatedMentorsObj = {
+            data: mentorEntities.map(mentor =>
+                MentorRetDTO.convertMentorEntityToReturnDTO(mentor)
+            ),
+            meta: {
+                page,
+                size,
+            },
+        };
 
-        return retMentors;
+        return retPaginatedMentorsObj;
     }
 }
