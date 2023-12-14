@@ -42,7 +42,7 @@ class Timeslot {
         createForeignKeyConstraints: false,
     })
     @JoinTable({
-        name: 'timeslot_services_accepted',
+        // name: 'timeslot_services_accepted',
         inverseJoinColumn: {
             name: 'servicesAccepted',
             referencedColumnName: 'id',

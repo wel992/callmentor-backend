@@ -57,7 +57,6 @@ export class PaginatedFormat<T> {
         page?: number;
         size?: number;
     };
-    // links:
 }
 
 export class SearchArgDTO extends PaginateArgs {
@@ -112,41 +111,40 @@ export class FilterRetDTO {
 
 export class MentorRetDTO {
     static convertMentorEntityToReturnDTO(mentor: Mentor): MentorRetDTO {
-        {
-            const {
-                id,
-                jobTitle = '',
-                linkedinUrl = '',
-                entryDate,
-                user,
-                field,
-                company,
-                location,
-            } = mentor;
-            console.log(mentor);
+        const {
+            id,
+            jobTitle,
+            linkedinUrl = '',
+            entryDate,
+            user,
+            field,
+            company,
+            location,
+        } = mentor;
+        console.log(mentor);
 
-            // Set default value for avoiding error when an 'undefined' or 'null' value is deconstructed, and return correct values with no error or exceptions
-            // user,field and company could be null, location could be empty array, entryDate could be null
-            const safeEntryDate = entryDate
-                ? convertUTCToFormatedDateStr(entryDate, 'YYYY-MM-DD')
-                : '';
-            const { firstName = '', lastName = '' } = user ?? {};
-            const { name: fieldName = '' } = field ?? {};
-            const { name: companyName = '' } = company ?? {};
-            const { name: locationName = '' } = location ?? {};
+        // Set default value for avoiding error when an 'undefined' or 'null' value is deconstructed, and return correct values with no error or exceptions
+        // user,field and company could be null, location could be empty array, entryDate could be null
+        const safeEntryDate = entryDate
+            ? convertUTCToFormatedDateStr(entryDate, 'YYYY-MM-DD')
+            : '';
+        const { firstName = '', lastName = '' } = user ?? {};
+        const { name: jobTitleName = '' } = jobTitle ?? {};
+        const { name: fieldName = '' } = field ?? {};
+        const { name: companyName = '' } = company ?? {};
+        const { name: locationName = '' } = location ?? {};
 
-            return {
-                id,
-                firstName,
-                lastName,
-                jobTitle,
-                industry: fieldName,
-                company: companyName,
-                location: locationName,
-                entryDate: safeEntryDate,
-                linkedinUrl,
-            };
-        }
+        return {
+            id,
+            firstName,
+            lastName,
+            jobTitle: jobTitleName,
+            industry: fieldName,
+            company: companyName,
+            location: locationName,
+            entryDate: safeEntryDate,
+            linkedinUrl,
+        };
     }
 
     id?: number;

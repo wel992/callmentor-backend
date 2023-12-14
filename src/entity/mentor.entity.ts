@@ -4,8 +4,6 @@ import {
     DeleteDateColumn,
     Entity,
     JoinColumn,
-    JoinTable,
-    ManyToMany,
     ManyToOne,
     OneToMany,
     OneToOne,
@@ -18,6 +16,7 @@ import { Company } from './company.entity';
 import { Location } from './location.entity';
 import { Service } from './service.entity';
 import Timeslot from './timeslot.entity';
+import { jobTitle } from './job-title.entity';
 
 /**
  * 从业者(导师)
@@ -31,8 +30,8 @@ export class Mentor {
     @JoinColumn()
     user: User;
 
-    @Column()
-    jobTitle: string;
+    @ManyToOne(() => jobTitle, { createForeignKeyConstraints: false })
+    jobTitle: jobTitle;
 
     @ManyToOne(() => Field, {
         createForeignKeyConstraints: false,
@@ -42,7 +41,7 @@ export class Mentor {
     @ManyToOne(() => Company, {
         createForeignKeyConstraints: false,
     })
-    company: Company | null;
+    company: Company;
 
     @OneToMany(() => Service, (service: Service) => service.mentor)
     service: Service[];
