@@ -20,8 +20,14 @@ export class Service {
     @ManyToOne(() => Mentor, { createForeignKeyConstraints: false })
     mentor: Mentor;
 
+    @Column()
+    mentorId: number;
+
     @ManyToOne(() => ServiceType, { createForeignKeyConstraints: false })
     serviceType: ServiceType;
+
+    @Column()
+    serviceTypeId: number;
 
     @ManyToMany(() => Timeslot, (timeslot: Timeslot) => timeslot.servicesAccepted, {
         createForeignKeyConstraints: false,

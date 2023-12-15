@@ -12,7 +12,7 @@ import {
  * Job title
  */
 @Entity()
-export class jobTitle {
+export class JobTitle {
     @PrimaryGeneratedColumn()
     id: number;
 

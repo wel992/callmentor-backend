@@ -123,7 +123,7 @@ export class MentorRetDTO {
         const { name: jobTitleName = '' } = jobTitle ?? {};
         const { name: fieldName = '' } = field ?? {};
         const { name: companyName = '' } = company ?? {};
-        const { name: locationName = '' } = location ?? {};
+        const { city: locationName = '' } = location ?? {};
 
         return {
             id,

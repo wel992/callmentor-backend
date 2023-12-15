@@ -16,7 +16,7 @@ import { Company } from './company.entity';
 import { Location } from './location.entity';
 import { Service } from './service.entity';
 import Timeslot from './timeslot.entity';
-import { jobTitle } from './job-title.entity';
+import { JobTitle } from './job-title.entity';
 
 /**
  * 从业者(导师)
@@ -30,18 +30,30 @@ export class Mentor {
     @JoinColumn()
     user: User;
 
-    @ManyToOne(() => jobTitle, { createForeignKeyConstraints: false })
-    jobTitle: jobTitle;
+    @Column()
+    userId: number;
+
+    @ManyToOne(() => JobTitle, { createForeignKeyConstraints: false })
+    jobTitle: JobTitle;
+
+    @Column()
+    jobTitleId: number;
 
     @ManyToOne(() => Field, {
         createForeignKeyConstraints: false,
     })
     field: Field;
 
+    @Column()
+    fieldId: number;
+
     @ManyToOne(() => Company, {
         createForeignKeyConstraints: false,
     })
     company: Company;
+
+    @Column()
+    companyId: number;
 
     @OneToMany(() => Service, (service: Service) => service.mentor)
     service: Service[];
@@ -50,6 +62,9 @@ export class Mentor {
         createForeignKeyConstraints: false,
     })
     location: Location;
+
+    @Column()
+    locationId: number;
 
     @Column({
         type: 'timestamp',
