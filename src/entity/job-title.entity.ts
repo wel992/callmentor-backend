@@ -7,7 +7,6 @@ import {
     PrimaryGeneratedColumn,
     UpdateDateColumn,
 } from 'typeorm';
-import { Mentor } from './mentor.entity';
 
 /**
  * Job title
@@ -19,9 +18,6 @@ export class jobTitle {
 
     @Column()
     name: string;
-
-    @OneToMany(() => Mentor, (mentor: Mentor) => mentor.location)
-    mentor: Mentor[];
 
     @CreateDateColumn({
         type: 'timestamp',

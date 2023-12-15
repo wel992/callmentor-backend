@@ -34,7 +34,7 @@ export class Service {
     @Column()
     duration: number;
 
-    @Column()
+    @Column('decimal', { scale: 2 })
     price: number;
 
     @CreateDateColumn({

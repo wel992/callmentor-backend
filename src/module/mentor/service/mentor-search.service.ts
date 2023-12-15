@@ -36,7 +36,7 @@ export class MentorSearchingService {
                             .orWhere('user.lastName like :likeStr', {
                                 likeStr: `%${searchStr}%`,
                             })
-                            .orWhere('location.name like :likeStr', {
+                            .orWhere('location.city like :likeStr', {
                                 likeStr: `%${searchStr}%`,
                             })
                             .orWhere('company.name like :likeStr', {

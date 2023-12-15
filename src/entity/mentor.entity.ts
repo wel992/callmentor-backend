@@ -46,7 +46,7 @@ export class Mentor {
     @OneToMany(() => Service, (service: Service) => service.mentor)
     service: Service[];
 
-    @ManyToOne(() => Location, (location: Location) => location.mentor, {
+    @ManyToOne(() => Location, {
         createForeignKeyConstraints: false,
     })
     location: Location;
@@ -56,11 +56,6 @@ export class Mentor {
         default: () => 'CURRENT_TIMESTAMP()',
     })
     entryDate: Date;
-
-    @Column({
-        type: 'longtext',
-    })
-    searchIndex: string;
 
     @Column({ type: 'varchar', length: 255 })
     linkedinUrl: string;
