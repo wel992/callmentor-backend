@@ -10,11 +10,12 @@ import {
     Query,
 } from '@nestjs/common';
 import { IMentorCRUD, mentorCRUD } from './mentor.interfaces';
-import { FilterArgsDTO, SearchArgDTO } from './mentor.dto';
+import { CURDArgDTO, FilterArgsDTO, PaginateArgs, SearchArgDTO } from './mentor.dto';
 import { MentorFilterService } from './service/mentor-filter.service';
 import { MentorSearchingService } from './service/mentor-search.service';
 // import { ApiResponse, getSchemaPath } from '@nestjs/swagger';
 // import { OKResponse } from '@/base/interceptor/common-response.interceptor';
+import { paginate } from 'nestjs-paginate';
 // import { ApiExtraModels } from '@nestjs/swagger';
 // import { OKResponse } from '@/base/interceptor/common-response.interceptor';
 
@@ -47,11 +48,19 @@ export class MentorControllerPublic {
             'id',
             new ParseArrayPipe({
                 items: Number,
+                optional: true,
+                exceptionFactory() {
+                    return new BadRequestException('Empty array is not allowed!');
+                },
             })
         )
-        ids: number[]
+        ids: number[] = [],
+        @Query()
+        paginateArgs: PaginateArgs
     ) {
-        return await this.mentorInfoCRUDService.getMentorBriefInfo(ids);
+        const curdArg: CURDArgDTO = { ...paginateArgs, ids };
+
+        return await this.mentorInfoCRUDService.getMentorBriefInfo(curdArg);
     }
 
     @Get('/detail-info')
@@ -65,12 +74,13 @@ export class MentorControllerPublic {
             'id',
             new ParseArrayPipe({
                 items: Number,
+                optional: true,
                 exceptionFactory() {
                     return new BadRequestException('Empty array is not allowed!');
                 },
             })
         )
-        ids: number[]
+        ids: number[] = []
     ) {
         return await this.mentorByCondition.getFiltersByMentorIDs(ids);
     }
@@ -80,7 +90,14 @@ export class MentorControllerPublic {
         @Body()
         filters: FilterArgsDTO
     ) {
-        return await this.mentorByCondition.getMentorsByFilters(filters);
+        if (filters.priceRange[0] > filters.priceRange[1])
+            throw new BadRequestException(
+                'Maximum price(index:1) should be larger thaan Minimun price(index:0)!'
+            );
+
+        return await this.mentorByCondition.getFilteredMentorsByFilterIdsAndMentorIds(
+            filters
+        );
     }
 
     @Get('/search')

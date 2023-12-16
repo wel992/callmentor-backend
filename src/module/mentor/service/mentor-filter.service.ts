@@ -32,7 +32,7 @@ export class MentorFilterService {
                     field: true,
                     company: true,
                 },
-                where: { id: In(mentorIDs) },
+                where: { id: mentorIDs.length !== 0 ? In(mentorIDs) : In([]) },
             });
         } catch (error) {
             Logger.error('\n' + error.message, 'MentorFilterService');
@@ -74,12 +74,18 @@ export class MentorFilterService {
             } as FilterRetDTO
         );
 
-        // Get max price and min price, and put them into a 2-bit tuple
-        const sortedPriceRange = retFilters.priceRange.sort();
-        retFilters.priceRange = [
-            sortedPriceRange[0],
-            sortedPriceRange[sortedPriceRange.length - 1],
-        ];
+        // Get max price and min price, and put them into an array which length <= 2
+        if (retFilters.priceRange.length > 1) {
+            const sortedPriceRange = retFilters.priceRange.sort();
+            retFilters.priceRange = [
+                sortedPriceRange[0],
+                sortedPriceRange[sortedPriceRange.length - 1],
+            ];
+        } else if (retFilters.priceRange.length === 1) {
+            retFilters.priceRange = [retFilters.priceRange[0]];
+        } else {
+            retFilters.priceRange = [];
+        }
 
         // Remove duplicates and sort them by ids
         retFilters.serviceTypes = removeObjectArrDuplicates(
@@ -99,20 +105,22 @@ export class MentorFilterService {
 
     /**
      * Return Mentors By conditional filters
-     * @param filters 4 kinds of FilterArgs
+     * @param mentorIds
+     * @param filterIds 4 kinds of FilterArgs
      * @returns MentorInfo
      */
-    async getMentorsByFilters(
-        filters: FilterArgsDTO
+    async getFilteredMentorsByFilterIdsAndMentorIds(
+        filterIds: FilterArgsDTO
     ): Promise<PaginatedFormat<MentorRetDTO[]>> {
         const {
-            page = 1,
-            size = 5,
+            page,
+            size,
+            ids: mentorIds,
             industries,
             locations,
             serviceTypes,
             priceRange,
-        } = filters;
+        } = filterIds;
 
         // Get data from database;
         let mentorEntities: Mentor[] = [];
@@ -126,13 +134,22 @@ export class MentorFilterService {
                     company: true,
                 },
                 where: {
-                    field: industries.length !== 0 ? { id: In(industries) } : false,
+                    // 空id数组默认不搜索任何mentor
+                    id: In(mentorIds),
+                    field: industries.length !== 0 ? { id: In(industries) } : undefined,
                     service: {
-                        serviceType: serviceTypes.length !== 0 ? In(serviceTypes) : false,
-                        price: Between(priceRange[0], priceRange[1]),
+                        serviceType:
+                            serviceTypes.length !== 0 ? In(serviceTypes) : undefined,
+                        price:
+                            priceRange.length === 2
+                                ? Between(priceRange[0], priceRange[1])
+                                : priceRange.length === 1
+                                  ? priceRange[0]
+                                  : undefined,
                     },
-                    location: locations.length !== 0 ? { id: In(locations) } : false,
+                    location: locations.length !== 0 ? { id: In(locations) } : undefined,
                 },
+                order: { id: 'ASC' },
                 skip: (page - 1) * size,
                 take: size,
             });

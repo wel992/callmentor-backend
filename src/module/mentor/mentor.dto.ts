@@ -26,7 +26,7 @@ function IsValidTimestampSameOrAfterToday(
             // eslint-disable-next-line @typescript-eslint/no-unused-vars
             validate(timestamp: number, args: ValidationArguments) {
                 // determine whether the time passed in is same or after today
-                return dayjs(timestamp - 3600000).isSameOrAfter(dayjs());
+                return dayjs(timestamp).isSameOrAfter(dayjs().valueOf() - 3600000);
             },
             defaultMessage: buildMessage(
                 eachPrefix => eachPrefix + '$property must be same or after today',
@@ -58,6 +58,10 @@ export class PaginatedFormat<T> {
     };
 }
 
+export class CURDArgDTO extends PaginateArgs {
+    ids: number[];
+}
+
 export class SearchArgDTO extends PaginateArgs {
     @IsString()
     searchStr: string;
@@ -68,7 +72,7 @@ export class SearchArgDTO extends PaginateArgs {
     @Type(() => Number)
     dateRangeFrom: number;
 
-    @IsValidTimestampSameOrAfterToday()
+    // @IsValidTimestampSameOrAfterToday()
     @IsInt()
     @IsNumber()
     @Type(() => Number)
@@ -79,15 +83,17 @@ export class FilterArgsDTO extends PaginateArgs {
     @IsArray()
     @IsInt({ each: true })
     @IsPositive({ each: true })
+    ids: number[] = [];
+
+    @IsArray()
+    @IsInt({ each: true })
+    @IsPositive({ each: true })
     readonly serviceTypes: number[];
 
-    /**
-     * Not ids but actual price ranges
-     */
     @IsArray()
     @ArrayMaxSize(2)
-    // @IsInt({ each: true })
-    @IsPositive({ each: true })
+    @IsInt({ each: true })
+    @Min(0, { each: true })
     readonly priceRange: [number, number];
 
     @IsArray()
@@ -113,6 +119,10 @@ export class MentorRetDTO {
         const { id, jobTitle, linkedinUrl, entryDate, user, field, company, location } =
             mentor;
         console.log(mentor);
+        // console.log(
+        //     `mentor id: ${mentor.id}`,
+        //     mentor.service.map(({ price }) => price)
+        // );
 
         // Set default value for avoiding error when an 'undefined' or 'null' value is deconstructed, and return correct values with no error or exceptions
         // user,field and company could be null, location could be empty array, entryDate could be null
