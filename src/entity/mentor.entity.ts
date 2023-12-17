@@ -33,47 +33,54 @@ export class Mentor {
     @Column()
     userId: number;
 
-    @ManyToOne(() => JobTitle, { createForeignKeyConstraints: false })
-    jobTitle: JobTitle;
+    @ManyToOne(() => JobTitle, {
+        createForeignKeyConstraints: false,
+        nullable: true,
+    })
+    jobTitle?: JobTitle;
 
-    @Column()
-    jobTitleId: number;
+    @Column({ nullable: true })
+    jobTitleId?: number;
 
     @ManyToOne(() => Field, {
         createForeignKeyConstraints: false,
+        nullable: true,
     })
-    field: Field;
+    field?: Field;
 
-    @Column()
-    fieldId: number;
+    @Column({ nullable: true })
+    fieldId?: number;
 
     @ManyToOne(() => Company, {
         createForeignKeyConstraints: false,
+        nullable: true,
     })
-    company: Company;
+    company?: Company;
 
-    @Column()
-    companyId: number;
-
-    @OneToMany(() => Service, (service: Service) => service.mentor)
-    service: Service[];
+    @Column({ nullable: true })
+    companyId?: number;
 
     @ManyToOne(() => Location, {
         createForeignKeyConstraints: false,
+        nullable: true,
     })
-    location: Location;
+    location?: Location;
 
-    @Column()
-    locationId: number;
+    @Column({ nullable: true })
+    locationId?: number;
+
+    @Column({ nullable: true })
+    entryDate?: Date;
 
     @Column({
-        type: 'timestamp',
-        default: () => 'CURRENT_TIMESTAMP()',
+        type: 'varchar',
+        length: 255,
+        nullable: true,
     })
-    entryDate: Date;
+    linkedinUrl?: string;
 
-    @Column({ type: 'varchar', length: 255 })
-    linkedinUrl: string;
+    @OneToMany(() => Service, (service: Service) => service.mentor)
+    service: Service[];
 
     @OneToMany(() => Timeslot, (timeslot: Timeslot) => timeslot.mentor)
     timeslot: Timeslot[];

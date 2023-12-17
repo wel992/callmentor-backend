@@ -14,7 +14,7 @@ export class File {
     @PrimaryGeneratedColumn()
     id: number;
 
-    @ManyToOne(() => User)
+    @ManyToOne(() => User, { createForeignKeyConstraints: false })
     createdBy: User;
 
     @Column()

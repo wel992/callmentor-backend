@@ -14,7 +14,7 @@ export class Permission {
     @PrimaryGeneratedColumn()
     id: number;
 
-    @ManyToOne(() => UserRole)
+    @ManyToOne(() => UserRole, { createForeignKeyConstraints: false })
     userRole: UserRole;
 
     @Column()

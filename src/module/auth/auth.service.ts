@@ -18,6 +18,8 @@ import { MailerService } from '@nestjs-modules/mailer';
 import { TokenInfoDto } from './dto/tokenInfo.dto';
 import { Permission } from '@/entity/permission.entity';
 import { entityConfigs } from '../formBuilder/entityConfigs';
+import { Mentor } from '@/entity/mentor.entity';
+import { Mentee } from '@/entity/mentee.entity';
 
 @Injectable()
 export class AuthService {
@@ -29,6 +31,12 @@ export class AuthService {
 
     @InjectRepository(Permission)
     private permissionRepo: Repository<Permission>;
+
+    @InjectRepository(Mentor)
+    private mentorRepo: Repository<Mentor>;
+
+    @InjectRepository(Mentee)
+    private menteeRepo: Repository<Mentee>;
 
     @Inject(MailerService)
     private readonly mailerService: MailerService;
@@ -84,6 +92,15 @@ export class AuthService {
                 user.firstName = email.split('@')[0];
                 user.lastName = email.split('@')[0];
                 user = await this.userRepo.save(user);
+                if (signupDto.isMentor) {
+                    const mentor = new Mentor();
+                    mentor.user = user;
+                    await this.mentorRepo.save(mentor);
+                } else {
+                    const mentee = new Mentee();
+                    mentee.user = user;
+                    await this.menteeRepo.save(mentee);
+                }
                 return user;
             }
         }
@@ -170,6 +187,15 @@ export class AuthService {
 
     async deletePermissionById(id: number): Promise<UpdateResult> {
         return this.permissionRepo.softDelete(id);
+    }
+
+    async getCurrentUserInfo(id: number) {
+        const mentor = await this.mentorRepo.findOne({ where: { userId: id } });
+        const mentee = await this.menteeRepo.findOne({ where: { userId: id } });
+        return {
+            mentorId: mentor?.id,
+            menteeId: mentee?.id,
+        };
     }
 
     private generateOneTimePassword(): string {

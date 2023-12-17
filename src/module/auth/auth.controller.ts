@@ -37,7 +37,8 @@ export class AuthController {
     @UseGuards(AuthGuard('jwt'))
     @Get('/self')
     async getSelf(@CurrentUser() user: User) {
-        const retVal = { ...user } as any;
+        const userInfo = await this.authService.getCurrentUserInfo(user.id);
+        const retVal = { ...user, ...userInfo } as any;
         if (user.userRoles) {
             const userRoleIds = user.userRoles.map(u => u.id);
             retVal.permission =

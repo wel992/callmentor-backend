@@ -1,0 +1,93 @@
+import {
+    Column,
+    CreateDateColumn,
+    DeleteDateColumn,
+    Entity,
+    JoinColumn,
+    JoinTable,
+    ManyToMany,
+    ManyToOne,
+    OneToOne,
+    PrimaryGeneratedColumn,
+    UpdateDateColumn,
+} from 'typeorm';
+import { User } from './user.entity';
+import { Field } from './field.entity';
+import { School } from './school.entity';
+import { Degree } from './degree.entity';
+import { File } from './file.entity';
+
+/**
+ * mentee
+ */
+@Entity()
+export class Mentee {
+    @PrimaryGeneratedColumn()
+    id: number;
+
+    @OneToOne(() => User, { createForeignKeyConstraints: false })
+    @JoinColumn()
+    user: User;
+
+    @Column()
+    userId: number;
+
+    @ManyToOne(() => School, {
+        createForeignKeyConstraints: false,
+        nullable: true,
+    })
+    school?: School;
+
+    @Column({ nullable: true })
+    schoolId?: number;
+
+    @ManyToOne(() => Degree, {
+        createForeignKeyConstraints: false,
+        nullable: true,
+    })
+    degree?: Degree;
+
+    @Column({ nullable: true })
+    degreeId?: number;
+
+    @ManyToOne(() => Field, {
+        createForeignKeyConstraints: false,
+        nullable: true,
+    })
+    field?: Field;
+
+    @Column({ nullable: true })
+    fieldId?: number;
+
+    @Column({ nullable: true })
+    graduateAt?: Date;
+
+    @Column({
+        type: 'varchar',
+        length: 255,
+        nullable: true,
+    })
+    linkedinUrl?: string;
+
+    @ManyToMany(() => File, {
+        createForeignKeyConstraints: false,
+    })
+    @JoinTable()
+    resumes: File[];
+
+    @CreateDateColumn({
+        type: 'timestamp',
+        default: () => 'CURRENT_TIMESTAMP(6)',
+    })
+    public createdAt: Date;
+
+    @UpdateDateColumn({
+        type: 'timestamp',
+        default: () => 'CURRENT_TIMESTAMP(6)',
+        onUpdate: 'CURRENT_TIMESTAMP(6)',
+    })
+    public updatedAt: Date;
+
+    @DeleteDateColumn({ type: 'timestamp', default: null })
+    deletedAt?: Date;
+}
