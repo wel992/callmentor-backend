@@ -118,7 +118,7 @@ export class MentorRetDTO {
     static convertMentorEntityToReturnDTO(mentor: Mentor): MentorRetDTO {
         const { id, jobTitle, linkedinUrl, entryDate, user, field, company, location } =
             mentor;
-        console.log(mentor);
+        // console.log(mentor);
         // console.log(
         //     `mentor id: ${mentor.id}`,
         //     mentor.service.map(({ price }) => price)

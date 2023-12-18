@@ -2,20 +2,28 @@ import {
     BadRequestException,
     Body,
     Controller,
+    ForbiddenException,
     Get,
     Inject,
     NotFoundException,
+    Param,
     ParseArrayPipe,
     Post,
     Query,
+    UseGuards,
 } from '@nestjs/common';
 import { IMentorCRUD, mentorCRUD } from './mentor.interfaces';
 import { CURDArgDTO, FilterArgsDTO, PaginateArgs, SearchArgDTO } from './mentor.dto';
 import { MentorFilterService } from './service/mentor-filter.service';
 import { MentorSearchingService } from './service/mentor-search.service';
+import { mentorCRUDService } from './service/mentor-crud.service';
+import { AuthGuard } from '@nestjs/passport';
+import { CurrentUser } from '@/decorators/currentUser.decorator';
+import { User } from '@/entity/user.entity';
+import { Mentor } from '@/entity/mentor.entity';
 // import { ApiResponse, getSchemaPath } from '@nestjs/swagger';
 // import { OKResponse } from '@/base/interceptor/common-response.interceptor';
-import { paginate } from 'nestjs-paginate';
+// import { paginate } from 'nestjs-paginate';
 // import { ApiExtraModels } from '@nestjs/swagger';
 // import { OKResponse } from '@/base/interceptor/common-response.interceptor';
 
@@ -30,7 +38,7 @@ import { paginate } from 'nestjs-paginate';
 export class MentorControllerPublic {
     constructor(
         @Inject(mentorCRUD)
-        private readonly mentorInfoCRUDService: IMentorCRUD,
+        private readonly mentorInfoCRUDService: mentorCRUDService,
 
         private readonly mentorByCondition: MentorFilterService,
 
@@ -103,6 +111,20 @@ export class MentorControllerPublic {
     @Get('/search')
     async getMentorsBySearchStringAndDateRange(@Query() searchDTO: SearchArgDTO) {
         return await this.mentorSearching.getMentorsBySearchStringAndDateRange(searchDTO);
+    }
+
+    @Get('/:id')
+    async getMentor(@Param('id') id: number) {
+        return await this.mentorInfoCRUDService.getMentor(id);
+    }
+
+    @UseGuards(AuthGuard('jwt'))
+    @Post('')
+    public async save(@Body() body: any, @CurrentUser() user: User) {
+        if (body.userId !== user.id) {
+            throw new ForbiddenException('You do not have access!');
+        }
+        return this.mentorInfoCRUDService.saveMentor(body as Mentor);
     }
 }
 

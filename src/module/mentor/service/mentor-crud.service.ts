@@ -53,4 +53,21 @@ export class mentorCRUDService implements IMentorCRUD {
         });
         return { ...relatedMentorUserInfo, bbb: 'lalalal' };
     }
+
+    async getMentor(id: number) {
+        return await this.mentorRepo.findOne({
+            relations: {
+                user: true,
+                jobTitle: true,
+                field: true,
+                company: true,
+                location: true,
+            },
+            where: { id },
+        });
+    }
+
+    async saveMentor(mentor: Mentor) {
+        return await this.mentorRepo.save(mentor);
+    }
 }
