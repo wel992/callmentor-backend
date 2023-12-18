@@ -59,7 +59,7 @@ export class MentorSearchingService {
                     }
                 )
                 .distinct()
-                .orderBy('mentor.id')
+                .orderBy('mentor.id', 'ASC')
                 .skip((page - 1) * size)
                 .take(size)
                 .getMany();
