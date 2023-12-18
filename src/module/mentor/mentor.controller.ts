@@ -20,7 +20,9 @@ import { mentorCRUDService } from './service/mentor-crud.service';
 import { AuthGuard } from '@nestjs/passport';
 import { CurrentUser } from '@/decorators/currentUser.decorator';
 import { User } from '@/entity/user.entity';
-import { Mentor } from '@/entity/mentor.entity';
+import { ServiceService } from './service/service.service';
+import { TimeslotService } from './service/timeslot.service';
+import { CurrentUserType } from '@/decorators/currentUserType';
 // import { ApiResponse, getSchemaPath } from '@nestjs/swagger';
 // import { OKResponse } from '@/base/interceptor/common-response.interceptor';
 // import { paginate } from 'nestjs-paginate';
@@ -42,7 +44,11 @@ export class MentorControllerPublic {
 
         private readonly mentorByCondition: MentorFilterService,
 
-        private readonly mentorSearching: MentorSearchingService
+        private readonly mentorSearching: MentorSearchingService,
+
+        private readonly serviceService: ServiceService,
+
+        private readonly timeslotService: TimeslotService
     ) {}
 
     /**
@@ -120,11 +126,39 @@ export class MentorControllerPublic {
 
     @UseGuards(AuthGuard('jwt'))
     @Post('')
-    public async save(@Body() body: any, @CurrentUser() user: User) {
+    public async save(@Body() body: any, @CurrentUser() user: CurrentUserType) {
         if (body.userId !== user.id) {
             throw new ForbiddenException('You do not have access!');
         }
-        return this.mentorInfoCRUDService.saveMentor(body as Mentor);
+        return this.mentorInfoCRUDService.saveMentor(user, body);
+    }
+
+    @Get('/services/:id')
+    async getServices(@Param('id') id: number) {
+        return await this.serviceService.getServicesByMentorId(id);
+    }
+
+    @UseGuards(AuthGuard('jwt'))
+    @Post('/service')
+    public async saveService(@Body() body: any, @CurrentUser() user: CurrentUserType) {
+        if (!user.mentorId || body.mentorId !== user.mentorId) {
+            throw new ForbiddenException('You do not have access!');
+        }
+        return this.serviceService.saveService(body);
+    }
+
+    @Get('/timeslots/:id')
+    async getTimeslots(@Param('id') id: number) {
+        return await this.timeslotService.getTimeslotsByMentorId(id);
+    }
+
+    @UseGuards(AuthGuard('jwt'))
+    @Post('/timeslot')
+    public async saveTimeslot(@Body() body: any, @CurrentUser() user: CurrentUserType) {
+        if (!user.mentorId || body.mentorId !== user.mentorId) {
+            throw new ForbiddenException('You do not have access!');
+        }
+        return this.timeslotService.saveTimeslot(body);
     }
 }
 

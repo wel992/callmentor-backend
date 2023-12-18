@@ -3,13 +3,16 @@ import { IMentorCRUD } from '../mentor.interfaces';
 import { In, Repository } from 'typeorm';
 import { Mentor } from '@/entity/mentor.entity';
 import { InjectRepository } from '@nestjs/typeorm';
-import { CURDArgDTO, MentorRetDTO } from '../mentor.dto';
+import { CURDArgDTO, MentorRetDTO, MentorSaveDTO } from '../mentor.dto';
+import { User } from '@/entity/user.entity';
 
 @Injectable()
 export class mentorCRUDService implements IMentorCRUD {
     constructor(
         @InjectRepository(Mentor)
-        private readonly mentorRepo: Repository<Mentor>
+        private readonly mentorRepo: Repository<Mentor>,
+        @InjectRepository(User)
+        private readonly userRepo: Repository<User>
     ) {}
 
     async getMentorBriefInfo(curdArg: CURDArgDTO) {
@@ -55,6 +58,22 @@ export class mentorCRUDService implements IMentorCRUD {
     }
 
     async getMentor(id: number) {
+        return await this.getMentorInternal(id);
+    }
+
+    async saveMentor(currentUser: User, mentorSaveDTO: MentorSaveDTO) {
+        currentUser.firstName = mentorSaveDTO.firstName;
+        currentUser.lastName = mentorSaveDTO.lastName;
+        currentUser.avatarId = mentorSaveDTO.avatarId;
+        await this.userRepo.save(currentUser);
+        delete mentorSaveDTO.firstName;
+        delete mentorSaveDTO.lastName;
+        delete mentorSaveDTO.avatarId;
+        const mentor = await this.mentorRepo.save(mentorSaveDTO);
+        return await this.getMentorInternal(mentor.id);
+    }
+
+    private async getMentorInternal(id: number) {
         return await this.mentorRepo.findOne({
             relations: {
                 user: true,
@@ -65,9 +84,5 @@ export class mentorCRUDService implements IMentorCRUD {
             },
             where: { id },
         });
-    }
-
-    async saveMentor(mentor: Mentor) {
-        return await this.mentorRepo.save(mentor);
     }
 }

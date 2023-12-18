@@ -19,6 +19,7 @@ import { OneTimePasswordReqDto } from './dto/oneTimePasswordReq.dto';
 import { TokenInfoDto } from './dto/tokenInfo.dto';
 import { Permission } from '@/entity/permission.entity';
 import { RolesGuard } from '@/guards/roles.guard';
+import { CurrentUserType } from '@/decorators/currentUserType';
 
 /**
  * auth controller
@@ -36,9 +37,8 @@ export class AuthController {
      */
     @UseGuards(AuthGuard('jwt'))
     @Get('/self')
-    async getSelf(@CurrentUser() user: User) {
-        const userInfo = await this.authService.getCurrentUserInfo(user.id);
-        const retVal = { ...user, ...userInfo } as any;
+    async getSelf(@CurrentUser() user: CurrentUserType) {
+        const retVal = user as any;
         if (user.userRoles) {
             const userRoleIds = user.userRoles.map(u => u.id);
             retVal.permission =
@@ -54,7 +54,7 @@ export class AuthController {
      */
     @UseGuards(AuthGuard('local'))
     @Post('/login')
-    async login(@Body() loginDto: LoginDto, @CurrentUser() user: User) {
+    async login(@Body() loginDto: LoginDto, @CurrentUser() user: CurrentUserType) {
         const tokenInfo: TokenInfoDto = {
             id: user.id,
         };

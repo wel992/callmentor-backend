@@ -19,7 +19,14 @@ export const entityConfigs = {
             searchableColumns: ['user.email', 'user.firstName', 'user.lastName'],
         },
         reportableColumns: ['user'],
-        noneditableColumns: ['id', 'service', 'timeslot', 'createdAt', 'updatedAt', 'deletedAt'],
+        noneditableColumns: [
+            'id',
+            'service',
+            'timeslot',
+            'createdAt',
+            'updatedAt',
+            'deletedAt',
+        ],
     },
     UserRole: {
         paginateConfig: {
@@ -83,6 +90,26 @@ export const entityConfigs = {
             searchableColumns: ['name'],
         },
         reportableColumns: ['name'],
+        noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
+    },
+    Service: {
+        paginateConfig: {
+            relations: ['serviceType'],
+            sortableColumns: ['serviceType.name'],
+            defaultSortBy: [['id', 'ASC']],
+            searchableColumns: ['serviceType.name', 'description', 'duration', 'price'],
+        },
+        reportableColumns: ['serviceType', 'duration', 'price'],
+        noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
+    },
+    Timeslot: {
+        paginateConfig: {
+            relations: ['servicesAccepted'],
+            sortableColumns: ['start', 'end'],
+            defaultSortBy: [['start', 'DESC']],
+            searchableColumns: ['start', 'end'],
+        },
+        reportableColumns: ['start', 'end'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
     },
     // Notification: {

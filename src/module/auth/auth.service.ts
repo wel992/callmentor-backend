@@ -20,11 +20,16 @@ import { Permission } from '@/entity/permission.entity';
 import { entityConfigs } from '../formBuilder/entityConfigs';
 import { Mentor } from '@/entity/mentor.entity';
 import { Mentee } from '@/entity/mentee.entity';
+import { UserRole } from '@/entity/userRole.entity';
+import { CurrentUserType } from '@/decorators/currentUserType';
 
 @Injectable()
 export class AuthService {
     @InjectRepository(User)
     private userRepo: Repository<User>;
+
+    @InjectRepository(UserRole)
+    private userRoleRepo: Repository<UserRole>;
 
     @InjectRepository(OneTimePassword)
     private oneTimePasswordRepo: Repository<OneTimePassword>;
@@ -91,6 +96,12 @@ export class AuthService {
                 user.passwordHashed = await hashSync(password);
                 user.firstName = email.split('@')[0];
                 user.lastName = email.split('@')[0];
+                const userRole = await this.userRoleRepo.findOne({
+                    where: {
+                        name: signupDto.isMentor ? 'Mentor' : 'Mentee',
+                    },
+                });
+                user.userRoles = [userRole];
                 user = await this.userRepo.save(user);
                 if (signupDto.isMentor) {
                     const mentor = new Mentor();
@@ -130,7 +141,7 @@ export class AuthService {
         });
     }
 
-    async authorize(tokenInfo: TokenInfoDto): Promise<User> {
+    async authorize(tokenInfo: TokenInfoDto): Promise<CurrentUserType> {
         const existUser = await this.userRepo.findOne({
             where: { id: tokenInfo.id },
             relations: {
@@ -140,7 +151,9 @@ export class AuthService {
         if (!existUser) {
             throw new UnauthorizedException('wrong token');
         }
-        return existUser;
+
+        const extraInfo = await this.getCurrentUserInfo(tokenInfo.id);
+        return { ...existUser, ...extraInfo };
     }
 
     async getPermissionsByUserRoleIds(userRoleIds: number[]): Promise<any> {

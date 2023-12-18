@@ -34,7 +34,7 @@ export class Service {
     })
     Timeslot: Timeslot[];
 
-    @Column()
+    @Column({ type: 'longtext' })
     description: string;
 
     @Column()

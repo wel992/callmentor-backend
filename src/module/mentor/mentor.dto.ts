@@ -169,3 +169,17 @@ export class MentorRetDTO {
 
     avatarSrc?: string;
 }
+
+export interface MentorSaveDTO {
+    id: number;
+    userId: number;
+    firstName: string;
+    lastName: string;
+    avatarId?: number;
+    jobTitleId?: number;
+    fieldId?: number;
+    companyId?: number;
+    locationId?: number;
+    entryDate?: Date;
+    linkedinUrl?: string;
+}
