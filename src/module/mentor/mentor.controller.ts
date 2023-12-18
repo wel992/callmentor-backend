@@ -10,22 +10,20 @@ import {
     Query,
 } from '@nestjs/common';
 import { IMentorCRUD, mentorCRUD } from './mentor.interfaces';
-import { CURDArgDTO, FilterArgsDTO, PaginateArgs, SearchArgDTO } from './mentor.dto';
+import {
+    CURDArgDTO,
+    FilterArgsDTO,
+    FilterRetDTO,
+    MentorRetDTO,
+    PaginateArgs,
+    SearchArgDTO,
+} from './mentor.dto';
 import { MentorFilterService } from './service/mentor-filter.service';
 import { MentorSearchingService } from './service/mentor-search.service';
-// import { ApiResponse, getSchemaPath } from '@nestjs/swagger';
-// import { OKResponse } from '@/base/interceptor/common-response.interceptor';
-import { paginate } from 'nestjs-paginate';
-// import { ApiExtraModels } from '@nestjs/swagger';
-// import { OKResponse } from '@/base/interceptor/common-response.interceptor';
+import { ApiTags } from '@nestjs/swagger';
+import ApiDocumentation from '@/base/decorator/controller-with-api-response.decorator';
 
-// @ApiExtraModels(OKResponse)
-// @ApiResponse({
-//     status: 200,
-//     schema: {
-//         $ref: getSchemaPath(OKResponse),
-//     },
-// })
+@ApiTags('Mentor APIs')
 @Controller('mentors')
 export class MentorControllerPublic {
     constructor(
@@ -37,11 +35,13 @@ export class MentorControllerPublic {
         private readonly mentorSearching: MentorSearchingService
     ) {}
 
-    /**
-     * Get the brief info ( which is usually used on cards)
-     * @param ids
-     * @returns
-     */
+    @ApiDocumentation({
+        summary: 'Get the brief info',
+        description: 'Usually used on cards',
+        queries: [{ name: 'id', description: 'mentor ids', required: false }],
+        responseModel: MentorRetDTO,
+        isResponseModelArray: true,
+    })
     @Get('/brief-info')
     async getMentorCardInfoByMentorIDs(
         @Query(
@@ -68,6 +68,12 @@ export class MentorControllerPublic {
         throw new NotFoundException('unfinished api!');
     }
 
+    @ApiDocumentation({
+        summary: 'Get Filters By Mentor IDs',
+        description: 'Usually used on Search Result Page',
+        queries: [{ name: 'id', description: 'mentor ids', required: false }],
+        responseModel: FilterRetDTO,
+    })
     @Get('/filters')
     async getFiltersByMentorIDs(
         @Query(
@@ -85,6 +91,12 @@ export class MentorControllerPublic {
         return await this.mentorByCondition.getFiltersByMentorIDs(ids);
     }
 
+    @ApiDocumentation({
+        summary: 'Get Mentor Info By Filters',
+        description: 'Usually used on Search Result Page',
+        responseModel: MentorRetDTO,
+        isResponseModelArray: true,
+    })
     @Post('/filtered')
     async getMentorsByFilters(
         @Body()
@@ -92,7 +104,7 @@ export class MentorControllerPublic {
     ) {
         if (filters.priceRange[0] > filters.priceRange[1])
             throw new BadRequestException(
-                'Maximum price(index:1) should be larger thaan Minimun price(index:0)!'
+                'Maximum price(index:1) should be larger than Minimun price(index:0)!'
             );
 
         return await this.mentorByCondition.getFilteredMentorsByFilterIdsAndMentorIds(
@@ -100,6 +112,12 @@ export class MentorControllerPublic {
         );
     }
 
+    @ApiDocumentation({
+        summary: 'Get Mentors By Search String And Date Range',
+        description: 'Usually use it with Search Bar',
+        responseModel: MentorRetDTO,
+        isResponseModelArray: true,
+    })
     @Get('/search')
     async getMentorsBySearchStringAndDateRange(@Query() searchDTO: SearchArgDTO) {
         return await this.mentorSearching.getMentorsBySearchStringAndDateRange(searchDTO);

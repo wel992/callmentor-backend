@@ -5,14 +5,20 @@ import {
     CallHandler,
     HttpStatus,
 } from '@nestjs/common';
+import { ApiProperty } from '@nestjs/swagger';
 import { Paginated } from 'nestjs-paginate';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 export class OKResponseStandardFormat {
+    @ApiProperty({ type: 'number', default: 200 })
     code?: string;
+
+    @ApiProperty({ type: 'string', default: 'Succeed!' })
     msg?: string;
 }
+
+export class Ok extends OKResponseStandardFormat {}
 
 export type PaginatedArrayDataType<T = object> = Paginated<T>;
 

@@ -4,6 +4,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Brackets, Repository } from 'typeorm';
 import { MentorRetDTO, PaginatedFormat, SearchArgDTO } from '@/module/mentor/mentor.dto';
 import dayjs from '@/util/dayjs';
+
 @Injectable()
 export class MentorSearchingService {
     constructor(
@@ -11,13 +12,10 @@ export class MentorSearchingService {
         private readonly mentorRepo: Repository<Mentor>
     ) {}
 
-    /**
-     * TODO: Search By DateRange
-     */
     async getMentorsBySearchStringAndDateRange(
         searchDto: SearchArgDTO
     ): Promise<PaginatedFormat<MentorRetDTO[]>> {
-        const { searchStr, page = 1, size = 5, dateRangeFrom, dateRangeTo } = searchDto;
+        const { searchStr, page, size, dateRangeFrom, dateRangeTo } = searchDto;
 
         let mentorEntities: Mentor[] = [];
         try {

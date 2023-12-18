@@ -1,12 +1,10 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
+import { ArgumentsHost, Catch, ExceptionFilter, HttpException } from '@nestjs/common';
 import {
-    ArgumentsHost,
-    Catch,
-    ExceptionFilter,
-    HttpException,
-    InternalServerErrorException,
-} from '@nestjs/common';
-import { CommonErrorResponse } from '../../interface/ErrorResponse';
+    CommonErrorResponse,
+    HttpExceptionRet,
+    OtherInternalErrorExceptionRet,
+} from '@/base/exception/interface/ErrorResponse';
 import { Response } from 'express';
 import { STATUS_CODES } from 'http';
 
@@ -18,7 +16,7 @@ import { STATUS_CODES } from 'http';
 export class CustomHttpExceptionFilter implements ExceptionFilter {
     catch(httpException: HttpException, host: ArgumentsHost) {
         host.switchToHttp()
-            .getResponse<Response<CommonErrorResponse>>()
+            .getResponse<Response<HttpExceptionRet>>()
             .status(httpException.getStatus())
             .json({
                 code: httpException.getStatus().toString(),
@@ -33,7 +31,7 @@ export class CustomHttpExceptionFilter implements ExceptionFilter {
 export class CustomOtherErrorFilter implements ExceptionFilter {
     catch(httpException: HttpException, host: ArgumentsHost) {
         host.switchToHttp()
-            .getResponse<Response<CommonErrorResponse>>()
+            .getResponse<Response<OtherInternalErrorExceptionRet>>()
             .status(500)
             .json({
                 code: '500',

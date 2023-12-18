@@ -16,7 +16,9 @@ import { FilterData } from './mentor.interfaces';
 import { Mentor } from '@/entity/mentor.entity';
 import { Type } from 'class-transformer';
 import dayjs from '@/util/dayjs/index';
+import { ApiProperty } from '@nestjs/swagger';
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function IsValidTimestampSameOrAfterToday(
     validationOptions?: ValidationOptions
 ): PropertyDecorator {
@@ -37,12 +39,14 @@ function IsValidTimestampSameOrAfterToday(
 }
 
 export class PaginateArgs {
+    @ApiProperty({ type: 'number', description: 'Page number when paginating' })
     @Min(1)
     @IsInt()
     @Type(() => Number)
     @IsOptional()
     page?: number = 1;
 
+    @ApiProperty({ type: 'number', description: 'How many items when paginating' })
     @Min(1)
     @IsInt()
     @Type(() => Number)
@@ -52,10 +56,7 @@ export class PaginateArgs {
 
 export class PaginatedFormat<T> {
     data: T;
-    meta: {
-        page?: number;
-        size?: number;
-    };
+    meta: PaginateArgs;
 }
 
 export class CURDArgDTO extends PaginateArgs {
@@ -150,22 +151,13 @@ export class MentorRetDTO {
     }
 
     id?: number;
-
     firstName?: string;
-
     lastName?: string;
-
     jobTitle?: string;
-
     industry?: string;
-
     company?: string;
-
     location?: string;
-
     entryDate?: number;
-
     linkedinUrl?: string;
-
     avatarSrc?: string;
 }

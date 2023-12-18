@@ -1,106 +1,148 @@
-// import { Controller, Get, RequestMethod, applyDecorators } from '@nestjs/common';
-// import { METHOD_METADATA } from '@nestjs/common/constants';
-// import { ApiExtraModels, ApiResponse, getSchemaPath } from '@nestjs/swagger';
-// import 'reflect-metadata';
-// import { OKResponse } from '../interceptor/common-response.interceptor';
-// import { Paginate } from 'nestjs-paginate';
+/* eslint-disable @typescript-eslint/ban-types */
 
-// /*
-//     Reflect.getMetadata(
-//             METHOD_METADATA,
-//             target.prototype[property]
-//             // target.prototype[property]
-//             // property
-//     );
-//     和
-//     Reflect.getMetadata(
-//             METHOD_METADATA,
-//             target.prototype
-//             // target.prototype[property]
-//             property
-//     );
-//     两者不一样，我没学到家，我也不知道为什么。。
-//     已解决：
-//     gpt的答案：
-//     Reflect.getMetadata 是用于从对象的元数据中读取信息的函数。在 JavaScript 中，元数据通常用于存储关于数据的数据，比如数据的类型，创建日期，或者其他与数据相关但并非数据本身的信息。
-// 在你给出的两个例子中，Reflect.getMetadata 的使用方式稍有不同，这导致了它们返回的结果也不同。
-// Reflect.getMetadata(METHOD_METADATA, target.prototype[property]):
-// 这个调用试图从 target.prototype[property] 这个方法对象上获取元数据。换句话说，它正在尝试获取与特定方法关联的元数据。
-// 2. Reflect.getMetadata(METHOD_METADATA, target.prototype, property):
-// 这个调用试图从 target.prototype 对象上获取名为 property 的元数据。这意味着它正在尝试获取与目标对象的特定属性关联的元数据。
-// 两者的主要区别在于他们获取元数据的对象不同。第一个是从方法对象本身获取元数据，而第二个是从对象的原型（也就是该对象所属的类）上获取关于某个属性的元数据。因此，如果方法和属性有不同的元数据，或者只在其中一个上定义了元数据，那么这两个调用将返回不同的结果。
-// */
+import { applyDecorators } from '@nestjs/common';
+import {
+    ApiBody,
+    ApiBodyOptions,
+    ApiExtraModels,
+    ApiOperation,
+    ApiOperationOptions,
+    ApiQuery,
+    ApiQueryOptions,
+    ApiResponse,
+    getSchemaPath,
+} from '@nestjs/swagger';
+import { Ok } from '../interceptor/common-response.interceptor';
+import {
+    ReferenceObject,
+    SchemaObject,
+} from '@nestjs/swagger/dist/interfaces/open-api-spec.interface';
+import { PaginateArgs } from '@/module/mentor/mentor.dto';
+import {
+    HttpExceptionRet,
+    OtherInternalErrorExceptionRet,
+} from '../exception/interface/ErrorResponse';
 
-// // console.log(RequestMethod);
+type PickedApiOperation = Pick<ApiOperationOptions, 'summary' | 'description'>;
 
-// // console.log(Object.values(RequestMethod).filter(value => typeof value === 'number'));
+type CustomApiOkResponseModel = {
+    responseModel: Function;
+    responseDesc: string;
+    isResponseModelArray: boolean;
+};
 
-// /* eslint-disable @typescript-eslint/ban-types */
-// const ControllerWithApiResponseDoc: ClassDecorator = target => {
-//     applyDecorators(Controller())(target);
+type CustomApiExceptionModel = {
+    http4xxDesc: string;
+    http5xxDesc: string;
+};
 
-//     const requestMethods = Object.values(RequestMethod).filter(
-//         value => typeof value === 'number'
-//     );
-//     const aaa = Reflect.ownKeys(target.prototype)
-//         .filter(property =>
-//             requestMethods.includes(
-//                 Reflect.getOwnMetadata(METHOD_METADATA, target.prototype[property])
-//             )
-//         )
-//         .forEach(property => {
-//             applyDecorators(
-//                 ApiExtraModels(OKResponse),
-//                 ApiResponse({
-//                     //   status:'ccc',
-//                     schema: {
-//                         allOf: [
-//                             { $ref: getSchemaPath(OKResponse) },
-//                             {
-//                                 properties: {
-//                                     //   data: '',
-//                                 },
-//                             },
-//                         ],
-//                     },
-//                 })
-//             )(
-//                 target.prototype,
-//                 property,
-//                 Object.getOwnPropertyDescriptor(target.prototype, property)
-//             );
-//         });
-//     // console.log(aaa);
-// };
+type IApiDocumentation = Partial<
+    PickedApiOperation &
+        CustomApiOkResponseModel & {
+            queries: ApiQueryOptions[];
+        } & CustomApiExceptionModel & {
+            extraModels: Function[];
+        } & {
+            bodies: ApiBodyOptions[];
+        }
+>;
 
-// const Lalala: MethodDecorator = (target, key, descriptor) => {
-//     Reflect.defineMetadata(METHOD_METADATA, 'get', target, key);
-//     console.log(Object.getOwnPropertyDescriptor(target, 'ccc'));
+export const ApiDocumentation = ({
+    summary = '',
+    description = '',
+    queries = [],
+    bodies = [],
+    responseDesc = '',
+    responseModel = Object,
+    extraModels = [],
+    isResponseModelArray = false,
+    http4xxDesc = '',
+    http5xxDesc = '',
+}: IApiDocumentation) => {
+    const responseBaseModel = Ok;
+    const actualDataType = isResponseModelArray ? 'array' : 'obj';
 
-//     return descriptor;
-// };
+    const actualOkSchema: Record<string, SchemaObject & Partial<ReferenceObject>> = {
+        array: {
+            allOf: [
+                { $ref: getSchemaPath(responseBaseModel) },
+                {
+                    properties: {
+                        data: {
+                            allOf: [
+                                {
+                                    properties: {
+                                        data: {
+                                            type: 'array',
+                                            items: { $ref: getSchemaPath(responseModel) },
+                                        },
+                                    },
+                                },
+                                { $ref: getSchemaPath(PaginateArgs) },
+                            ],
+                        },
+                    },
+                },
+            ],
+        },
+        obj: {
+            allOf: [
+                { $ref: getSchemaPath(responseBaseModel) },
+                {
+                    properties: {
+                        data: {
+                            $ref: getSchemaPath(responseModel),
+                        },
+                    },
+                },
+            ],
+        },
+    };
 
-// const Xixixi: ClassDecorator = target => {
-//     console.log(
-//         Reflect.ownKeys(target.prototype).forEach(property => console.log(property))
-//     );
-// };
+    const actual4XXSchema: SchemaObject & Partial<ReferenceObject> = {
+        allOf: [{ $ref: getSchemaPath(HttpExceptionRet) }],
+    };
 
-// // @Xixixi
-// // @ControllerWithApiResponseDoc
-// // // @Controller()
-// // class Aaa {
-// //     // @Reflect.metadata(METHOD_METADATA, 'get')
-// //     // @Lalala
-// //     @Get()
-// //     ccc() {
-// //         console.log('lalala');
-// //     }
-// //     @Get()
-// //     bbb() {
-// //         console.log('lalala');
-// //     }
-// //     t66() {
-// //         console.log('lalala');
-// //     }
-// // }
+    const actual5XXSchema: SchemaObject & Partial<ReferenceObject> = {
+        allOf: [{ $ref: getSchemaPath(OtherInternalErrorExceptionRet) }],
+    };
+
+    return applyDecorators(
+        ApiOperation({
+            summary,
+            description,
+        }),
+        ApiExtraModels(
+            responseBaseModel,
+            ...extraModels,
+            PaginateArgs,
+            responseModel,
+            HttpExceptionRet,
+            OtherInternalErrorExceptionRet
+        ),
+        ApiResponse({
+            status: 200,
+            description: responseDesc,
+            schema: actualOkSchema[actualDataType],
+        }),
+        ApiResponse({
+            status: '4XX',
+            description: http4xxDesc,
+            schema: actual4XXSchema,
+        }),
+        ApiResponse({
+            status: '5XX',
+            description: http5xxDesc,
+            schema: actual5XXSchema,
+        }),
+        ...queries.map(args => ApiQuery(args)),
+        ...bodies.map(args => ApiBody(args))
+    );
+};
+
+export default ApiDocumentation;
+
+// type RenameMulti<
+//     T,
+//     R extends { [K in keyof R]: K extends keyof T ? PropertyKey : 'Error: key not in T' },
+// > = { [P in keyof T as P extends keyof R ? R[P] : P]: T[P] };
