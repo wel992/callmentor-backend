@@ -71,12 +71,11 @@ export class AuthController {
     @Post('/signup')
     async signup(@Body() signupDto: SignupDto) {
         const user = await this.authService.signup(signupDto);
+        const tokenInfo: TokenInfoDto = {
+            id: user.id,
+        };
         return {
-            token: await this.jwtService.signAsync({
-                user: {
-                    id: user.id,
-                },
-            }),
+            token: await this.jwtService.signAsync(tokenInfo),
         };
     }
 

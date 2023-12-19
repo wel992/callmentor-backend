@@ -1,5 +1,7 @@
 // import { FilterOperator } from 'nestjs-paginate';
 
+import { FilterOperator } from "nestjs-paginate";
+
 export const entityConfigs = {
     User: {
         paginateConfig: {
@@ -98,6 +100,9 @@ export const entityConfigs = {
             sortableColumns: ['serviceType.name'],
             defaultSortBy: [['id', 'ASC']],
             searchableColumns: ['serviceType.name', 'description', 'duration', 'price'],
+            filterableColumns: {
+                mentorId: [FilterOperator.EQ],
+            },
         },
         reportableColumns: ['serviceType', 'duration', 'price'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],

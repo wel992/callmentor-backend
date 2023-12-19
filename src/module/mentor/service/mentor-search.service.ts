@@ -78,7 +78,7 @@ export class MentorSearchingService {
             },
         };
 
-        console.log('retMentors.length', mentorEntities.length);
+        // console.log('retMentors.length', mentorEntities.length);
 
         return retPaginatedMentors;
     }
