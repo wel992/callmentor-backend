@@ -47,7 +47,7 @@ export class PaginateArgs {
     @IsInt()
     @Type(() => Number)
     @IsOptional()
-    size?: number = 20;
+    size?: number = 1000;
 }
 
 export class PaginatedFormat<T> {
