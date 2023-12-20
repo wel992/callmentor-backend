@@ -22,12 +22,12 @@ export class mentorCRUDService implements IMentorCRUD {
         try {
             relatedMentorUserInfo = await this.mentorRepo.find({
                 relations: {
-                    user: true,
+                    user: { avatar: true },
                     jobTitle: true,
                     field: true,
                     company: true,
                     location: true,
-                    service: true,
+                    service: { serviceType: true },
                 },
                 where: { id: mentorIDs.length !== 0 ? In(mentorIDs) : undefined },
                 skip: (page - 1) * size,

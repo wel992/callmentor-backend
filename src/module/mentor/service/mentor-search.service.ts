@@ -17,17 +17,21 @@ export class MentorSearchingService {
     async getMentorsBySearchStringAndDateRange(
         searchDto: SearchArgDTO
     ): Promise<PaginatedFormat<MentorRetDTO[]>> {
-        const { searchStr, page = 1, size = 5, dateRangeFrom, dateRangeTo } = searchDto;
+        const { searchStr, page = 1, size, dateRangeFrom, dateRangeTo } = searchDto;
 
         let mentorEntities: Mentor[] = [];
         try {
             mentorEntities = await this.mentorRepo
                 .createQueryBuilder('mentor')
                 .leftJoinAndSelect('mentor.user', 'user')
+                .leftJoinAndSelect('user.avatar', 'file')
                 .leftJoinAndSelect('mentor.location', 'location')
                 .leftJoinAndSelect('mentor.company', 'company')
                 .leftJoinAndSelect('mentor.field', 'field')
+                .leftJoinAndSelect('mentor.jobTitle', 'jobTitle')
                 .leftJoinAndSelect('mentor.timeslot', 'timeslot')
+                .leftJoinAndSelect('mentor.service', 'service')
+                .leftJoinAndSelect('service.serviceType', 'serviceType')
                 .where(
                     new Brackets(qb => {
                         qb.orWhere('user.firstName like :likeStr', {

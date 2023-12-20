@@ -116,8 +116,17 @@ export class FilterRetDTO {
 
 export class MentorRetDTO {
     static convertMentorEntityToReturnDTO(mentor: Mentor): MentorRetDTO {
-        const { id, jobTitle, linkedinUrl, entryDate, user, field, company, location } =
-            mentor;
+        const {
+            id,
+            jobTitle,
+            linkedinUrl,
+            entryDate,
+            user,
+            field,
+            company,
+            location,
+            service,
+        } = mentor;
         // console.log(mentor);
         // console.log(
         //     `mentor id: ${mentor.id}`,
@@ -134,6 +143,8 @@ export class MentorRetDTO {
         const { name: fieldName = '' } = field ?? {};
         const { name: companyName = '' } = company ?? {};
         const { city: locationName = '' } = location ?? {};
+        let services = service?.map(s => s.serviceType.name) ?? [];
+        services = [...new Set(services)];
 
         return {
             id,
@@ -146,6 +157,7 @@ export class MentorRetDTO {
             entryDate: entryDate.getTime(),
             linkedinUrl: safeLinkedinUrl,
             avatarSrc,
+            services,
         };
     }
 
@@ -168,6 +180,8 @@ export class MentorRetDTO {
     linkedinUrl?: string;
 
     avatarSrc?: string;
+
+    services?: string[];
 }
 
 export interface MentorSaveDTO {
