@@ -154,7 +154,7 @@ export class MentorRetDTO {
             industry: fieldName,
             company: companyName,
             location: locationName,
-            entryDate: entryDate.getTime(),
+            entryDate: entryDate?.getTime(),
             linkedinUrl: safeLinkedinUrl,
             avatarSrc,
             services,
