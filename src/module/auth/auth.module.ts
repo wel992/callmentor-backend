@@ -8,9 +8,20 @@ import { LocalStorage } from './local.strategy';
 import { JwtStorage } from './jwt.strategy';
 import { UserRole } from '@/entity/userRole.entity';
 import { Permission } from '@/entity/permission.entity';
+import { Mentee } from '@/entity/mentee.entity';
+import { Mentor } from '@/entity/mentor.entity';
 
 @Module({
-    imports: [TypeOrmModule.forFeature([User, OneTimePassword, UserRole, Permission])],
+    imports: [
+        TypeOrmModule.forFeature([
+            User,
+            OneTimePassword,
+            UserRole,
+            Permission,
+            Mentor,
+            Mentee,
+        ]),
+    ],
     controllers: [AuthController],
     providers: [AuthService, LocalStorage, JwtStorage],
     exports: [AuthService],

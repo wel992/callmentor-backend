@@ -2,14 +2,17 @@ import {
     BadRequestException,
     Body,
     Controller,
+    ForbiddenException,
     Get,
     Inject,
     NotFoundException,
+    Param,
     ParseArrayPipe,
     Post,
     Query,
+    UseGuards,
 } from '@nestjs/common';
-import { IMentorCRUD, mentorCRUD } from './mentor.interfaces';
+import { mentorCRUD } from './mentor.interfaces';
 import {
     CURDArgDTO,
     FilterArgsDTO,
@@ -20,19 +23,34 @@ import {
 } from './mentor.dto';
 import { MentorFilterService } from './service/mentor-filter.service';
 import { MentorSearchingService } from './service/mentor-search.service';
+import { mentorCRUDService } from './service/mentor-crud.service';
+import { AuthGuard } from '@nestjs/passport';
+import { CurrentUser } from '@/decorators/currentUser.decorator';
+import { ServiceService } from './service/service.service';
+import { TimeslotService } from './service/timeslot.service';
+import { CurrentUserType } from '@/decorators/currentUserType';
 import { ApiTags } from '@nestjs/swagger';
 import ApiDocumentation from '@/base/decorator/controller-with-api-response.decorator';
+// import { ApiResponse, getSchemaPath } from '@nestjs/swagger';
+// import { OKResponse } from '@/base/interceptor/common-response.interceptor';
+// import { paginate } from 'nestjs-paginate';
+// import { ApiExtraModels } from '@nestjs/swagger';
+// import { OKResponse } from '@/base/interceptor/common-response.interceptor';
 
 @ApiTags('Mentor APIs')
 @Controller('mentors')
 export class MentorControllerPublic {
     constructor(
         @Inject(mentorCRUD)
-        private readonly mentorInfoCRUDService: IMentorCRUD,
+        private readonly mentorInfoCRUDService: mentorCRUDService,
 
         private readonly mentorByCondition: MentorFilterService,
 
-        private readonly mentorSearching: MentorSearchingService
+        private readonly mentorSearching: MentorSearchingService,
+
+        private readonly serviceService: ServiceService,
+
+        private readonly timeslotService: TimeslotService
     ) {}
 
     @ApiDocumentation({
@@ -121,6 +139,48 @@ export class MentorControllerPublic {
     @Get('/search')
     async getMentorsBySearchStringAndDateRange(@Query() searchDTO: SearchArgDTO) {
         return await this.mentorSearching.getMentorsBySearchStringAndDateRange(searchDTO);
+    }
+
+    @Get('/:id')
+    async getMentor(@Param('id') id: number) {
+        return await this.mentorInfoCRUDService.getMentor(id);
+    }
+
+    @UseGuards(AuthGuard('jwt'))
+    @Post('')
+    public async save(@Body() body: any, @CurrentUser() user: CurrentUserType) {
+        if (body.userId !== user.id) {
+            throw new ForbiddenException('You do not have access!');
+        }
+        return this.mentorInfoCRUDService.saveMentor(user, body);
+    }
+
+    @Get('/services/:id')
+    async getServices(@Param('id') id: number) {
+        return await this.serviceService.getServicesByMentorId(id);
+    }
+
+    @UseGuards(AuthGuard('jwt'))
+    @Post('/service')
+    public async saveService(@Body() body: any, @CurrentUser() user: CurrentUserType) {
+        if (!user.mentorId || body.mentorId !== user.mentorId) {
+            throw new ForbiddenException('You do not have access!');
+        }
+        return this.serviceService.saveService(body);
+    }
+
+    @Get('/timeslots/:id')
+    async getTimeslots(@Param('id') id: number) {
+        return await this.timeslotService.getTimeslotsByMentorId(id);
+    }
+
+    @UseGuards(AuthGuard('jwt'))
+    @Post('/timeslot')
+    public async saveTimeslot(@Body() body: any, @CurrentUser() user: CurrentUserType) {
+        if (!user.mentorId || body.mentorId !== user.mentorId) {
+            throw new ForbiddenException('You do not have access!');
+        }
+        return this.timeslotService.saveTimeslot(body);
     }
 }
 

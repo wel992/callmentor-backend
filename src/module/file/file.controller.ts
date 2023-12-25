@@ -20,6 +20,7 @@ import { Repository } from 'typeorm';
 import { File } from '@/entity/file.entity';
 import { createReadStream } from 'fs';
 import { envConfigObj } from '@/config';
+import { CurrentUserType } from '@/decorators/currentUserType';
 
 /**
  * file controller
@@ -50,7 +51,7 @@ export class FileController {
     )
     public async uploadFile(
         @UploadedFile() file: Express.Multer.File,
-        @CurrentUser() user: User
+        @CurrentUser() user: CurrentUserType
     ) {
         const fileEntity = new File();
         fileEntity.createdById = user.id;

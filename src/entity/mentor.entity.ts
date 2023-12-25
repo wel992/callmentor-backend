@@ -16,7 +16,7 @@ import { Company } from './company.entity';
 import { Location } from './location.entity';
 import { Service } from './service.entity';
 import Timeslot from './timeslot.entity';
-import { jobTitle } from './job-title.entity';
+import { JobTitle } from './job-title.entity';
 
 /**
  * 从业者(导师)
@@ -30,40 +30,57 @@ export class Mentor {
     @JoinColumn()
     user: User;
 
-    @ManyToOne(() => jobTitle, { createForeignKeyConstraints: false })
-    jobTitle: jobTitle;
+    @Column()
+    userId: number;
+
+    @ManyToOne(() => JobTitle, {
+        createForeignKeyConstraints: false,
+        nullable: true,
+    })
+    jobTitle?: JobTitle;
+
+    @Column({ nullable: true })
+    jobTitleId?: number;
 
     @ManyToOne(() => Field, {
         createForeignKeyConstraints: false,
+        nullable: true,
     })
-    field: Field;
+    field?: Field;
+
+    @Column({ nullable: true })
+    fieldId?: number;
 
     @ManyToOne(() => Company, {
         createForeignKeyConstraints: false,
+        nullable: true,
     })
-    company: Company;
+    company?: Company;
+
+    @Column({ nullable: true })
+    companyId?: number;
+
+    @ManyToOne(() => Location, {
+        createForeignKeyConstraints: false,
+        nullable: true,
+    })
+    location?: Location;
+
+    @Column({ nullable: true })
+    locationId?: number;
+
+    @Column({ nullable: true })
+    entryDate?: Date;
+
+    @Column({
+        type: 'varchar',
+        length: 255,
+        nullable: true,
+    })
+    linkedinUrl?: string;
 
     @OneToMany(() => Service, (service: Service) => service.mentor)
     service: Service[];
-
-    @ManyToOne(() => Location, (location: Location) => location.mentor, {
-        createForeignKeyConstraints: false,
-    })
-    location: Location;
-
-    @Column({
-        type: 'timestamp',
-        default: () => 'CURRENT_TIMESTAMP()',
-    })
-    entryDate: Date;
-
-    @Column({
-        type: 'longtext',
-    })
-    searchIndex: string;
-
-    @Column({ type: 'varchar', length: 255 })
-    linkedinUrl: string;
 
     @OneToMany(() => Timeslot, (timeslot: Timeslot) => timeslot.mentor)
     timeslot: Timeslot[];

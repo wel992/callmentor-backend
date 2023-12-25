@@ -7,7 +7,6 @@ import {
     PrimaryGeneratedColumn,
     UpdateDateColumn,
 } from 'typeorm';
-import { Mentor } from './mentor.entity';
 
 /**
  * 从业者所在城市，位置
@@ -18,10 +17,7 @@ export class Location {
     id: number;
 
     @Column()
-    name: string;
-
-    @OneToMany(() => Mentor, (mentor: Mentor) => mentor.location)
-    mentor: Mentor[];
+    city: string;
 
     @CreateDateColumn({
         type: 'timestamp',

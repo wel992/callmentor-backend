@@ -48,6 +48,9 @@ $ pnpm run start:prod
 ## Typeorm Migration
 
 ```bash
+# Create database
+$ CREATE SCHEMA `cgsa-applet` DEFAULT CHARACTER SET utf8 COLLATE utf8_bin ;
+
 # Create migration when changing entities
 $ pnpm run typeorm:<env> migration:generate src/migrations/<migrationName>
 

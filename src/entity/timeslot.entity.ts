@@ -41,13 +41,7 @@ class Timeslot {
     @ManyToMany(() => Service, (service: Service) => service.Timeslot, {
         createForeignKeyConstraints: false,
     })
-    @JoinTable({
-        // name: 'timeslot_services_accepted',
-        inverseJoinColumn: {
-            name: 'servicesAccepted',
-            referencedColumnName: 'id',
-        },
-    })
+    @JoinTable()
     servicesAccepted: Service[];
 
     @CreateDateColumn({

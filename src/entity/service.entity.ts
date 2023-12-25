@@ -20,21 +20,27 @@ export class Service {
     @ManyToOne(() => Mentor, { createForeignKeyConstraints: false })
     mentor: Mentor;
 
+    @Column()
+    mentorId: number;
+
     @ManyToOne(() => ServiceType, { createForeignKeyConstraints: false })
     serviceType: ServiceType;
+
+    @Column()
+    serviceTypeId: number;
 
     @ManyToMany(() => Timeslot, (timeslot: Timeslot) => timeslot.servicesAccepted, {
         createForeignKeyConstraints: false,
     })
     Timeslot: Timeslot[];
 
-    @Column()
+    @Column({ type: 'longtext' })
     description: string;
 
     @Column()
     duration: number;
 
-    @Column()
+    @Column('decimal', { precision: 10, scale: 2 })
     price: number;
 
     @CreateDateColumn({

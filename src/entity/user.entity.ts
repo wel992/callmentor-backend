@@ -29,13 +29,19 @@ export class User {
     @Column()
     lastName: string;
 
-    @ManyToOne(() => File, { nullable: true, eager: true })
+    @ManyToOne(() => File, {
+        nullable: true,
+        eager: true,
+        createForeignKeyConstraints: false,
+    })
     avatar?: File;
 
     @Column({ nullable: true })
     avatarId?: number;
 
-    @ManyToMany(() => UserRole)
+    @ManyToMany(() => UserRole, {
+        createForeignKeyConstraints: false,
+    })
     @JoinTable()
     userRoles: UserRole[];
 

@@ -3,11 +3,9 @@ import {
     CreateDateColumn,
     DeleteDateColumn,
     Entity,
-    OneToMany,
     PrimaryGeneratedColumn,
     UpdateDateColumn,
 } from 'typeorm';
-import { Mentor } from './mentor.entity';
 
 /**
  * 从业者所在领域
@@ -19,11 +17,6 @@ export class Field {
 
     @Column()
     name: string;
-
-    @OneToMany(() => Mentor, (mentor: Mentor) => mentor.company, {
-        createForeignKeyConstraints: false,
-    })
-    mentor: Mentor[];
 
     @CreateDateColumn({
         type: 'timestamp',

@@ -64,6 +64,7 @@ export class FormBuilderController {
                     type = 'input';
                     subType = 'datetime-local';
                     break;
+                case 'one-to-one':
                 case 'many-to-one':
                     type = 'select';
                     const relationMetadata = col.relationMetadata;

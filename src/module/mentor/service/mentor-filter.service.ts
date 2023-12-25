@@ -47,7 +47,7 @@ export class MentorFilterService {
                     ? [{ id: field['id'], prompt: field['name'] }]
                     : [];
                 const safeLocation = !!location
-                    ? [{ id: location['id'], prompt: location['name'] }]
+                    ? [{ id: location['id'], prompt: location['city'] }]
                     : [];
 
                 return {
@@ -59,8 +59,8 @@ export class MentorFilterService {
                         })),
                     ],
                     priceRange: [
-                        ...lastObj.priceRange,
-                        ...services.map(({ price }) => price),
+                        ...lastObj.priceRange.map(price => parseFloat(price.toString())),
+                        ...services.map(({ price }) => parseFloat(price.toString())),
                     ],
                     industries: [...lastObj['industries'], ...safeField],
                     locations: [...lastObj['locations'], ...safeLocation],
@@ -76,7 +76,7 @@ export class MentorFilterService {
 
         // Get max price and min price, and put them into an array which length <= 2
         if (retFilters.priceRange.length > 1) {
-            const sortedPriceRange = retFilters.priceRange.sort();
+            const sortedPriceRange = retFilters.priceRange.sort((p1, p2) => p1 - p2);
             retFilters.priceRange = [
                 sortedPriceRange[0],
                 sortedPriceRange[sortedPriceRange.length - 1],

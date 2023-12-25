@@ -18,17 +18,30 @@ import { MailerService } from '@nestjs-modules/mailer';
 import { TokenInfoDto } from './dto/tokenInfo.dto';
 import { Permission } from '@/entity/permission.entity';
 import { entityConfigs } from '../formBuilder/entityConfigs';
+import { Mentor } from '@/entity/mentor.entity';
+import { Mentee } from '@/entity/mentee.entity';
+import { UserRole } from '@/entity/userRole.entity';
+import { CurrentUserType } from '@/decorators/currentUserType';
 
 @Injectable()
 export class AuthService {
     @InjectRepository(User)
     private userRepo: Repository<User>;
 
+    @InjectRepository(UserRole)
+    private userRoleRepo: Repository<UserRole>;
+
     @InjectRepository(OneTimePassword)
     private oneTimePasswordRepo: Repository<OneTimePassword>;
 
     @InjectRepository(Permission)
     private permissionRepo: Repository<Permission>;
+
+    @InjectRepository(Mentor)
+    private mentorRepo: Repository<Mentor>;
+
+    @InjectRepository(Mentee)
+    private menteeRepo: Repository<Mentee>;
 
     @Inject(MailerService)
     private readonly mailerService: MailerService;
@@ -83,7 +96,22 @@ export class AuthService {
                 user.passwordHashed = await hashSync(password);
                 user.firstName = email.split('@')[0];
                 user.lastName = email.split('@')[0];
+                const userRole = await this.userRoleRepo.findOne({
+                    where: {
+                        name: signupDto.isMentor ? 'Mentor' : 'Mentee',
+                    },
+                });
+                user.userRoles = [userRole];
                 user = await this.userRepo.save(user);
+                if (signupDto.isMentor) {
+                    const mentor = new Mentor();
+                    mentor.user = user;
+                    await this.mentorRepo.save(mentor);
+                } else {
+                    const mentee = new Mentee();
+                    mentee.user = user;
+                    await this.menteeRepo.save(mentee);
+                }
                 return user;
             }
         }
@@ -113,7 +141,7 @@ export class AuthService {
         });
     }
 
-    async authorize(tokenInfo: TokenInfoDto): Promise<User> {
+    async authorize(tokenInfo: TokenInfoDto): Promise<CurrentUserType> {
         const existUser = await this.userRepo.findOne({
             where: { id: tokenInfo.id },
             relations: {
@@ -123,7 +151,9 @@ export class AuthService {
         if (!existUser) {
             throw new UnauthorizedException('wrong token');
         }
-        return existUser;
+
+        const extraInfo = await this.getCurrentUserInfo(tokenInfo.id);
+        return { ...existUser, ...extraInfo };
     }
 
     async getPermissionsByUserRoleIds(userRoleIds: number[]): Promise<any> {
@@ -170,6 +200,15 @@ export class AuthService {
 
     async deletePermissionById(id: number): Promise<UpdateResult> {
         return this.permissionRepo.softDelete(id);
+    }
+
+    async getCurrentUserInfo(id: number) {
+        const mentor = await this.mentorRepo.findOne({ where: { userId: id } });
+        const mentee = await this.menteeRepo.findOne({ where: { userId: id } });
+        return {
+            mentorId: mentor?.id,
+            menteeId: mentee?.id,
+        };
     }
 
     private generateOneTimePassword(): string {

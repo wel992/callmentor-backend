@@ -51,7 +51,7 @@ export class PaginateArgs {
     @IsInt()
     @Type(() => Number)
     @IsOptional()
-    size?: number = 20;
+    size?: number = 1000;
 }
 
 export class PaginatedFormat<T> {
@@ -117,9 +117,18 @@ export class FilterRetDTO {
 
 export class MentorRetDTO {
     static convertMentorEntityToReturnDTO(mentor: Mentor): MentorRetDTO {
-        const { id, jobTitle, linkedinUrl, entryDate, user, field, company, location } =
-            mentor;
-        console.log(mentor);
+        const {
+            id,
+            jobTitle,
+            linkedinUrl,
+            entryDate,
+            user,
+            field,
+            company,
+            location,
+            service,
+        } = mentor;
+        // console.log(mentor);
         // console.log(
         //     `mentor id: ${mentor.id}`,
         //     mentor.service.map(({ price }) => price)
@@ -134,7 +143,9 @@ export class MentorRetDTO {
         const { name: jobTitleName = '' } = jobTitle ?? {};
         const { name: fieldName = '' } = field ?? {};
         const { name: companyName = '' } = company ?? {};
-        const { name: locationName = '' } = location ?? {};
+        const { city: locationName = '' } = location ?? {};
+        let services = service?.map(s => s.serviceType.name) ?? [];
+        services = [...new Set(services)];
 
         return {
             id,
@@ -144,9 +155,10 @@ export class MentorRetDTO {
             industry: fieldName,
             company: companyName,
             location: locationName,
-            entryDate: entryDate.getTime(),
+            entryDate: entryDate?.getTime(),
             linkedinUrl: safeLinkedinUrl,
             avatarSrc,
+            services,
         };
     }
 
@@ -160,4 +172,20 @@ export class MentorRetDTO {
     entryDate?: number;
     linkedinUrl?: string;
     avatarSrc?: string;
+
+    services?: string[];
+}
+
+export interface MentorSaveDTO {
+    id: number;
+    userId: number;
+    firstName: string;
+    lastName: string;
+    avatarId?: number;
+    jobTitleId?: number;
+    fieldId?: number;
+    companyId?: number;
+    locationId?: number;
+    entryDate?: Date;
+    linkedinUrl?: string;
 }
