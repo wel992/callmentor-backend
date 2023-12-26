@@ -44,6 +44,9 @@ class Timeslot {
     @JoinTable()
     servicesAccepted: Service[];
 
+    @Column({ default: () => '0' })
+    isAvailable: boolean = false;
+
     @CreateDateColumn({
         type: 'timestamp',
         default: () => 'CURRENT_TIMESTAMP(6)',
