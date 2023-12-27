@@ -62,8 +62,8 @@ export class Meeting {
     @Column()
     orderId: number;
 
-    @Column({ type: 'longtext' })
-    preMeetingComment: string;
+    @Column({ type: 'longtext', nullable: true })
+    preMeetingComment?: string;
 
     @Column()
     meetingUrl: string;
