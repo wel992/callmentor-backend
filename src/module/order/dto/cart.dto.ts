@@ -1,4 +1,4 @@
 export interface CartItemDto {
-    serviceId: number;
-    timeslotId: number;
+    mentorId: number;
+    items: { serviceId: number; timeslotId: number; checked: boolean }[];
 }

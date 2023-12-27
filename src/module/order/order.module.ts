@@ -5,9 +5,11 @@ import { Mentor } from '@/entity/mentor.entity';
 import { Service } from '@/entity/service.entity';
 import Timeslot from '@/entity/timeslot.entity';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { Order } from '@/entity/order.entity';
+import { Meeting } from '@/entity/meeting.entity';
 
 @Module({
-    imports: [TypeOrmModule.forFeature([Service, Mentor, Timeslot])],
+    imports: [TypeOrmModule.forFeature([Service, Mentor, Timeslot, Order, Meeting])],
     controllers: [OrderController],
     providers: [OrderService],
 })
