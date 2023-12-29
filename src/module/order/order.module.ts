@@ -7,9 +7,13 @@ import Timeslot from '@/entity/timeslot.entity';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Order } from '@/entity/order.entity';
 import { Meeting } from '@/entity/meeting.entity';
+import { ZoomModule } from '../zoom/zoom.module';
 
 @Module({
-    imports: [TypeOrmModule.forFeature([Service, Mentor, Timeslot, Order, Meeting])],
+    imports: [
+        TypeOrmModule.forFeature([Service, Mentor, Timeslot, Order, Meeting]),
+        ZoomModule,
+    ],
     controllers: [OrderController],
     providers: [OrderService],
 })

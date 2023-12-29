@@ -40,3 +40,6 @@ lerna-debug.log*
 
 # uploads
 /uploads
+
+# google service account key
+googleServiceAccountKey.json

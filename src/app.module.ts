@@ -21,6 +21,8 @@ import { join } from 'path';
 import { ConfigModule } from '@nestjs/config';
 import { ValidatorErrorExceptionFilter } from '@/base/exception/filter/validator-error-exception/validator-error-exception.filter';
 import { ValidatorErrorException } from '@/base/exception/validator-error-exception';
+import { GoogleModule } from './module/google/google.module';
+import { ZoomModule } from './module/zoom/zoom.module';
 
 /**
  * Module按照业务（功能）模块分，需要什么业务建什么模块，
@@ -80,28 +82,30 @@ import { ValidatorErrorException } from '@/base/exception/validator-error-except
                 dotfiles: 'ignore',
             },
         }),
+        GoogleModule,
+        ZoomModule,
     ],
     providers: [
         {
             provide: APP_GUARD,
             useClass: GlobalGuard,
         },
-        {
-            /**
-             *  抓取错误范围大（基类父类）的先注册
-             *  @see https://juejin.cn/post/6933414586498580494#heading-11
-             */
-            provide: APP_FILTER,
-            useClass: CustomOtherErrorFilter,
-        },
-        {
-            provide: APP_FILTER,
-            useClass: CustomHttpExceptionFilter,
-        },
-        {
-            provide: APP_FILTER,
-            useClass: ValidatorErrorExceptionFilter,
-        },
+        // {
+        //     /**
+        //      *  抓取错误范围大（基类父类）的先注册
+        //      *  @see https://juejin.cn/post/6933414586498580494#heading-11
+        //      */
+        //     provide: APP_FILTER,
+        //     useClass: CustomOtherErrorFilter,
+        // },
+        // {
+        //     provide: APP_FILTER,
+        //     useClass: CustomHttpExceptionFilter,
+        // },
+        // {
+        //     provide: APP_FILTER,
+        //     useClass: ValidatorErrorExceptionFilter,
+        // },
         {
             provide: APP_INTERCEPTOR,
             useClass: CommonResInterceptor,

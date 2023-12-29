@@ -4,10 +4,12 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import Timeslot from '@/entity/timeslot.entity';
 import { Service } from '@/entity/service.entity';
-import { CartItemDto } from './dto/cart.dto';
+import { BasicCartItemDto, CartItemDto } from './dto/cart.dto';
 import { CurrentUserType } from '@/decorators/currentUserType';
 import { Order } from '@/entity/order.entity';
 import { Meeting } from '@/entity/meeting.entity';
+import { calendar_v3 } from '@googleapis/calendar';
+import * as moment from 'moment';
 
 @Injectable()
 export class OrderService {
@@ -24,7 +26,7 @@ export class OrderService {
         private readonly meetingRepo: Repository<Meeting>
     ) {}
 
-    async generateCart(cart: CartItemDto[]) {
+    async generateCart(cart: BasicCartItemDto[]): Promise<CartItemDto[]> {
         const mentorIds = cart.map(c => c.mentorId);
         const serviceIds = cart.reduce((acc, curr) => {
             acc.push(...curr.items.map(i => i.serviceId));
@@ -82,25 +84,73 @@ export class OrderService {
                 checked: i.checked,
             }));
             return retVal;
-        });
+        }) as CartItemDto[];
     }
 
-    async createOrder(cart: CartItemDto[], currentUser: CurrentUserType) {
-        let order = new Order();
+    async createOrder(currentUser: CurrentUserType) {
+        const order = new Order();
         order.userId = currentUser.id;
-        order = await this.orderRepo.save(order);
-        for (const mentorCart of cart) {
-            for (const item of mentorCart.items) {
-                let meeting = new Meeting();
-                meeting.orderId = order.id;
-                meeting.mentorId = mentorCart.mentorId;
-                meeting.menteeId = currentUser.menteeId;
-                meeting.serviceId = item.serviceId;
-                meeting.timeslotId = item.timeslotId;
-                meeting.meetingUrl = '';
-                meeting.meetingStatusId = 1;
-                meeting = await this.meetingRepo.save(meeting);
-            }
-        }
+        return await this.orderRepo.save(order);
+    }
+
+    generateGoogleCalendarEvent(
+        mentor: Mentor,
+        currentUser: CurrentUserType,
+        service: Service,
+        timeslot: Timeslot
+    ): calendar_v3.Schema$Event {
+        return {
+            summary: service.serviceType.name,
+            description: service.description,
+            start: {
+                dateTime: moment(timeslot.start).format(),
+                timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+            },
+            end: {
+                dateTime: moment(timeslot.end).format(),
+                timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+            },
+            conferenceData: {
+                createRequest: {
+                    conferenceSolutionKey: {
+                        type: 'hangoutsMeet',
+                    },
+                    requestId: `dfsdfsdf`,
+                },
+            },
+        };
+    }
+
+    generateZoomMeetingInfo(
+        mentor: Mentor,
+        currentUser: CurrentUserType,
+        service: Service,
+        timeslot: Timeslot
+    ) {
+        return {
+            topic: service.serviceType.name,
+            duration: service.duration,
+            start_time: timeslot.start.toISOString(),
+            type: 2,
+        };
+    }
+
+    async createMeeting(
+        order: Order,
+        mentor: Mentor,
+        currentUser: CurrentUserType,
+        service: Service,
+        timeslot: Timeslot,
+        meetingUrl: string
+    ) {
+        let meeting = new Meeting();
+        meeting.orderId = order.id;
+        meeting.mentorId = mentor.id;
+        meeting.menteeId = currentUser.menteeId;
+        meeting.serviceId = service.id;
+        meeting.timeslotId = timeslot.id;
+        meeting.meetingUrl = meetingUrl;
+        meeting.meetingStatusId = 1;
+        meeting = await this.meetingRepo.save(meeting);
     }
 }

@@ -62,6 +62,11 @@ export const envConfigObj = (): Configurations => ({
     general: {
         host: process.env.HOST || 'http://localhost:3000',
     },
+    zoom: {
+        account_id: process.env.ZOOM_ACCOUNT_ID,
+        client_id: process.env.ZOOM_CLIENT_ID,
+        client_secret: process.env.ZOOM_CLIENT_SECRET,
+    },
 });
 
 /**
@@ -76,10 +81,17 @@ export interface Configurations {
     jwt?: JwtModuleOptions;
     email?: MailerOptions;
     general?: GeneralOptions;
+    zoom?: ZoomOptions;
 }
 
 export interface GeneralOptions {
     host?: string;
+}
+
+export interface ZoomOptions {
+    account_id?: string;
+    client_id?: string;
+    client_secret?: string;
 }
 
 /**
