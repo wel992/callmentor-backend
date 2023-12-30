@@ -1,4 +1,6 @@
-import { CURDArgDTO, MentorRetDTO, PaginatedFormat } from './mentor.dto';
+import { CURDArgDTO, MentorRetDTO } from './dto/mentor-crud.dto';
+import { PaginatedFormat } from '../../base/dto/pagination.dto';
+
 export const mentorCRUD = 'mentor-CRUD';
 export interface IMentorCRUD {
     getMentorBriefInfo(curdArg: CURDArgDTO): Promise<PaginatedFormat<MentorRetDTO[]>>;

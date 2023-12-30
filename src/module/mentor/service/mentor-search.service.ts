@@ -2,8 +2,11 @@ import { Mentor } from '@/entity/mentor.entity';
 import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Brackets, Repository } from 'typeorm';
-import { MentorRetDTO, PaginatedFormat, SearchArgDTO } from '@/module/mentor/mentor.dto';
 import dayjs from '@/util/dayjs';
+import { MentorRetDTO } from '../dto/mentor-crud.dto';
+import { SearchArgDTO } from '../dto/mentor-search.dto';
+import { PaginatedFormat } from '../../../base/dto/pagination.dto';
+
 @Injectable()
 export class MentorSearchingService {
     constructor(
@@ -11,9 +14,6 @@ export class MentorSearchingService {
         private readonly mentorRepo: Repository<Mentor>
     ) {}
 
-    /**
-     * TODO: Search By DateRange
-     */
     async getMentorsBySearchStringAndDateRange(
         searchDto: SearchArgDTO
     ): Promise<PaginatedFormat<MentorRetDTO[]>> {
@@ -81,8 +81,6 @@ export class MentorSearchingService {
                 size,
             },
         };
-
-        // console.log('retMentors.length', mentorEntities.length);
 
         return retPaginatedMentors;
     }

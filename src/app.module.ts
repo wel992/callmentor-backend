@@ -23,6 +23,7 @@ import { ValidatorErrorExceptionFilter } from '@/base/exception/filter/validator
 import { ValidatorErrorException } from '@/base/exception/validator-error-exception';
 import { GoogleModule } from './module/google/google.module';
 import { ZoomModule } from './module/zoom/zoom.module';
+import { MeetingModule } from './module/meeting/meeting.module';
 
 /**
  * Module按照业务（功能）模块分，需要什么业务建什么模块，
@@ -47,6 +48,7 @@ import { ZoomModule } from './module/zoom/zoom.module';
         AuthModule,
         OrderModule,
         MentorModule,
+        MeetingModule,
 
         /**
          * Config Global Registration:

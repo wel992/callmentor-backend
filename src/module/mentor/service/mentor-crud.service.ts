@@ -3,8 +3,8 @@ import { IMentorCRUD } from '../mentor.interfaces';
 import { In, Repository } from 'typeorm';
 import { Mentor } from '@/entity/mentor.entity';
 import { InjectRepository } from '@nestjs/typeorm';
-import { CURDArgDTO, MentorRetDTO, MentorSaveDTO } from '../mentor.dto';
 import { User } from '@/entity/user.entity';
+import { CURDArgDTO, MentorRetDTO, MentorSaveDTO } from '../dto/mentor-crud.dto';
 
 @Injectable()
 export class mentorCRUDService implements IMentorCRUD {

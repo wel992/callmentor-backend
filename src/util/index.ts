@@ -1,6 +1,6 @@
 import dayjs from './dayjs';
 
-export const removeObjectArrDuplicates = <Ret = any[]>(
+export const removeObjectArrDuplicates = <Ret = any>(
     objArr: Ret[],
     referenceField: string | number
 ) => {
