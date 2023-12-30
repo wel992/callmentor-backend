@@ -57,8 +57,8 @@ export class mentorCRUDService implements IMentorCRUD {
         return { ...relatedMentorUserInfo, bbb: 'lalalal' };
     }
 
-    async getMentor(id: number) {
-        return await this.getMentorInternal(id);
+    async getMentor(id: number, self: boolean = false) {
+        return await this.getMentorInternal(id, self);
     }
 
     async saveMentor(currentUser: User, mentorSaveDTO: MentorSaveDTO) {
@@ -66,14 +66,11 @@ export class mentorCRUDService implements IMentorCRUD {
         currentUser.lastName = mentorSaveDTO.lastName;
         currentUser.avatarId = mentorSaveDTO.avatarId;
         await this.userRepo.save(currentUser);
-        delete mentorSaveDTO.firstName;
-        delete mentorSaveDTO.lastName;
-        delete mentorSaveDTO.avatarId;
         const mentor = await this.mentorRepo.save(mentorSaveDTO);
-        return await this.getMentorInternal(mentor.id);
+        return await this.getMentorInternal(mentor.id, true);
     }
 
-    private async getMentorInternal(id: number) {
+    private async getMentorInternal(id: number, self: boolean = false) {
         return await this.mentorRepo.findOne({
             relations: {
                 user: true,
@@ -81,6 +78,8 @@ export class mentorCRUDService implements IMentorCRUD {
                 field: true,
                 company: true,
                 location: true,
+                jobOffer: self,
+                workPermit: self,
             },
             where: { id },
         });

@@ -127,6 +127,12 @@ export class MentorControllerPublic {
         return await this.mentorStatusService.getMentorStatuses();
     }
 
+    @UseGuards(AuthGuard('jwt'))
+    @Get('/self')
+    async getMentorSelf(@CurrentUser() user: CurrentUserType) {
+        return await this.mentorInfoCRUDService.getMentor(user.mentorId, true);
+    }
+
     @Get('/:id')
     async getMentor(@Param('id') id: number) {
         return await this.mentorInfoCRUDService.getMentor(id);

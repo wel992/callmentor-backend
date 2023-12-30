@@ -208,6 +208,7 @@ export class AuthService {
         return {
             mentorId: mentor?.id,
             menteeId: mentee?.id,
+            mentorActive: mentor?.mentorStatus.name === 'Done',
         };
     }
 

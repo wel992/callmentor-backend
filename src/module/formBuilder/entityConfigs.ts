@@ -15,7 +15,7 @@ export const entityConfigs = {
     },
     Mentor: {
         paginateConfig: {
-            relations: ['user'],
+            relations: ['user', 'jobOffer', 'workPermit'],
             sortableColumns: ['id', 'user.email', 'user.firstName', 'user.lastName'],
             defaultSortBy: [['id', 'DESC']],
             searchableColumns: ['user.email', 'user.firstName', 'user.lastName'],
@@ -115,6 +115,24 @@ export const entityConfigs = {
             searchableColumns: ['start', 'end'],
         },
         reportableColumns: ['start', 'end'],
+        noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
+    },
+    MentorStatus: {
+        paginateConfig: {
+            sortableColumns: ['id', 'name'],
+            defaultSortBy: [['id', 'ASC']],
+            searchableColumns: ['name'],
+        },
+        reportableColumns: ['name'],
+        noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
+    },
+    WorkPermitType: {
+        paginateConfig: {
+            sortableColumns: ['id', 'name'],
+            defaultSortBy: [['id', 'ASC']],
+            searchableColumns: ['name'],
+        },
+        reportableColumns: ['name'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
     },
     // Notification: {
