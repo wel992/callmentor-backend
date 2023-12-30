@@ -12,9 +12,20 @@ import { User } from '@/entity/user.entity';
 import Timeslot from '@/entity/timeslot.entity';
 import { ServiceService } from './service/service.service';
 import { TimeslotService } from './service/timeslot.service';
+import { MentorStatus } from '@/entity/mentorStatus.entity';
+import { MentorStatusService } from './service/mentorStatus.service';
 
 @Module({
-    imports: [TypeOrmModule.forFeature([Service, Mentor, Location, User, Timeslot])],
+    imports: [
+        TypeOrmModule.forFeature([
+            Service,
+            Mentor,
+            Location,
+            User,
+            Timeslot,
+            MentorStatus,
+        ]),
+    ],
     controllers: [MentorControllerPublic],
     providers: [
         {
@@ -25,6 +36,7 @@ import { TimeslotService } from './service/timeslot.service';
         MentorSearchingService,
         ServiceService,
         TimeslotService,
+        MentorStatusService,
     ],
     exports: [mentorCRUD],
 })

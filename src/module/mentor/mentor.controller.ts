@@ -23,6 +23,7 @@ import { User } from '@/entity/user.entity';
 import { ServiceService } from './service/service.service';
 import { TimeslotService } from './service/timeslot.service';
 import { CurrentUserType } from '@/decorators/currentUserType';
+import { MentorStatusService } from './service/mentorStatus.service';
 // import { ApiResponse, getSchemaPath } from '@nestjs/swagger';
 // import { OKResponse } from '@/base/interceptor/common-response.interceptor';
 // import { paginate } from 'nestjs-paginate';
@@ -48,7 +49,9 @@ export class MentorControllerPublic {
 
         private readonly serviceService: ServiceService,
 
-        private readonly timeslotService: TimeslotService
+        private readonly timeslotService: TimeslotService,
+
+        private readonly mentorStatusService: MentorStatusService
     ) {}
 
     /**
@@ -117,6 +120,11 @@ export class MentorControllerPublic {
     @Get('/search')
     async getMentorsBySearchStringAndDateRange(@Query() searchDTO: SearchArgDTO) {
         return await this.mentorSearching.getMentorsBySearchStringAndDateRange(searchDTO);
+    }
+
+    @Get('/statuses')
+    async getMentorStatuses() {
+        return await this.mentorStatusService.getMentorStatuses();
     }
 
     @Get('/:id')

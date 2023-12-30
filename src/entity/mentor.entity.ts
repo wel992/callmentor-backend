@@ -17,6 +17,9 @@ import { Location } from './location.entity';
 import { Service } from './service.entity';
 import Timeslot from './timeslot.entity';
 import { JobTitle } from './job-title.entity';
+import { MentorStatus } from './mentorStatus.entity';
+import { File } from './file.entity';
+import { WorkPermitType } from './workPermitType.entity';
 
 /**
  * 从业者(导师)
@@ -32,6 +35,42 @@ export class Mentor {
 
     @Column()
     userId: number;
+
+    @ManyToOne(() => MentorStatus, {
+        createForeignKeyConstraints: false,
+        eager: true,
+    })
+    mentorStatus: MentorStatus;
+
+    @Column({ default: () => '1' })
+    mentorStatusId: number;
+
+    @ManyToOne(() => File, {
+        nullable: true,
+        createForeignKeyConstraints: false,
+    })
+    jobOffer?: File;
+
+    @Column({ nullable: true })
+    jobOfferId?: number;
+
+    @ManyToOne(() => File, {
+        nullable: true,
+        createForeignKeyConstraints: false,
+    })
+    workPermit?: File;
+
+    @Column({ nullable: true })
+    workPermitId?: number;
+
+    @ManyToOne(() => WorkPermitType, {
+        nullable: true,
+        createForeignKeyConstraints: false,
+    })
+    workPermitType?: WorkPermitType;
+
+    @Column({ nullable: true })
+    workPermitTypeId?: number;
 
     @ManyToOne(() => JobTitle, {
         createForeignKeyConstraints: false,
