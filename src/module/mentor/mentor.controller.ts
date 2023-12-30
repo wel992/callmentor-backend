@@ -122,7 +122,7 @@ export class MentorControllerPublic {
     ) {
         if (filters.priceRange[0] > filters.priceRange[1])
             throw new BadRequestException(
-                'Maximum price(index:1) should be larger than Minimun price(index:0)!'
+                'Maximum price(index:1) should be larger than Minimum price(index:0)!'
             );
 
         return await this.mentorByCondition.getFilteredMentorsByFilterIdsAndMentorIds(
@@ -141,11 +141,22 @@ export class MentorControllerPublic {
         return await this.mentorSearching.getMentorsBySearchStringAndDateRange(searchDTO);
     }
 
+    /**
+     * Get Mentor By ID
+     * @param id
+     * @returns
+     */
     @Get('/:id')
     async getMentor(@Param('id') id: number) {
         return await this.mentorInfoCRUDService.getMentor(id);
     }
 
+    /**
+     * Add a Mentor
+     * @param body
+     * @param user
+     * @returns
+     */
     @UseGuards(AuthGuard('jwt'))
     @Post('')
     public async save(@Body() body: any, @CurrentUser() user: CurrentUserType) {
@@ -154,6 +165,8 @@ export class MentorControllerPublic {
         }
         return this.mentorInfoCRUDService.saveMentor(user, body);
     }
+
+    // ------------------------- Service Operation for Mentors ---------------------------
 
     @Get('/services/:id')
     async getServices(@Param('id') id: number) {
@@ -168,6 +181,8 @@ export class MentorControllerPublic {
         }
         return this.serviceService.saveService(body);
     }
+
+    // ------------------------- TimeSlot Operation for Mentors ---------------------------
 
     @Get('/timeslots/:id')
     async getTimeslots(@Param('id') id: number) {
