@@ -21,6 +21,7 @@ import { join } from 'path';
 import { ConfigModule } from '@nestjs/config';
 import { ValidatorErrorExceptionFilter } from '@/base/exception/filter/validator-error-exception/validator-error-exception.filter';
 import { ValidatorErrorException } from '@/base/exception/validator-error-exception';
+import { MeetingModule } from './module/meeting/meeting.module';
 
 /**
  * Module按照业务（功能）模块分，需要什么业务建什么模块，
@@ -45,6 +46,7 @@ import { ValidatorErrorException } from '@/base/exception/validator-error-except
         AuthModule,
         OrderModule,
         MentorModule,
+        MeetingModule,
 
         /**
          * Config Global Registration:

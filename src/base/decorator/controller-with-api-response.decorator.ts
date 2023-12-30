@@ -17,11 +17,11 @@ import {
     ReferenceObject,
     SchemaObject,
 } from '@nestjs/swagger/dist/interfaces/open-api-spec.interface';
-import { PaginateArgs } from '@/module/mentor/mentor.dto';
 import {
     HttpExceptionRet,
     OtherInternalErrorExceptionRet,
 } from '../exception/interface/ErrorResponse';
+import { PaginateArgs } from '@/base/dto/pagination.dto';
 
 type PickedApiOperation = Pick<ApiOperationOptions, 'summary' | 'description'>;
 

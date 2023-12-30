@@ -23,6 +23,7 @@ export class CustomHttpExceptionFilter implements ExceptionFilter {
                 error: STATUS_CODES[httpException.getStatus()],
                 message: httpException.message,
             });
+        console.log(httpException);
         console.log();
     }
 }
@@ -38,6 +39,7 @@ export class CustomOtherErrorFilter implements ExceptionFilter {
                 error: STATUS_CODES[500],
                 message: 'InternalServerErrorException',
             });
+        console.log(httpException);
         console.log();
     }
 }

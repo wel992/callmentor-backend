@@ -13,14 +13,6 @@ import {
     UseGuards,
 } from '@nestjs/common';
 import { mentorCRUD } from './mentor.interfaces';
-import {
-    CURDArgDTO,
-    FilterArgsDTO,
-    FilterRetDTO,
-    MentorRetDTO,
-    PaginateArgs,
-    SearchArgDTO,
-} from './mentor.dto';
 import { MentorFilterService } from './service/mentor-filter.service';
 import { MentorSearchingService } from './service/mentor-search.service';
 import { mentorCRUDService } from './service/mentor-crud.service';
@@ -31,6 +23,10 @@ import { TimeslotService } from './service/timeslot.service';
 import { CurrentUserType } from '@/decorators/currentUserType';
 import { ApiTags } from '@nestjs/swagger';
 import ApiDocumentation from '@/base/decorator/controller-with-api-response.decorator';
+import { MentorRetDTO, CURDArgDTO } from './dto/mentor-crud.dto';
+import { FilterRetDTO, FilterArgsDTO } from './dto/mentor-filter.dto';
+import { SearchArgDTO } from './dto/mentor-search.dto';
+import { PaginateArgs } from '../../base/dto/pagination.dto';
 // import { ApiResponse, getSchemaPath } from '@nestjs/swagger';
 // import { OKResponse } from '@/base/interceptor/common-response.interceptor';
 // import { paginate } from 'nestjs-paginate';
@@ -68,7 +64,7 @@ export class MentorControllerPublic {
                 items: Number,
                 optional: true,
                 exceptionFactory() {
-                    return new BadRequestException('Empty array is not allowed!');
+                    return new BadRequestException('Array format is not allowed!');
                 },
             })
         )
@@ -100,7 +96,7 @@ export class MentorControllerPublic {
                 items: Number,
                 optional: true,
                 exceptionFactory() {
-                    return new BadRequestException('Empty array is not allowed!');
+                    return new BadRequestException('Array format is not allowed!');
                 },
             })
         )

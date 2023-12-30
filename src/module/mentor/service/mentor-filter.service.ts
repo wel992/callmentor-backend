@@ -3,12 +3,9 @@ import { removeObjectArrDuplicates } from '@/util';
 import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Between, In, Repository } from 'typeorm';
-import {
-    FilterRetDTO,
-    FilterArgsDTO,
-    MentorRetDTO,
-    PaginatedFormat,
-} from '../mentor.dto';
+import { MentorRetDTO } from '../dto/mentor-crud.dto';
+import { FilterRetDTO, FilterArgsDTO } from '../dto/mentor-filter.dto';
+import { PaginatedFormat } from '../../../base/dto/pagination.dto';
 @Injectable()
 export class MentorFilterService {
     constructor(
@@ -17,7 +14,7 @@ export class MentorFilterService {
     ) {}
 
     /**
-     *
+     * Get Filters By Mentor Ids
      * @param mentorIDs
      * @returns Filters Object
      */

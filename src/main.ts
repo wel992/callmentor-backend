@@ -21,7 +21,7 @@ async function bootstrap() {
     const config = new DocumentBuilder()
         .setTitle('CallMentor')
         .setDescription('Call Mentor API Description')
-        .setVersion('1.0')
+        .setVersion('0.0.1')
         .addTag('test')
         .build();
     const document = SwaggerModule.createDocument(app, config);
