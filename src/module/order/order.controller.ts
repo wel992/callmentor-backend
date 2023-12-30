@@ -1,4 +1,4 @@
-import { Controller, Post, Body, UseGuards } from '@nestjs/common';
+import { Controller, Post, Body, UseGuards, ParseIntPipe, Get, Param } from '@nestjs/common';
 import { OrderService } from './order.service';
 import { BasicCartItemDto, CartItemDto } from './dto/cart.dto';
 import { CurrentUser } from '@/decorators/currentUser.decorator';
@@ -52,5 +52,14 @@ export class OrderController {
             }
         }
         return retVal;
+    }
+
+    @UseGuards(AuthGuard('jwt'))
+    @Get('/:orderId')
+    async getOrderDetails(
+        @CurrentUser() user: CurrentUserType,
+        @Param('orderId', ParseIntPipe) orderId: number
+    ) {
+        return await this.orderService.getOrderDetails(user, orderId);
     }
 }

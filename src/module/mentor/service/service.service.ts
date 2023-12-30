@@ -10,7 +10,6 @@ export class ServiceService {
 
     async getServicesByMentorId(id: number) {
         return await this.serviceRepo.find({
-            relations: { serviceType: true },
             where: { mentorId: id },
         });
     }

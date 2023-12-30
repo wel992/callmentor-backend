@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable } from '@nestjs/common';
 import { Mentor } from '@/entity/mentor.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
@@ -166,5 +166,29 @@ export class OrderService {
         await this.timeslotRepo.save(timeslot);
 
         return meeting;
+    }
+
+    async getOrderDetails(currentUser: CurrentUserType, orderId: number) {
+        const order = await this.orderRepo.findOne({
+            where: { id: orderId },
+        });
+        if (order.userId !== currentUser.id) {
+            throw new ForbiddenException('You do not have access!');
+        }
+        const meetings = await this.meetingRepo.find({
+            relations: {
+                mentor: true,
+                service: true,
+                timeslot: true,
+                meetingStatus: true,
+            },
+            where: {
+                orderId,
+            },
+        });
+        return {
+            order,
+            meetings,
+        };
     }
 }

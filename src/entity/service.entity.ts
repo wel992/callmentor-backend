@@ -23,7 +23,10 @@ export class Service {
     @Column()
     mentorId: number;
 
-    @ManyToOne(() => ServiceType, { createForeignKeyConstraints: false })
+    @ManyToOne(() => ServiceType, {
+        createForeignKeyConstraints: false,
+        eager: true,
+    })
     serviceType: ServiceType;
 
     @Column()

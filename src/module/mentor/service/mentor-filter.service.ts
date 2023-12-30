@@ -28,7 +28,7 @@ export class MentorFilterService {
                 relations: {
                     user: true,
                     location: true,
-                    service: { serviceType: true },
+                    service: true,
                     field: true,
                     company: true,
                 },
@@ -129,7 +129,7 @@ export class MentorFilterService {
                 relations: {
                     user: true,
                     location: true,
-                    service: { serviceType: true },
+                    service: true,
                     field: true,
                     company: true,
                 },
