@@ -11,7 +11,10 @@ export class TimeslotService {
     async getTimeslotsByMentorId(id: number) {
         return await this.timeslotRepo.find({
             relations: { servicesAccepted: true },
-            where: { mentorId: id },
+            where: {
+                mentorId: id,
+                isAvailable: true,
+            },
         });
     }
 

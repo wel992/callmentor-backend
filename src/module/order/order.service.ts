@@ -10,6 +10,7 @@ import { Order } from '@/entity/order.entity';
 import { Meeting } from '@/entity/meeting.entity';
 import { calendar_v3 } from '@googleapis/calendar';
 import * as moment from 'moment';
+import { MeetingStatus } from '@/entity/meetingStatus.entity';
 
 @Injectable()
 export class OrderService {
@@ -23,7 +24,9 @@ export class OrderService {
         @InjectRepository(Order)
         private readonly orderRepo: Repository<Order>,
         @InjectRepository(Meeting)
-        private readonly meetingRepo: Repository<Meeting>
+        private readonly meetingRepo: Repository<Meeting>,
+        @InjectRepository(MeetingStatus)
+        private readonly meetingStatusRepo: Repository<MeetingStatus>
     ) {}
 
     async generateCart(cart: BasicCartItemDto[]): Promise<CartItemDto[]> {
@@ -130,7 +133,8 @@ export class OrderService {
         return {
             topic: service.serviceType.name,
             duration: service.duration,
-            start_time: timeslot.start.toISOString(),
+            start_time: moment(timeslot.start).format('YYYY-MM-DDTHH:mm:SS'),
+            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
             type: 2,
         };
     }
@@ -150,7 +154,17 @@ export class OrderService {
         meeting.serviceId = service.id;
         meeting.timeslotId = timeslot.id;
         meeting.meetingUrl = meetingUrl;
-        meeting.meetingStatusId = 1;
+        meeting.meetingStatus = await this.meetingStatusRepo.findOne({
+            where: {
+                name: 'Upcoming',
+            },
+        });
         meeting = await this.meetingRepo.save(meeting);
+
+        // mark timeslot as not available
+        timeslot.isAvailable = false;
+        await this.timeslotRepo.save(timeslot);
+
+        return meeting;
     }
 }
