@@ -1,6 +1,6 @@
 // import { FilterOperator } from 'nestjs-paginate';
 
-import { FilterOperator } from "nestjs-paginate";
+import { FilterOperator } from 'nestjs-paginate';
 
 export const entityConfigs = {
     User: {
@@ -135,6 +135,32 @@ export const entityConfigs = {
         reportableColumns: ['name'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
     },
+    Meeting: {
+        paginateConfig: {
+            relations: [
+                'meetingStatus',
+                'mentor',
+                'mentee',
+                'service',
+                'timeslot',
+                'mentor.jobTitle',
+                'mentor.location',
+                'mentor.company',
+                'mentee.school',
+                'mentee.degree',
+            ],
+            sortableColumns: ['id'],
+            defaultSortBy: [['id', 'ASC']],
+            searchableColumns: [],
+            filterableColumns: {
+                mentorId: [FilterOperator.EQ],
+                menteeId: [FilterOperator.EQ],
+                'meetingStatus.name': [FilterOperator.EQ],
+            },
+        },
+        reportableColumns: ['meetingStatusId'],
+        noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
+    }
     // Notification: {
     //     paginateConfig: {
     //         sortableColumns: ['createdAt'],
