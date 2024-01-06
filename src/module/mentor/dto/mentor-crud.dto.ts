@@ -1,7 +1,6 @@
 import { Mentor } from '@/entity/mentor.entity';
-import { PaginateArgs } from '../../../base/dto/pagination.dto';
 
-export class CURDArgDTO extends PaginateArgs {
+export class CURDArgDTO {
     ids: number[];
 }
 

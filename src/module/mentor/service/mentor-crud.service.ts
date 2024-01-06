@@ -1,61 +1,18 @@
-import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
-import { IMentorCRUD } from '../mentor.interfaces';
-import { In, Repository } from 'typeorm';
+import { Injectable } from '@nestjs/common';
+import { Repository } from 'typeorm';
 import { Mentor } from '@/entity/mentor.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from '@/entity/user.entity';
-import { CURDArgDTO, MentorRetDTO, MentorSaveDTO } from '../dto/mentor-crud.dto';
+import { MentorSaveDTO } from '../dto/mentor-crud.dto';
 
 @Injectable()
-export class mentorCRUDService implements IMentorCRUD {
+export class mentorCRUDService {
     constructor(
         @InjectRepository(Mentor)
         private readonly mentorRepo: Repository<Mentor>,
         @InjectRepository(User)
         private readonly userRepo: Repository<User>
     ) {}
-
-    async getMentorBriefInfo(curdArg: CURDArgDTO) {
-        const { ids: mentorIDs, page, size } = curdArg;
-
-        let relatedMentorUserInfo = [] as Mentor[];
-        try {
-            relatedMentorUserInfo = await this.mentorRepo.find({
-                relations: {
-                    user: true,
-                    jobTitle: true,
-                    field: true,
-                    company: true,
-                    location: true,
-                    service: true,
-                },
-                where: { id: mentorIDs.length !== 0 ? In(mentorIDs) : undefined },
-                skip: (page - 1) * size,
-                take: size,
-            });
-        } catch (error) {
-            Logger.error('\n' + error, 'MentorFilterService');
-            throw new InternalServerErrorException('Database Queries Threw An Error!!');
-        }
-
-        return {
-            data: relatedMentorUserInfo.map<MentorRetDTO>(mentor =>
-                MentorRetDTO.convertMentorEntityToReturnDTO(mentor)
-            ),
-            meta: {
-                page,
-                size,
-            },
-        };
-    }
-
-    async getMentorDetailInfo(mentorID: number) {
-        const relatedMentorUserInfo = await this.mentorRepo.find({
-            relations: { user: true },
-            where: { user: { id: mentorID } },
-        });
-        return { ...relatedMentorUserInfo, bbb: 'lalalal' };
-    }
 
     async getMentor(id: number, self: boolean = false) {
         return await this.getMentorInternal(id, self);

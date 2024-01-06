@@ -1,12 +1,4 @@
-import ApiDocumentation from '@/base/decorator/controller-with-api-response.decorator';
-import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
-import { MeetingCRUDByRoleService } from './service/meeting-crud-by-role.service';
-import {
-    MeetingCURDByRoleArgDTO,
-    MeetingWithMenteeInfoRetDTO,
-    MeetingWithMentorInfoRetDTO,
-} from './dto/meeting.dto';
+import { Controller, Get, Param, UseGuards } from '@nestjs/common';
 import { Paginate, PaginateQuery, Paginated } from 'nestjs-paginate';
 import { MeetingService } from './service/meeting.service';
 import { Meeting } from '@/entity/meeting.entity';
@@ -14,47 +6,9 @@ import { CurrentUser } from '@/decorators/currentUser.decorator';
 import { CurrentUserType } from '@/decorators/currentUserType';
 import { AuthGuard } from '@nestjs/passport';
 
-@ApiTags('Meeting APIs')
 @Controller('meeting')
 export class MeetingControllerPublic {
-    constructor(
-        private readonly meetingCRUDByRoleService: MeetingCRUDByRoleService,
-        private readonly meetingService: MeetingService
-    ) {}
-
-    @ApiDocumentation({
-        summary: 'Get Meetings By Mentee Ids',
-        // description: 'Get Meetings By Mentee Ids',
-        queries: [{ name: 'id', description: 'mentee ids', required: true }],
-        responseModel: MeetingWithMenteeInfoRetDTO,
-        isResponseModelArray: true,
-    })
-    @Get('/mentee')
-    async getMeetingsByMenteeIds(
-        @Query()
-        meetingCURDByRoleArgs: MeetingCURDByRoleArgDTO
-    ) {
-        return await this.meetingCRUDByRoleService.getMeetingsByMenteeIds(
-            meetingCURDByRoleArgs
-        );
-    }
-
-    @ApiDocumentation({
-        summary: 'Get Meetings By Mentor Ids',
-        // description: 'Usually used on cards',
-        queries: [{ name: 'id', description: 'mentor ids', required: true }],
-        responseModel: MeetingWithMentorInfoRetDTO,
-        isResponseModelArray: true,
-    })
-    @Get('/mentor')
-    async getMeetingsByMentorIds(
-        @Query()
-        meetingCURDByRoleArgs: MeetingCURDByRoleArgDTO
-    ) {
-        return await this.meetingCRUDByRoleService.getMeetingsByMentorIds(
-            meetingCURDByRoleArgs
-        );
-    }
+    constructor(private readonly meetingService: MeetingService) {}
 
     @UseGuards(AuthGuard('jwt'))
     @Get('')

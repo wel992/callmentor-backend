@@ -70,5 +70,3 @@ export class User {
     @DeleteDateColumn({ type: 'timestamp', default: null })
     deletedAt?: Date;
 }
-
-export type PartialUser = Partial<User>;

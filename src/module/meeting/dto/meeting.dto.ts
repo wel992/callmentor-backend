@@ -1,9 +1,8 @@
-import { PaginateArgs } from '@/base/dto/pagination.dto';
 import { Meeting } from '@/entity/meeting.entity';
 import { Transform, Type } from 'class-transformer';
 import { IsArray, IsInt, IsPositive } from 'class-validator';
 
-export class MeetingCURDByRoleArgDTO extends PaginateArgs {
+export class MeetingCURDByRoleArgDTO {
     @IsArray()
     @IsInt({ each: true })
     @IsPositive({ each: true })

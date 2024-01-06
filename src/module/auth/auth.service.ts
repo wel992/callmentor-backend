@@ -17,7 +17,7 @@ import * as moment from 'moment';
 import { MailerService } from '@nestjs-modules/mailer';
 import { TokenInfoDto } from './dto/tokenInfo.dto';
 import { Permission } from '@/entity/permission.entity';
-import { entityConfigs } from '../formBuilder/entityConfigs';
+import { entityConfigs } from '../generalEntity/entityConfigs';
 import { Mentor } from '@/entity/mentor.entity';
 import { Mentee } from '@/entity/mentee.entity';
 import { UserRole } from '@/entity/userRole.entity';
@@ -149,7 +149,23 @@ export class AuthService {
             },
         });
         if (!existUser) {
-            throw new UnauthorizedException('wrong token');
+            // throw new UnauthorizedException('wrong token');
+            const baseRole = await this.userRoleRepo.findOne({
+                where: { name: 'Base' },
+            });
+            return {
+                id: -1,
+                email: 'annoymousUser@callmentor.ca',
+                firstName: 'Annoymous',
+                lastName: 'User',
+                isSuperadmin: false,
+                loginAttempt: 0,
+                verificationEmailAttempt: 0,
+                passwordHashed: '',
+                createdAt: new Date(),
+                updatedAt: new Date(),
+                userRoles: [baseRole],
+            };
         }
 
         const extraInfo = await this.getCurrentUserInfo(tokenInfo.id);

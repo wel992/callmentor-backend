@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
-import { FormBuilderController } from './formBuilder.controller';
+import { GeneralEntityController } from './generalEntity.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from '../auth/auth.module';
 
 @Module({
     imports: [TypeOrmModule.forFeature(), AuthModule],
     providers: [],
-    controllers: [FormBuilderController],
+    controllers: [GeneralEntityController],
 })
-export class FormBuilderModule {}
+export class GeneralEntityModule {}

@@ -121,6 +121,9 @@ export class Mentor {
     @OneToMany(() => Service, (service: Service) => service.mentor)
     service: Service[];
 
+    @OneToMany(() => Service, (service: Service) => service.mentor)
+    serviceForSearch: Service[];
+
     @OneToMany(() => Timeslot, (timeslot: Timeslot) => timeslot.mentor)
     timeslot: Timeslot[];
 

@@ -20,8 +20,8 @@ import { UpdateResult } from 'typeorm';
 import * as moment from 'moment';
 import { InjectDataSource } from '@nestjs/typeorm';
 
-@Controller('formBuilder')
-export class FormBuilderController {
+@Controller('general')
+export class GeneralEntityController {
     constructor(
         @InjectDataSource()
         private dataSource: DataSource
@@ -120,7 +120,7 @@ export class FormBuilderController {
     }
 
     @UseGuards(AuthGuard('jwt'), RolesGuard(null, 'Read'))
-    @Get('general/:entityType')
+    @Get(':entityType')
     public async getAll(
         @Param('entityType') entityType: string,
         @Paginate() query: PaginateQuery
@@ -135,7 +135,7 @@ export class FormBuilderController {
     }
 
     @UseGuards(AuthGuard('jwt'), RolesGuard(null, 'Read'))
-    @Get('general/:entityType/:id')
+    @Get(':entityType/:id')
     public async get(
         @Param('entityType') entityType: string,
         @Param('id') id: number
@@ -175,7 +175,7 @@ export class FormBuilderController {
     }
 
     @UseGuards(AuthGuard('jwt'), RolesGuard(null, 'Create'))
-    @Post('general/:entityType')
+    @Post(':entityType')
     public async create(
         @Param('entityType') entityType: string,
         @Body() body: any
@@ -187,7 +187,7 @@ export class FormBuilderController {
     }
 
     @UseGuards(AuthGuard('jwt'), RolesGuard(null, 'Update'))
-    @Put('general/:entityType')
+    @Put(':entityType')
     public async update(
         @Param('entityType') entityType: string,
         @Body() body: any
@@ -199,7 +199,7 @@ export class FormBuilderController {
     }
 
     @UseGuards(AuthGuard('jwt'), RolesGuard(null, 'Delete'))
-    @Delete('general/:entityType/:id')
+    @Delete(':entityType/:id')
     public async delete(
         @Param('entityType') entityType: string,
         @Param('id') id: number
