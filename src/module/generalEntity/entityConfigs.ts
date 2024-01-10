@@ -181,7 +181,6 @@ export const entityConfigs = {
                 'mentee',
                 'service',
                 'service.serviceType',
-                'timeslot',
                 'mentor.user',
                 'mentor.user.avatar',
                 'mentor.jobTitle',
@@ -192,8 +191,8 @@ export const entityConfigs = {
                 'mentee.school',
                 'mentee.degree',
             ],
-            sortableColumns: ['timeslot.start'],
-            defaultSortBy: [['timeslot.start', 'DESC']],
+            sortableColumns: ['start'],
+            defaultSortBy: [['start', 'ASC']],
             searchableColumns: [],
             filterableColumns: {
                 mentorId: [FilterOperator.EQ],

@@ -41,12 +41,17 @@ export class Meeting {
     @Column()
     menteeId: number;
 
-    @ManyToOne(() => Timeslot, { createForeignKeyConstraints: false })
-    @JoinColumn()
-    timeslot: Timeslot;
+    @Column({
+        type: 'timestamp',
+        default: () => 'CURRENT_TIMESTAMP()',
+    })
+    start: Date;
 
-    @Column()
-    timeslotId: number;
+    @Column({
+        type: 'timestamp',
+        default: () => 'CURRENT_TIMESTAMP()',
+    })
+    end: Date;
 
     @ManyToOne(() => Service, { createForeignKeyConstraints: false })
     @JoinColumn()

@@ -58,7 +58,6 @@ export class MeetingService {
                 service: {
                     serviceType: true,
                 },
-                timeslot: true,
             },
             where: {
                 id,

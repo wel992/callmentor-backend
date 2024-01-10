@@ -94,14 +94,12 @@ export class AuthService {
                 let user = new User();
                 user.email = email;
                 user.passwordHashed = await hashSync(password);
-                user.firstName = email.split('@')[0];
-                user.lastName = email.split('@')[0];
-                const userRole = await this.userRoleRepo.findOne({
+                const userRoles = await this.userRoleRepo.find({
                     where: {
-                        name: signupDto.isMentor ? 'Mentor' : 'Mentee',
+                        name: In([signupDto.isMentor ? 'Mentor' : 'Mentee', 'Base']),
                     },
                 });
-                user.userRoles = [userRole];
+                user.userRoles = userRoles;
                 user = await this.userRepo.save(user);
                 if (signupDto.isMentor) {
                     const mentor = new Mentor();

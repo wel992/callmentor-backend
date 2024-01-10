@@ -13,7 +13,6 @@ export class TimeslotService {
             relations: { servicesAccepted: true },
             where: {
                 mentorId: id,
-                isAvailable: true,
             },
         });
     }

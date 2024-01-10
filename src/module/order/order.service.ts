@@ -152,7 +152,8 @@ export class OrderService {
         meeting.mentorId = mentor.id;
         meeting.menteeId = currentUser.menteeId;
         meeting.serviceId = service.id;
-        meeting.timeslotId = timeslot.id;
+        meeting.start = timeslot.start;
+        meeting.end = timeslot.end;
         meeting.meetingUrl = meetingUrl;
         meeting.meetingStatus = await this.meetingStatusRepo.findOne({
             where: {
@@ -161,9 +162,8 @@ export class OrderService {
         });
         meeting = await this.meetingRepo.save(meeting);
 
-        // mark timeslot as not available
-        timeslot.isAvailable = false;
-        await this.timeslotRepo.save(timeslot);
+        // delete timeslot
+        await this.timeslotRepo.softDelete(timeslot);
 
         return meeting;
     }
@@ -179,7 +179,6 @@ export class OrderService {
             relations: {
                 mentor: true,
                 service: true,
-                timeslot: true,
                 meetingStatus: true,
             },
             where: {

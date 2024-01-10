@@ -118,6 +118,9 @@ export class Mentor {
     })
     linkedinUrl?: string;
 
+    @Column({ type: 'longtext' })
+    description?: string;
+
     @OneToMany(() => Service, (service: Service) => service.mentor)
     service: Service[];
 
