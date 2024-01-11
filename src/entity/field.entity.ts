@@ -7,9 +7,6 @@ import {
     UpdateDateColumn,
 } from 'typeorm';
 
-/**
- * 从业者所在领域
- */
 @Entity()
 export class Field {
     @PrimaryGeneratedColumn()
@@ -19,18 +16,16 @@ export class Field {
     name: string;
 
     @CreateDateColumn({
-        type: 'timestamp',
-        default: () => 'CURRENT_TIMESTAMP(6)',
+        default: () => 'getdate()',
     })
     public createdAt: Date;
 
     @UpdateDateColumn({
-        type: 'timestamp',
-        default: () => 'CURRENT_TIMESTAMP(6)',
-        onUpdate: 'CURRENT_TIMESTAMP(6)',
+        default: () => 'getdate()',
+        onUpdate: 'getdate()',
     })
     public updatedAt: Date;
 
-    @DeleteDateColumn({ type: 'timestamp', default: null })
-    deletedAt: Date;
+    @DeleteDateColumn({ default: null })
+    deletedAt?: Date;
 }

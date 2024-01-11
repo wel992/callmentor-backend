@@ -36,9 +36,9 @@ import { MeetingModule } from './module/meeting/meeting.module';
         }),
 
         /**
-         * TypeOrm Global Registration with the first MySQL Data Source
+         * TypeOrm Global Registration with the first Data Source
          */
-        ...envConfigObj()?.mysql.map(config => TypeOrmModule.forRoot(config)),
+        ...envConfigObj()?.databases.map(config => TypeOrmModule.forRoot(config)),
 
         /**
          * Global Modules Registration

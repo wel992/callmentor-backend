@@ -18,9 +18,9 @@
         "test:cov": "cross-env CURRENT_ENV=test jest --coverage",
         "test:debug": "cross-env CURRENT_ENV=test node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
         "test:e2e": "cross-env CURRENT_ENV=test jest --config ./test/jest-e2e.json",
-        "typeorm:dev": "cross-env CURRENT_ENV=development typeorm-ts-node-commonjs -d ./src/mysqlDataSource.ts",
-        "typeorm:test": "cross-env CURRENT_ENV=test typeorm-ts-node-commonjs -d ./src/mysqlDataSource.ts",
-        "typeorm:prod": "cross-env CURRENT_ENV=production typeorm-ts-node-commonjs -d ./src/mysqlDataSource.ts"
+        "typeorm:dev": "cross-env CURRENT_ENV=development typeorm-ts-node-commonjs -d ./src/dataSource.ts",
+        "typeorm:test": "cross-env CURRENT_ENV=test typeorm-ts-node-commonjs -d ./src/dataSource.ts",
+        "typeorm:prod": "cross-env CURRENT_ENV=production typeorm-ts-node-commonjs -d ./src/dataSource.ts"
     },
     "dependencies": {
         "@googleapis/calendar": "^9.5.0",
@@ -43,6 +43,7 @@
         "dotenv-cli": "^7.3.0",
         "google-auth-library": "^9.4.1",
         "moment": "^2.29.4",
+        "mssql": "^10.0.1",
         "mysql2": "^3.6.3",
         "nestjs-paginate": "^8.6.0",
         "passport": "^0.7.0",

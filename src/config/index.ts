@@ -2,7 +2,6 @@ import { JwtModuleOptions } from '@nestjs/jwt';
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { config } from 'dotenv';
 import * as path from 'path';
-import { LogLevel, LoggerOptions } from 'typeorm';
 import { MailerOptions } from '@nestjs-modules/mailer';
 
 config({
@@ -16,9 +15,9 @@ config({
  * @returns configuration for environment
  */
 export const envConfigObj = (): Configurations => ({
-    mysql: [
+    databases: [
         {
-            type: 'mysql',
+            type: 'mssql',
             host: process.env.DATABASE_HOST || 'localhost',
             port: parseInt(process.env.DATABASE_PORT, 10) || 3306,
             username: process.env.DATABASE_USER || 'root',
@@ -29,16 +28,6 @@ export const envConfigObj = (): Configurations => ({
             entities: [__dirname + '/../entity/*.entity{.ts,.js}'],
             migrations: [__dirname + '/../migrations/**/*{.ts,.js}'],
             migrationsTableName: 'custom_migration_table',
-            autoLoadEntities: true,
-            poolSize: 10,
-            logging: ((): LoggerOptions => {
-                const database_logging = process.env.DATABASE_LOGGING ?? 'log';
-                if (database_logging === 'all') return 'all';
-                if (['true', 'false'].includes(database_logging))
-                    return database_logging === 'true';
-
-                return database_logging.split(',').map(val => val.trim()) as LogLevel[];
-            })(),
         },
     ],
     jwt: {
@@ -74,10 +63,10 @@ export const envConfigObj = (): Configurations => ({
  */
 export interface Configurations {
     /**
-     * It probably has multiple mysql database source,
+     * It probably has multiple database source,
      * so here it should be an array contain many pieces of configuration object
      */
-    mysql?: TypeOrmModuleOptions[];
+    databases?: TypeOrmModuleOptions[];
     jwt?: JwtModuleOptions;
     email?: MailerOptions;
     general?: GeneralOptions;

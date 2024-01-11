@@ -37,7 +37,11 @@ export class Service {
     })
     Timeslot: Timeslot[];
 
-    @Column({ type: 'longtext' })
+    @Column({
+        type: 'varchar',
+        length: 5000,
+        nullable: true,
+    })
     description: string;
 
     @Column()
@@ -47,18 +51,16 @@ export class Service {
     price: number;
 
     @CreateDateColumn({
-        type: 'timestamp',
-        default: () => 'CURRENT_TIMESTAMP(6)',
+        default: () => 'getdate()',
     })
     public createdAt: Date;
 
     @UpdateDateColumn({
-        type: 'timestamp',
-        default: () => 'CURRENT_TIMESTAMP(6)',
-        onUpdate: 'CURRENT_TIMESTAMP(6)',
+        default: () => 'getdate()',
+        onUpdate: 'getdate()',
     })
     public updatedAt: Date;
 
-    @DeleteDateColumn({ type: 'timestamp', default: null })
+    @DeleteDateColumn({ default: null })
     deletedAt?: Date;
 }

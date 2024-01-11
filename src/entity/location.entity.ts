@@ -8,9 +8,6 @@ import {
     UpdateDateColumn,
 } from 'typeorm';
 
-/**
- * 从业者所在城市，位置
- */
 @Entity()
 export class Location {
     @PrimaryGeneratedColumn()
@@ -20,18 +17,16 @@ export class Location {
     city: string;
 
     @CreateDateColumn({
-        type: 'timestamp',
-        default: () => 'CURRENT_TIMESTAMP(6)',
+        default: () => 'getdate()',
     })
     public createdAt: Date;
 
     @UpdateDateColumn({
-        type: 'timestamp',
-        default: () => 'CURRENT_TIMESTAMP(6)',
-        onUpdate: 'CURRENT_TIMESTAMP(6)',
+        default: () => 'getdate()',
+        onUpdate: 'getdate()',
     })
     public updatedAt: Date;
 
-    @DeleteDateColumn({ type: 'timestamp', default: null })
+    @DeleteDateColumn({ default: null })
     deletedAt?: Date;
 }
