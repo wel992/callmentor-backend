@@ -62,38 +62,4 @@ export class MentorControllerPublic {
         }
         return this.mentorInfoCRUDService.saveMentor(user, body);
     }
-
-    // ------------------------- Service Operation for Mentors ---------------------------
-
-    @Get('/services/:id')
-    async getServices(@Param('id') id: number) {
-        return await this.serviceService.getServicesByMentorId(id);
-    }
-
-    @UseGuards(AuthGuard('jwt'))
-    @Post('/service')
-    public async saveService(@Body() body: any, @CurrentUser() user: CurrentUserType) {
-        if (!user.mentorId || body.mentorId !== user.mentorId) {
-            throw new ForbiddenException('You do not have access!');
-        }
-        return this.serviceService.saveService(body);
-    }
-
-    // ------------------------- TimeSlot Operation for Mentors ---------------------------
-
-    @Get('/timeslots/:id')
-    async getTimeslots(@Param('id') id: number) {
-        return await this.timeslotService.getTimeslotsByMentorId(id);
-    }
-
-    @UseGuards(AuthGuard('jwt'))
-    @Post('/timeslot')
-    public async saveTimeslot(@Body() body: any, @CurrentUser() user: CurrentUserType) {
-        if (!user.mentorId || body.mentorId !== user.mentorId) {
-            throw new ForbiddenException('You do not have access!');
-        }
-        return this.timeslotService.saveTimeslot(body);
-    }
 }
-
-export class MentorControllerPrivate {}

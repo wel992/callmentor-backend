@@ -67,6 +67,10 @@ export const entityConfigs = {
             'updatedAt',
             'deletedAt',
         ],
+        self: {
+            field: 'userId',
+            currentUserValue: 'id',
+        },
     },
     UserRole: {
         paginateConfig: {
@@ -144,6 +148,10 @@ export const entityConfigs = {
         },
         reportableColumns: ['serviceType', 'duration', 'price'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
+        self: {
+            field: 'mentorId',
+            currentUserValue: 'mentorId',
+        },
     },
     Timeslot: {
         paginateConfig: {
@@ -151,9 +159,17 @@ export const entityConfigs = {
             sortableColumns: ['start', 'end'],
             defaultSortBy: [['start', 'DESC']],
             searchableColumns: ['start', 'end'],
+            filterableColumns: {
+                start: [FilterOperator.BTW],
+                end: [FilterOperator.BTW],
+            },
         },
         reportableColumns: ['start', 'end'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
+        self: {
+            field: 'mentorId',
+            currentUserValue: 'mentorId',
+        },
     },
     MentorStatus: {
         paginateConfig: {

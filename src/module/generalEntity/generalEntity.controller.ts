@@ -10,6 +10,7 @@ import {
     Post,
     Put,
     UseGuards,
+    ForbiddenException,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { DataSource } from 'typeorm';
@@ -19,6 +20,8 @@ import { RolesGuard } from '@/guards/roles.guard';
 import { UpdateResult } from 'typeorm';
 import * as moment from 'moment';
 import { InjectDataSource } from '@nestjs/typeorm';
+import { CurrentUser } from '@/decorators/currentUser.decorator';
+import { CurrentUserType } from '@/decorators/currentUserType';
 
 @Controller('general')
 export class GeneralEntityController {
@@ -61,8 +64,8 @@ export class GeneralEntityController {
                     break;
                 case 'date':
                 case 'timestamp':
-                    type = 'input';
-                    subType = 'datetime-local';
+                    type = 'datepicker';
+                    subType = 'dateTime';
                     break;
                 case 'one-to-one':
                 case 'many-to-one':
@@ -107,16 +110,112 @@ export class GeneralEntityController {
             });
         }
 
-        const entityConfig = entityConfigs[entityType];
-        if (!entityConfig)
-            throw new InternalServerErrorException(
-                '该entity没有定义config，请到entityConfigs.ts中定义'
-            );
+        const entityConfig = this.getEntityConfig(entityType);
 
         return {
             columnMetadata,
             entityConfig,
         };
+    }
+
+    @UseGuards(AuthGuard('jwt'))
+    @Get('self/:entityType')
+    public async getAllSelf(
+        @CurrentUser() user: CurrentUserType,
+        @Param('entityType') entityType: string,
+        @Paginate() query: PaginateQuery
+    ): Promise<Paginated<any>> {
+        const repository = this.dataSource.getRepository(entityType);
+        const entityConfig = this.getEntityConfig(entityType);
+        const self = entityConfig.self;
+        query.filter[self.field] = `$eq:${user[self.currentUserValue]}`;
+        return paginate(query, repository, entityConfig['paginateConfig']);
+    }
+
+    @UseGuards(AuthGuard('jwt'))
+    @Get('self/:entityType/:id')
+    public async getSelf(
+        @CurrentUser() user: CurrentUserType,
+        @Param('entityType') entityType: string,
+        @Param('id') id: number
+    ): Promise<any> {
+        const entityConfig = this.getEntityConfig(entityType);
+        const self = entityConfig.self;
+        const repository = this.dataSource.getRepository(entityType);
+        const relations = {};
+        if (entityConfig.paginateConfig?.relations) {
+            for (const re of entityConfig.paginateConfig.relations) {
+                relations[re] = true;
+            }
+        }
+        const where = { id };
+        where[self.field] = user[self.currentUserValue];
+        return await repository.findOneOrFail({
+            where,
+            relations,
+        });
+    }
+
+    @UseGuards(AuthGuard('jwt'))
+    @Post('self/:entityType')
+    public async createSelf(
+        @CurrentUser() user: CurrentUserType,
+        @Param('entityType') entityType: string,
+        @Body() body: any
+    ): Promise<any> {
+        if (body.id && body.id > 0) {
+            throw new BadRequestException('Use put for update!');
+        }
+        const entityConfig = this.getEntityConfig(entityType);
+        const self = entityConfig.self;
+        body[self.field] = user[self.currentUserValue];
+        return this.save(entityType, body);
+    }
+
+    @UseGuards(AuthGuard('jwt'))
+    @Put('self/:entityType')
+    public async updateSelf(
+        @CurrentUser() user: CurrentUserType,
+        @Param('entityType') entityType: string,
+        @Body() body: any
+    ): Promise<any> {
+        if (!body.id || body.id < 0) {
+            throw new BadRequestException('Use post for create!');
+        }
+        const entityConfig = this.getEntityConfig(entityType);
+        const self = entityConfig.self;
+        const repository = this.dataSource.getRepository(entityType);
+        const originalEntity = await repository.findOneOrFail({
+            where: { id: body.id },
+        });
+        if (originalEntity[self.field] !== user[self.currentUserValue]) {
+            throw new ForbiddenException(
+                'You are not allowed to update entity that does not belong to you with this api'
+            );
+        }
+        body[self.field] = user[self.currentUserValue];
+        return this.save(entityType, body);
+    }
+
+    @UseGuards(AuthGuard('jwt'))
+    @Delete('self/:entityType/:id')
+    public async deleteSelf(
+        @CurrentUser() user: CurrentUserType,
+        @Param('entityType') entityType: string,
+        @Param('id') id: number
+    ): Promise<UpdateResult> {
+        const entityConfig = this.getEntityConfig(entityType);
+        const self = entityConfig.self;
+        const repository = this.dataSource.getRepository(entityType);
+        const originalEntity = await repository.findOneOrFail({
+            where: { id },
+        });
+        if (originalEntity[self.field] !== user[self.currentUserValue]) {
+            throw new ForbiddenException(
+                'You are not allowed to delete entity that does not belong to you with this api'
+            );
+        }
+        return repository.softDelete(id);
     }
 
     @UseGuards(AuthGuard('jwt'), RolesGuard(null, 'Read'))
@@ -126,11 +225,7 @@ export class GeneralEntityController {
         @Paginate() query: PaginateQuery
     ): Promise<Paginated<any>> {
         const repository = this.dataSource.getRepository(entityType);
-        const entityConfig = entityConfigs[entityType];
-        if (!entityConfig)
-            throw new InternalServerErrorException(
-                '该entity没有定义config，请到entityPaginateConfig.ts中定义'
-            );
+        const entityConfig = this.getEntityConfig(entityType);
         return paginate(query, repository, entityConfig['paginateConfig']);
     }
 
@@ -140,32 +235,15 @@ export class GeneralEntityController {
         @Param('entityType') entityType: string,
         @Param('id') id: number
     ): Promise<any> {
-        const entityConfig = entityConfigs[entityType];
-        if (!entityConfig)
-            throw new InternalServerErrorException(
-                '该entity没有定义config，请到entityPaginateConfig.ts中定义'
-            );
-
+        const entityConfig = this.getEntityConfig(entityType);
         const repository = this.dataSource.getRepository(entityType);
-
-        // let tempBuilder = repository
-        //     .createQueryBuilder(entityType)
-        //     .where(`${entityType}.id = :id`, { id });
-
-        // if (entityConfig.m2mRelations) {
-        //     for (const m2mRelation of entityConfig.m2mRelations) {
-        //         tempBuilder = tempBuilder.leftJoinAndSelect(
-        //             m2mRelation.field,
-        //             m2mRelation.table
-        //         );
-        //     }
-        // }
-        // return tempBuilder.getOneOrFail();
-
-        const relations = {};
+        let relations = {};
         if (entityConfig.paginateConfig?.relations) {
             for (const re of entityConfig.paginateConfig.relations) {
-                relations[re] = true;
+                relations = {
+                    ...relations,
+                    ...this.relationRecur(re.split('.')),
+                };
             }
         }
         return await repository.findOneOrFail({
@@ -181,7 +259,7 @@ export class GeneralEntityController {
         @Body() body: any
     ): Promise<any> {
         if (body.id && body.id > 0) {
-            throw new BadRequestException('update请用put!');
+            throw new BadRequestException('Use put for update!');
         }
         return this.save(entityType, body);
     }
@@ -193,7 +271,7 @@ export class GeneralEntityController {
         @Body() body: any
     ): Promise<any> {
         if (!body.id || body.id < 0) {
-            throw new BadRequestException('create请用post!');
+            throw new BadRequestException('Use post for create!');
         }
         return this.save(entityType, body);
     }
@@ -254,5 +332,23 @@ export class GeneralEntityController {
     private save(entityType: string, body: any): Promise<any> {
         const repository = this.dataSource.getRepository(entityType);
         return repository.save(body);
+    }
+
+    private getEntityConfig(entityType: string) {
+        const entityConfig = entityConfigs[entityType];
+        if (!entityConfig)
+            throw new InternalServerErrorException('No config defined for this entity');
+        return entityConfig;
+    }
+
+    private relationRecur(fields: string[]) {
+        const field = fields.shift();
+        const retVal = {};
+        if (fields.length > 0) {
+            retVal[field] = this.relationRecur(fields);
+        } else {
+            retVal[field] = true;
+        }
+        return retVal;
     }
 }
