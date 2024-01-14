@@ -60,6 +60,9 @@ export class OrderService {
             },
         });
         const timeslots = await this.timeslotRepo.find({
+            relations: {
+                servicesAccepted: true,
+            },
             where: {
                 id: In(timeslotIds),
             },
@@ -85,6 +88,11 @@ export class OrderService {
                 service: servicesDict[i.serviceId],
                 timeslot: timeslotsDict[i.timeslotId],
                 checked: i.checked,
+                ...this.getStartEnd(
+                    servicesDict[i.serviceId],
+                    timeslotsDict[i.timeslotId],
+                    i.start
+                ),
             }));
             return retVal;
         }) as CartItemDto[];
@@ -145,6 +153,8 @@ export class OrderService {
         currentUser: CurrentUserType,
         service: Service,
         timeslot: Timeslot,
+        start: Date,
+        end: Date,
         meetingUrl: string
     ) {
         let meeting = new Meeting();
@@ -152,8 +162,8 @@ export class OrderService {
         meeting.mentorId = mentor.id;
         meeting.menteeId = currentUser.menteeId;
         meeting.serviceId = service.id;
-        meeting.start = timeslot.start;
-        meeting.end = timeslot.end;
+        meeting.start = start;
+        meeting.end = end;
         meeting.meetingUrl = meetingUrl;
         meeting.meetingStatus = await this.meetingStatusRepo.findOne({
             where: {
@@ -162,8 +172,7 @@ export class OrderService {
         });
         meeting = await this.meetingRepo.save(meeting);
 
-        // delete timeslot
-        await this.timeslotRepo.softDelete(timeslot);
+        await this.timeslotSplit(timeslot, start, end);
 
         return meeting;
     }
@@ -189,5 +198,62 @@ export class OrderService {
             order,
             meetings,
         };
+    }
+
+    private getStartEnd(service: Service, timeslot: Timeslot, start: string) {
+        const timeslotStart = timeslot.start;
+        const actualStart = new Date(start);
+        actualStart.setFullYear(
+            timeslotStart.getFullYear(),
+            timeslotStart.getMonth(),
+            timeslotStart.getDate()
+        );
+        const actualEnd = moment(actualStart).add(service.duration, 'minutes').toDate();
+        return {
+            start: actualStart,
+            end: actualEnd,
+        };
+    }
+
+    private async timeslotSplit(
+        timeslot: Timeslot,
+        meetingStart: Date,
+        meetingEnd: Date
+    ) {
+        const duration1 = (meetingStart.getTime() - timeslot.start.getTime()) / 60000;
+        const duration2 = (timeslot.end.getTime() - meetingEnd.getTime()) / 60000;
+
+        console.log(duration1, duration2);
+
+        const servicesAccepted1 = [...timeslot.servicesAccepted].filter(
+            s => s.duration <= duration1
+        );
+        const servicesAccepted2 = [...timeslot.servicesAccepted].filter(
+            s => s.duration <= duration2
+        );
+
+        const timeslots = [
+            {
+                mentorId: timeslot.mentorId,
+                start: timeslot.start,
+                end: meetingStart,
+                servicesAccepted: servicesAccepted1,
+            },
+            {
+                mentorId: timeslot.mentorId,
+                start: meetingEnd,
+                end: timeslot.end,
+                servicesAccepted: servicesAccepted2,
+            },
+        ];
+
+        for (const t of timeslots) {
+            if (t.servicesAccepted.length > 0) {
+                await this.timeslotRepo.save(t);
+            }
+        }
+
+        // delete original timeslot
+        await this.timeslotRepo.softDelete(timeslot.id);
     }
 }
