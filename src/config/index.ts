@@ -52,9 +52,11 @@ export const envConfigObj = (): Configurations => ({
         host: process.env.HOST || 'http://localhost:3000',
     },
     zoom: {
-        account_id: process.env.ZOOM_ACCOUNT_ID,
-        client_id: process.env.ZOOM_CLIENT_ID,
-        client_secret: process.env.ZOOM_CLIENT_SECRET,
+        server_account_id: process.env.ZOOM_SS_ACCOUNT_ID,
+        server_client_id: process.env.ZOOM_SS_CLIENT_ID,
+        server_client_secret: process.env.ZOOM_SS_CLIENT_SECRET,
+        client_client_id: process.env.ZOOM_CL_CLIENT_ID,
+        client_client_secret: process.env.ZOOM_CL_CLIENT_SECRET,
     },
 });
 
@@ -78,9 +80,11 @@ export interface GeneralOptions {
 }
 
 export interface ZoomOptions {
-    account_id?: string;
-    client_id?: string;
-    client_secret?: string;
+    server_account_id?: string;
+    server_client_id?: string;
+    server_client_secret?: string;
+    client_client_id?: string;
+    client_client_secret?: string;
 }
 
 /**
