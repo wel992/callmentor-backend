@@ -2,6 +2,9 @@ import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { envConfigObj } from '@/config';
 import axios from 'axios';
 import { KJUR } from 'jsrsasign';
+import { ZoomMeeting } from '@/entity/zoomMeeting.entity';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class ZoomMeetingService {
@@ -9,7 +12,10 @@ export class ZoomMeetingService {
     api_base_url = 'https://api.zoom.us/v2';
     config = envConfigObj().zoom;
 
-    constructor() {}
+    constructor(
+        @InjectRepository(ZoomMeeting)
+        private readonly zoomMeetingRepo: Repository<ZoomMeeting>
+    ) {}
 
     async createMeeting(meetingInfo) {
         const meetingResponse = await this.zoomPost('/users/me/meetings', meetingInfo);
@@ -20,7 +26,13 @@ export class ZoomMeetingService {
             );
         }
 
-        return meetingResponse.data;
+        let zoomMeeting = new ZoomMeeting();
+        zoomMeeting.meetingNumber = meetingResponse.data.id.toString();
+        zoomMeeting.password = meetingResponse.data.password;
+
+        zoomMeeting = await this.zoomMeetingRepo.save(zoomMeeting);
+
+        return zoomMeeting;
     }
 
     getSignature(meetingNumber, role) {

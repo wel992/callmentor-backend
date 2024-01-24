@@ -11,6 +11,7 @@ import { Meeting } from '@/entity/meeting.entity';
 import { calendar_v3 } from '@googleapis/calendar';
 import * as moment from 'moment';
 import { MeetingStatus } from '@/entity/meetingStatus.entity';
+import { ZoomMeeting } from '@/entity/zoomMeeting.entity';
 
 @Injectable()
 export class OrderService {
@@ -153,9 +154,9 @@ export class OrderService {
         currentUser: CurrentUserType,
         service: Service,
         timeslot: Timeslot,
+        zoomMeeting: ZoomMeeting,
         start: Date,
-        end: Date,
-        meetingUrl: string
+        end: Date
     ) {
         let meeting = new Meeting();
         meeting.orderId = order.id;
@@ -164,7 +165,7 @@ export class OrderService {
         meeting.serviceId = service.id;
         meeting.start = start;
         meeting.end = end;
-        meeting.meetingUrl = meetingUrl;
+        meeting.zoomMeetingId = zoomMeeting.id;
         meeting.meetingStatus = await this.meetingStatusRepo.findOne({
             where: {
                 name: 'Upcoming',
@@ -222,8 +223,6 @@ export class OrderService {
     ) {
         const duration1 = (meetingStart.getTime() - timeslot.start.getTime()) / 60000;
         const duration2 = (timeslot.end.getTime() - meetingEnd.getTime()) / 60000;
-
-        console.log(duration1, duration2);
 
         const servicesAccepted1 = [...timeslot.servicesAccepted].filter(
             s => s.duration <= duration1

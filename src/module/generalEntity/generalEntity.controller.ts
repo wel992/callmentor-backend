@@ -127,8 +127,8 @@ export class GeneralEntityController {
     ): Promise<Paginated<any>> {
         const repository = this.dataSource.getRepository(entityType);
         const entityConfig = this.getEntityConfig(entityType);
-        const self = entityConfig.self;
-        query.filter[self.field] = `$eq:${user[self.currentUserValue]}`;
+        const { selfField, selfUserValue } = this.getSelfConfig(entityConfig, user);
+        query.filter[selfField] = `$eq:${user[selfUserValue]}`;
         return paginate(query, repository, entityConfig['paginateConfig']);
     }
 
@@ -140,16 +140,19 @@ export class GeneralEntityController {
         @Param('id') id: number
     ): Promise<any> {
         const entityConfig = this.getEntityConfig(entityType);
-        const self = entityConfig.self;
+        const { selfField, selfUserValue } = this.getSelfConfig(entityConfig, user);
         const repository = this.dataSource.getRepository(entityType);
-        const relations = {};
-        if (entityConfig.paginateConfig?.relations) {
-            for (const re of entityConfig.paginateConfig.relations) {
-                relations[re] = true;
-            }
+        let relations = {};
+        const configRelations =
+            entityConfig.relations || entityConfig.paginateConfig?.relations || [];
+        for (const re of configRelations) {
+            relations = {
+                ...relations,
+                ...this.relationRecur(re.split('.')),
+            };
         }
         const where = { id };
-        where[self.field] = user[self.currentUserValue];
+        where[selfField] = user[selfUserValue];
         return await repository.findOneOrFail({
             where,
             relations,
@@ -167,8 +170,8 @@ export class GeneralEntityController {
             throw new BadRequestException('Use put for update!');
         }
         const entityConfig = this.getEntityConfig(entityType);
-        const self = entityConfig.self;
-        body[self.field] = user[self.currentUserValue];
+        const { selfField, selfUserValue } = this.getSelfConfig(entityConfig, user);
+        body[selfField] = user[selfUserValue];
         return this.save(entityType, body);
     }
 
@@ -183,17 +186,17 @@ export class GeneralEntityController {
             throw new BadRequestException('Use post for create!');
         }
         const entityConfig = this.getEntityConfig(entityType);
-        const self = entityConfig.self;
+        const { selfField, selfUserValue } = this.getSelfConfig(entityConfig, user);
         const repository = this.dataSource.getRepository(entityType);
         const originalEntity = await repository.findOneOrFail({
             where: { id: body.id },
         });
-        if (originalEntity[self.field] !== user[self.currentUserValue]) {
+        if (originalEntity[selfField] !== user[selfUserValue]) {
             throw new ForbiddenException(
                 'You are not allowed to update entity that does not belong to you with this api'
             );
         }
-        body[self.field] = user[self.currentUserValue];
+        body[selfField] = user[selfUserValue];
         return this.save(entityType, body);
     }
 
@@ -205,12 +208,12 @@ export class GeneralEntityController {
         @Param('id') id: number
     ): Promise<UpdateResult> {
         const entityConfig = this.getEntityConfig(entityType);
-        const self = entityConfig.self;
+        const { selfField, selfUserValue } = this.getSelfConfig(entityConfig, user);
         const repository = this.dataSource.getRepository(entityType);
         const originalEntity = await repository.findOneOrFail({
             where: { id },
         });
-        if (originalEntity[self.field] !== user[self.currentUserValue]) {
+        if (originalEntity[selfField] !== user[selfUserValue]) {
             throw new ForbiddenException(
                 'You are not allowed to delete entity that does not belong to you with this api'
             );
@@ -238,13 +241,13 @@ export class GeneralEntityController {
         const entityConfig = this.getEntityConfig(entityType);
         const repository = this.dataSource.getRepository(entityType);
         let relations = {};
-        if (entityConfig.paginateConfig?.relations) {
-            for (const re of entityConfig.paginateConfig.relations) {
-                relations = {
-                    ...relations,
-                    ...this.relationRecur(re.split('.')),
-                };
-            }
+        const configRelations =
+            entityConfig.relations || entityConfig.paginateConfig?.relations || [];
+        for (const re of configRelations) {
+            relations = {
+                ...relations,
+                ...this.relationRecur(re.split('.')),
+            };
         }
         return await repository.findOneOrFail({
             where: { id },
@@ -350,5 +353,18 @@ export class GeneralEntityController {
             retVal[field] = true;
         }
         return retVal;
+    }
+
+    private getSelfConfig(entityConfig, currentUser) {
+        if (!entityConfig.self) {
+            throw new InternalServerErrorException('Do not have self');
+        }
+        const field = entityConfig.self.field;
+        const userValue = entityConfig.self.currentUserValue;
+        return {
+            selfField: typeof field === 'function' ? field(currentUser) : field,
+            selfUserValue:
+                typeof userValue === 'function' ? userValue(currentUser) : userValue,
+        };
     }
 }

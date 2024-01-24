@@ -13,6 +13,7 @@ import { Mentee } from './mentee.entity';
 import { Service } from './service.entity';
 import { Order } from './order.entity';
 import { MeetingStatus } from './meetingStatus.entity';
+import { ZoomMeeting } from './zoomMeeting.entity';
 
 @Entity()
 export class Meeting {
@@ -71,8 +72,12 @@ export class Meeting {
     })
     preMeetingComment?: string;
 
+    @ManyToOne(() => ZoomMeeting, { createForeignKeyConstraints: false })
+    @JoinColumn()
+    zoomMeeting: ZoomMeeting;
+
     @Column()
-    meetingUrl: string;
+    zoomMeetingId: number;
 
     @CreateDateColumn({
         default: () => 'getdate()',

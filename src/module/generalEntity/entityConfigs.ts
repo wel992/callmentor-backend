@@ -1,5 +1,4 @@
-// import { FilterOperator } from 'nestjs-paginate';
-
+import { CurrentUserType } from '@/decorators/currentUserType';
 import { FilterOperator } from 'nestjs-paginate';
 
 export const entityConfigs = {
@@ -71,6 +70,7 @@ export const entityConfigs = {
             field: 'userId',
             currentUserValue: 'id',
         },
+        relations: ['user', 'user.avatar', 'jobTitle', 'field', 'company', 'location'],
     },
     UserRole: {
         paginateConfig: {
@@ -218,6 +218,29 @@ export const entityConfigs = {
         },
         reportableColumns: ['meetingStatusId'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
+        relations: [
+            'meetingStatus',
+            'mentor',
+            'mentee',
+            'service',
+            'service.serviceType',
+            'mentor.user',
+            'mentor.user.avatar',
+            'mentor.jobTitle',
+            'mentor.location',
+            'mentor.company',
+            'mentee.user',
+            'mentee.user.avatar',
+            'mentee.school',
+            'mentee.degree',
+            'zoomMeeting',
+        ],
+        self: {
+            field: (currentUser: CurrentUserType) =>
+                currentUser.mentorId ? 'mentorId' : 'menteeId',
+            currentUserValue: (currentUser: CurrentUserType) =>
+                currentUser.mentorId ? 'mentorId' : 'menteeId',
+        },
     },
     // Notification: {
     //     paginateConfig: {

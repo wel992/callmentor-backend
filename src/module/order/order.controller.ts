@@ -44,19 +44,17 @@ export class OrderController {
                         item.service,
                         item.timeslot
                     );
-                    // const zoomMeeting =
-                    //     await this.zoomMeetingService.createMeeting(zoomMeetingInfo);
-                    const zoomMeeting = { join_url: 'localhost:3000' };
-                    console.log(zoomMeeting);
+                    const zoomMeeting =
+                        await this.zoomMeetingService.createMeeting(zoomMeetingInfo);
                     const meeting = await this.orderService.createMeeting(
                         order,
                         mentorCart.mentor,
                         user,
                         item.service,
                         item.timeslot,
+                        zoomMeeting,
                         item.start,
-                        item.end,
-                        zoomMeeting.join_url
+                        item.end
                     );
                     retVal.push(meeting);
                 }
