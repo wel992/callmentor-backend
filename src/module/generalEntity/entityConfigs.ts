@@ -213,6 +213,7 @@ export const entityConfigs = {
             filterableColumns: {
                 mentorId: [FilterOperator.EQ],
                 menteeId: [FilterOperator.EQ],
+                start: [FilterOperator.BTW],
                 'meetingStatus.name': [FilterOperator.EQ, FilterOperator.IN],
             },
         },
