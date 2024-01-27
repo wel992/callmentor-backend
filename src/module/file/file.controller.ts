@@ -1,34 +1,29 @@
 import { CurrentUser } from '@/decorators/currentUser.decorator';
-import { User } from '@/entity/user.entity';
 import {
     Controller,
     Get,
     Param,
     ParseIntPipe,
     Post,
-    StreamableFile,
+    Res,
     UploadedFile,
     UseGuards,
     UseInterceptors,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { InjectRepository } from '@nestjs/typeorm';
 import { diskStorage } from 'multer';
-import { extname, join } from 'path';
-import { Repository } from 'typeorm';
-import { File } from '@/entity/file.entity';
-import { createReadStream } from 'fs';
-import { envConfigObj } from '@/config';
+import { extname } from 'path';
 import { CurrentUserType } from '@/decorators/currentUserType';
+import { FileService } from './file.service';
+import { Response } from 'express';
 
 /**
  * file controller
  */
 @Controller('file')
 export class FileController {
-    @InjectRepository(File)
-    private fileRepo: Repository<File>;
+    constructor(private readonly fileService: FileService) {}
 
     @UseGuards(AuthGuard('jwt'))
     @Post('upload')
@@ -53,28 +48,12 @@ export class FileController {
         @UploadedFile() file: Express.Multer.File,
         @CurrentUser() user: CurrentUserType
     ) {
-        const fileEntity = new File();
-        fileEntity.createdById = user.id;
-        fileEntity.location = envConfigObj().general.host + '/uploads/' + file.filename;
-        fileEntity.size = this.calculateFileSize(file.size);
-        fileEntity.name = file.originalname;
-        return await this.fileRepo.save(fileEntity);
+        return await this.fileService.createFile(file, user);
     }
 
     @Get('/:id')
-    async getFile(@Param('id', ParseIntPipe) id: number): Promise<StreamableFile> {
-        const fileEntity = await this.fileRepo.findOne({ where: { id } });
-        const file = createReadStream(join(process.cwd(), fileEntity.location));
-        return new StreamableFile(file);
-    }
-
-    private calculateFileSize(fileSize: number) {
-        const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
-        let order = 0;
-        while (fileSize >= 1024 && order < sizes.length - 1) {
-            order++;
-            fileSize = fileSize / 1024;
-        }
-        return `${fileSize.toFixed(2)} ${sizes[order]}`;
+    async getFile(@Param('id', ParseIntPipe) id: number, @Res() res: Response) {
+        const file = await this.fileService.getFileReadStreamById(id);
+        return file.pipe(res);
     }
 }

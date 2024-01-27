@@ -9,6 +9,8 @@ import { Order } from '@/entity/order.entity';
 import { Meeting } from '@/entity/meeting.entity';
 import { ZoomModule } from '../zoom/zoom.module';
 import { MeetingStatus } from '@/entity/meetingStatus.entity';
+import { GoogleModule } from '../google/google.module';
+import { FileModule } from '../file/file.module';
 
 @Module({
     imports: [
@@ -21,6 +23,8 @@ import { MeetingStatus } from '@/entity/meetingStatus.entity';
             MeetingStatus,
         ]),
         ZoomModule,
+        GoogleModule,
+        FileModule,
     ],
     controllers: [OrderController],
     providers: [OrderService],

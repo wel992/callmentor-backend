@@ -8,17 +8,21 @@ import {
     Param,
 } from '@nestjs/common';
 import { OrderService } from './order.service';
-import { BasicCartItemDto, CartItemDto } from './dto/cart.dto';
+import { BasicCartItemDto } from './dto/cart.dto';
 import { CurrentUser } from '@/decorators/currentUser.decorator';
 import { CurrentUserType } from '@/decorators/currentUserType';
 import { AuthGuard } from '@nestjs/passport';
 import { ZoomMeetingService } from '../zoom/zoomMeeting.service';
+import { GoogleDriveService } from '../google/googleDrive.service';
+import { FileService } from '../file/file.service';
 
 @Controller('order')
 export class OrderController {
     constructor(
         private readonly orderService: OrderService,
-        private readonly zoomMeetingService: ZoomMeetingService
+        private readonly zoomMeetingService: ZoomMeetingService,
+        private readonly googleDriveService: GoogleDriveService,
+        private readonly fileService: FileService
     ) {}
 
     @Post('/cart')
@@ -38,6 +42,23 @@ export class OrderController {
         for (const mentorCart of cartItems) {
             for (const item of mentorCart.items) {
                 if (item.checked) {
+
+                    const mentorName = `${mentorCart.mentor.user.firstName}_${mentorCart.mentor.user.lastName}`;
+                    const name = `${
+                        item.service.serviceType.name
+                    }-${mentorName}-${item.timeslot.start.toISOString()}`;
+                    const folder = await this.googleDriveService.createFolder(name);
+                    const googleDriveFolderId = folder.data.id;
+                    for (const fileEntity of item.service.files) {
+                        const file = this.fileService.getFileReadStream(fileEntity);
+                        await this.googleDriveService.uploadSingleFile(
+                            fileEntity.name,
+                            file,
+                            fileEntity.type,
+                            googleDriveFolderId
+                        );
+                    }
+
                     const zoomMeetingInfo = this.orderService.generateZoomMeetingInfo(
                         mentorCart.mentor,
                         user,
@@ -46,6 +67,7 @@ export class OrderController {
                     );
                     const zoomMeeting =
                         await this.zoomMeetingService.createMeeting(zoomMeetingInfo);
+
                     const meeting = await this.orderService.createMeeting(
                         order,
                         mentorCart.mentor,
@@ -54,7 +76,8 @@ export class OrderController {
                         item.timeslot,
                         zoomMeeting,
                         item.start,
-                        item.end
+                        item.end,
+                        googleDriveFolderId
                     );
                     retVal.push(meeting);
                 }

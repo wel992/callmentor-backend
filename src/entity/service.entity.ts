@@ -3,6 +3,7 @@ import {
     CreateDateColumn,
     DeleteDateColumn,
     Entity,
+    JoinTable,
     ManyToMany,
     ManyToOne,
     PrimaryGeneratedColumn,
@@ -10,7 +11,7 @@ import {
 } from 'typeorm';
 import { ServiceType } from './service-type.entity';
 import { Mentor } from './mentor.entity';
-import Timeslot from './timeslot.entity';
+import { File } from './file.entity';
 
 @Entity()
 export class Service {
@@ -32,11 +33,6 @@ export class Service {
     @Column()
     serviceTypeId: number;
 
-    @ManyToMany(() => Timeslot, (timeslot: Timeslot) => timeslot.servicesAccepted, {
-        createForeignKeyConstraints: false,
-    })
-    Timeslot: Timeslot[];
-
     @Column({
         type: 'varchar',
         length: 5000,
@@ -49,6 +45,12 @@ export class Service {
 
     @Column('decimal', { precision: 10, scale: 2 })
     price: number;
+
+    @ManyToMany(() => File, {
+        createForeignKeyConstraints: false,
+    })
+    @JoinTable()
+    files: File[];
 
     @CreateDateColumn({
         default: () => 'getdate()',

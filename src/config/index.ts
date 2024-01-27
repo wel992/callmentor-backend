@@ -58,6 +58,9 @@ export const envConfigObj = (): Configurations => ({
         client_client_id: process.env.ZOOM_CL_CLIENT_ID,
         client_client_secret: process.env.ZOOM_CL_CLIENT_SECRET,
     },
+    google: {
+        rootFolderId: process.env.GOOGLE_DRIVE_PARENT_FOLDER_ID,
+    },
 });
 
 /**
@@ -73,6 +76,7 @@ export interface Configurations {
     email?: MailerOptions;
     general?: GeneralOptions;
     zoom?: ZoomOptions;
+    google?: GoogleOptions;
 }
 
 export interface GeneralOptions {
@@ -85,6 +89,10 @@ export interface ZoomOptions {
     server_client_secret?: string;
     client_client_id?: string;
     client_client_secret?: string;
+}
+
+export interface GoogleOptions {
+    rootFolderId?: string;
 }
 
 /**

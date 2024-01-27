@@ -26,8 +26,16 @@ export class File {
     @Column()
     size: string;
 
+    @Column({
+        default: () => `'text'`,
+    })
+    type: string;
+
     @Column()
     location: string;
+
+    @Column({ default: () => '0' })
+    isPrivate: boolean = false;
 
     @CreateDateColumn({
         default: () => 'getdate()',

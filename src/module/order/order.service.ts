@@ -55,6 +55,7 @@ export class OrderService {
         const services = await this.serviceRepo.find({
             relations: {
                 serviceType: true,
+                files: true,
             },
             where: {
                 id: In(serviceIds),
@@ -156,7 +157,8 @@ export class OrderService {
         timeslot: Timeslot,
         zoomMeeting: ZoomMeeting,
         start: Date,
-        end: Date
+        end: Date,
+        googleDriveFolderId: string
     ) {
         let meeting = new Meeting();
         meeting.orderId = order.id;
@@ -171,6 +173,7 @@ export class OrderService {
                 name: 'Upcoming',
             },
         });
+        meeting.googleDriveFolderId = googleDriveFolderId;
         meeting = await this.meetingRepo.save(meeting);
 
         await this.timeslotSplit(timeslot, start, end);

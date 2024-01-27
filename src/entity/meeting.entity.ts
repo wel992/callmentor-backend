@@ -79,6 +79,11 @@ export class Meeting {
     @Column()
     zoomMeetingId: number;
 
+    @Column({
+        nullable: true,
+    })
+    googleDriveFolderId?: string;
+
     @CreateDateColumn({
         default: () => 'getdate()',
     })

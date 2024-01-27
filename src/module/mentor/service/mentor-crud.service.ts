@@ -35,8 +35,6 @@ export class mentorCRUDService {
                 field: true,
                 company: true,
                 location: true,
-                jobOffer: self,
-                workPermit: self,
             },
             where: { id },
         });

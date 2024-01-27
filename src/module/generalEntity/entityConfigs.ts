@@ -138,7 +138,7 @@ export const entityConfigs = {
     },
     Service: {
         paginateConfig: {
-            relations: ['serviceType'],
+            relations: ['serviceType', 'files'],
             sortableColumns: ['serviceType.name'],
             defaultSortBy: [['id', 'ASC']],
             searchableColumns: ['serviceType.name', 'description', 'duration', 'price'],

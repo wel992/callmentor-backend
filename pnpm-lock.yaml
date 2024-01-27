@@ -8,6 +8,9 @@ dependencies:
   '@googleapis/calendar':
     specifier: ^9.5.0
     version: 9.5.0
+  '@googleapis/drive':
+    specifier: ^8.6.0
+    version: 8.6.0
   '@nestjs-modules/mailer':
     specifier: ^1.9.1
     version: 1.9.1(@nestjs/common@10.2.10)(@nestjs/core@10.2.10)(nodemailer@6.9.7)
@@ -796,6 +799,16 @@ packages:
 
   /@googleapis/calendar@9.5.0:
     resolution: {integrity: sha512-LvAVlVs+K8lNYzsB2Uie2ssBKR1SiT0O7bZ2UIHrgPLYkTU87zxziNBZlpue6JdELoGgWn5BxBx3iaOJLF3pGA==}
+    engines: {node: '>=12.0.0'}
+    dependencies:
+      googleapis-common: 7.0.1
+    transitivePeerDependencies:
+      - encoding
+      - supports-color
+    dev: false
+
+  /@googleapis/drive@8.6.0:
+    resolution: {integrity: sha512-Af3/5i6h7gbjHnwFuO9zMTpYOy2yhhfZlNciUEjb14L3ZdT1WNIDM038viIAb9ovFzkrIDqLSfUbFCgh1pywkw==}
     engines: {node: '>=12.0.0'}
     dependencies:
       googleapis-common: 7.0.1

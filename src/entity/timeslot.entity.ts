@@ -36,7 +36,7 @@ class Timeslot {
     })
     end: Date;
 
-    @ManyToMany(() => Service, (service: Service) => service.Timeslot, {
+    @ManyToMany(() => Service, {
         createForeignKeyConstraints: false,
     })
     @JoinTable()
