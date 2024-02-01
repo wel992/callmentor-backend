@@ -13,22 +13,20 @@ export class GoogleDriveService {
     rootFolderId: string;
 
     constructor() {
-        const KEYFILEPATH = join(
-            __dirname,
-            '..',
-            '..',
-            '..',
-            'googleServiceAccountKey.json'
-        );
+        const googleConfig = envConfigObj().google;
+
         const SCOPES = ['https://www.googleapis.com/auth/drive'];
 
         const auth = new GoogleAuth({
-            keyFile: KEYFILEPATH,
             scopes: SCOPES,
+            credentials: {
+                client_email: googleConfig.clientEmail,
+                private_key: googleConfig.privateKey,
+            },
         });
         const driveService = drive({ version: 'v3', auth });
         this.drive = driveService;
-        this.rootFolderId = envConfigObj().google.rootFolderId;
+        this.rootFolderId = googleConfig.rootFolderId;
     }
 
     public async uploadSingleFile(
@@ -42,6 +40,8 @@ export class GoogleDriveService {
             requestBody: {
                 name: name,
                 parents: [folderId],
+                copyRequiresWriterPermission: true,
+                writersCanShare: true,
             },
             media: {
                 mimeType: mimeType,
@@ -61,8 +61,31 @@ export class GoogleDriveService {
                 name: name,
                 parents: [parentFolderId],
                 mimeType: 'application/vnd.google-apps.folder',
+                copyRequiresWriterPermission: true,
+                writersCanShare: true,
             },
             fields: 'id,name',
+        });
+    }
+
+    public async addPermission(
+        fileId,
+        role,
+        emailAddress
+    ): GaxiosPromise<drive_v3.Schema$Permission> {
+        return await this.drive.permissions.create({
+            requestBody: {
+                role,
+                emailAddress,
+                type: 'user',
+            },
+            fileId,
+        });
+    }
+
+    public async listFiles(folderId): GaxiosPromise<drive_v3.Schema$FileList> {
+        return await this.drive.files.list({
+            q: `'${folderId}' in parents and trashed = false`,
         });
     }
 }

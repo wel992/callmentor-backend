@@ -60,6 +60,8 @@ export const envConfigObj = (): Configurations => ({
     },
     google: {
         rootFolderId: process.env.GOOGLE_DRIVE_PARENT_FOLDER_ID,
+        clientEmail: process.env.GOOGLE_CLIENT_EMAIL,
+        privateKey: process.env.GOOGLE_PRIVATE_KEY,
     },
 });
 
@@ -93,6 +95,8 @@ export interface ZoomOptions {
 
 export interface GoogleOptions {
     rootFolderId?: string;
+    clientEmail?: string;
+    privateKey?: string;
 }
 
 /**

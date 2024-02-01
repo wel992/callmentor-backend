@@ -6,35 +6,25 @@ import { CurrentUser } from '@/decorators/currentUser.decorator';
 import { CurrentUserType } from '@/decorators/currentUserType';
 import { AuthGuard } from '@nestjs/passport';
 import { ZoomMeetingService } from '../zoom/zoomMeeting.service';
+import { GoogleDriveService } from '../google/googleDrive.service';
+import { createReadStream } from 'fs';
+import { join } from 'path';
 
 @Controller('meeting')
 export class MeetingControllerPublic {
     constructor(
         private readonly meetingService: MeetingService,
-        private readonly zoomMeetingService: ZoomMeetingService
+        private readonly zoomMeetingService: ZoomMeetingService,
+        private readonly googleDriveService: GoogleDriveService
     ) {}
 
-    @UseGuards(AuthGuard('jwt'))
-    @Get('')
-    public async getAll(
+    @Get('googleDriveFolder/:folderId')
+    public async listFilesInGoogleDriveFolder(
         @CurrentUser() user: CurrentUserType,
-        @Paginate() query: PaginateQuery
-    ): Promise<Paginated<Meeting>> {
-        if (user.mentorId) {
-            query.filter['mentorId'] = `$eq:${user.mentorId}`;
-        } else if (user.menteeId) {
-            query.filter['menteeId'] = `$eq:${user.menteeId}`;
-        }
-        return await this.meetingService.getAll(query);
-    }
-
-    @UseGuards(AuthGuard('jwt'))
-    @Get('/:id')
-    public async getMeeting(
-        @CurrentUser() user: CurrentUserType,
-        @Param('id') id: number
-    ): Promise<Meeting> {
-        return await this.meetingService.getMeeting(id);
+        @Param('folderId') folderId: string
+    ) {
+        const result = await this.googleDriveService.listFiles(folderId);
+        return result.data.files;
     }
 
     @UseGuards(AuthGuard('jwt'))
