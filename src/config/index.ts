@@ -3,6 +3,7 @@ import { TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { config } from 'dotenv';
 import * as path from 'path';
 import { MailerOptions } from '@nestjs-modules/mailer';
+import { AzureStorageOptions } from '@nestjs/azure-storage';
 
 config({
     path: path.resolve(
@@ -63,6 +64,11 @@ export const envConfigObj = (): Configurations => ({
         clientEmail: process.env.GOOGLE_CLIENT_EMAIL,
         privateKey: process.env.GOOGLE_PRIVATE_KEY,
     },
+    azureStorage: {
+        accountName: process.env.AZURE_STORAGE_ACCOUNT,
+        sasKey: process.env.AZURE_STORAGE_SAS_KEY,
+        containerName: process.env.AZURE_STORAGE_CONTAINER_NAME,
+    },
 });
 
 /**
@@ -79,6 +85,7 @@ export interface Configurations {
     general?: GeneralOptions;
     zoom?: ZoomOptions;
     google?: GoogleOptions;
+    azureStorage?: AzureStorageOptions;
 }
 
 export interface GeneralOptions {

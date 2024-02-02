@@ -17,13 +17,17 @@ import { extname } from 'path';
 import { CurrentUserType } from '@/decorators/currentUserType';
 import { FileService } from './file.service';
 import { Response } from 'express';
+import { AzureStorageService, UploadedFileMetadata } from '@nestjs/azure-storage';
 
 /**
  * file controller
  */
 @Controller('file')
 export class FileController {
-    constructor(private readonly fileService: FileService) {}
+    constructor(
+        private readonly fileService: FileService,
+        private readonly azureStorageService: AzureStorageService
+    ) {}
 
     @UseGuards(AuthGuard('jwt'))
     @Post('upload')
@@ -55,5 +59,40 @@ export class FileController {
     async getFile(@Param('id', ParseIntPipe) id: number, @Res() res: Response) {
         const file = await this.fileService.getFileReadStreamById(id);
         return file.pipe(res);
+    }
+
+    @UseGuards(AuthGuard('jwt'))
+    @Post('azure/upload')
+    @UseInterceptors(FileInterceptor('file'))
+    public async UploadedAzureFilesUsingInterceptor(
+        @UploadedFile()
+        file: UploadedFileMetadata,
+        @CurrentUser() user: CurrentUserType
+    ) {
+        const originalname = file.originalname;
+        // Generating a 32 random chars long string
+        const randomName =
+            Array(16)
+                .fill(null)
+                .map(() => Math.round(Math.random() * 16).toString(16))
+                .join('') + new Date().getTime();
+        file = {
+            ...file,
+            originalname: `${randomName}${extname(file.originalname)}`,
+        };
+        const storageUrl = await this.azureStorageService.upload(file);
+        file = {
+            ...file,
+            originalname,
+            storageUrl,
+        };
+        return await this.fileService.createFileFromAzure(file, user);
+    }
+
+    @Get('/azure/:id')
+    async getAzureFile(@Param('id', ParseIntPipe) id: number, @Res() res: Response) {
+        const { fileEntity, stream } = await this.fileService.getAzureFileById(id);
+        res.setHeader('Content-type', fileEntity.type);
+        return stream.pipe(res);
     }
 }

@@ -30,9 +30,10 @@ async function bootstrap() {
     /**
      * Launch
      */
-    await app.listen(3000, () => {
+    const port = process.env.PORT || 3000;
+    await app.listen(port, () => {
         Logger.log(`Env Now: ${envStatus}`, 'NestApplication');
-        Logger.log('Listening on port 3000!', 'NestApplication');
+        Logger.log(`Listening on port ${port}!`, 'NestApplication');
     });
 }
 bootstrap();
