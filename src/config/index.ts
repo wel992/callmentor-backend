@@ -1,15 +1,8 @@
 import { JwtModuleOptions } from '@nestjs/jwt';
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
-import { config } from 'dotenv';
-import * as path from 'path';
+import 'dotenv/config';
 import { MailerOptions } from '@nestjs-modules/mailer';
 import { AzureStorageOptions } from '@nestjs/azure-storage';
-
-config({
-    path: path.resolve(
-        `.env${process.env.CURRENT_ENV ? `.${process.env.CURRENT_ENV}` : ''}`
-    ),
-});
 
 /**
  * Environment Configuration
@@ -105,15 +98,3 @@ export interface GoogleOptions {
     clientEmail?: string;
     privateKey?: string;
 }
-
-/**
- * Export an CURRENT_ENV name
- */
-export const envStatus = process.env.CURRENT_ENV;
-
-/**
- * Export ENV Assertions
- */
-export const IS_DEV = process.env.CURRENT_ENV === 'development';
-export const IS_PROD = process.env.CURRENT_ENV === 'production';
-export const IS_TEST = process.env.CURRENT_ENV === 'test';
