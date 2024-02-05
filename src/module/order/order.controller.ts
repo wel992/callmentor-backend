@@ -42,20 +42,35 @@ export class OrderController {
         for (const mentorCart of cartItems) {
             for (const item of mentorCart.items) {
                 if (item.checked) {
-
                     const mentorName = `${mentorCart.mentor.user.firstName}_${mentorCart.mentor.user.lastName}`;
                     const name = `${
                         item.service.serviceType.name
                     }-${mentorName}-${item.timeslot.start.toISOString()}`;
                     const folder = await this.googleDriveService.createFolder(name);
                     const googleDriveFolderId = folder.data.id;
+                    await this.googleDriveService.addPermission(
+                        googleDriveFolderId,
+                        'commenter',
+                        user.email
+                    );
+                    await this.googleDriveService.addPermission(
+                        googleDriveFolderId,
+                        'commenter',
+                        mentorCart.mentor.user.email
+                    );
                     for (const fileEntity of item.service.files) {
-                        const file = this.fileService.getFileReadStream(fileEntity);
-                        await this.googleDriveService.uploadSingleFile(
+                        const file =
+                            await this.fileService.getAzureFileReadStream(fileEntity);
+                        const gdFile = await this.googleDriveService.uploadSingleFile(
                             fileEntity.name,
                             file,
                             fileEntity.type,
                             googleDriveFolderId
+                        );
+                        await this.googleDriveService.addPermission(
+                            gdFile.data.id,
+                            'writer',
+                            mentorCart.mentor.user.email
                         );
                     }
 

@@ -22,14 +22,12 @@ export const envConfigObj = (): Configurations => ({
             entities: [__dirname + '/../entity/*.entity{.ts,.js}'],
             migrations: [__dirname + '/../migrations/**/*{.ts,.js}'],
             migrationsTableName: 'custom_migration_table',
+            requestTimeout: 30000,
         },
     ],
     jwt: {
         secret: process.env.JWT_SECRET || 'call_mentor_123456',
         global: true,
-        signOptions: {
-            expiresIn: '7d',
-        },
     },
     email: {
         transport: {

@@ -41,7 +41,6 @@ export class GoogleDriveService {
                 name: name,
                 parents: [folderId],
                 copyRequiresWriterPermission: true,
-                writersCanShare: true,
             },
             media: {
                 mimeType: mimeType,
@@ -61,8 +60,6 @@ export class GoogleDriveService {
                 name: name,
                 parents: [parentFolderId],
                 mimeType: 'application/vnd.google-apps.folder',
-                copyRequiresWriterPermission: true,
-                writersCanShare: true,
             },
             fields: 'id,name',
         });

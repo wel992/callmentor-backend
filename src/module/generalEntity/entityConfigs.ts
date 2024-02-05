@@ -18,6 +18,34 @@ export const entityConfigs = {
             'updatedAt',
             'deletedAt',
         ],
+        self: {
+            field: 'id',
+            currentUserValue: 'id',
+        },
+    },
+    MentorReview: {
+        paginateConfig: {
+            relations: [
+                'mentor',
+                'mentor.user',
+                'mentor.user.avatar',
+                'jobOffer',
+                'workPermit',
+            ],
+            sortableColumns: ['id'],
+            defaultSortBy: [['id', 'DESC']],
+            searchableColumns: [
+                'mentor.user.email',
+                'mentor.user.firstName',
+                'mentor.user.lastName',
+            ],
+        },
+        reportableColumns: ['id'],
+        noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
+        self: {
+            field: 'mentorId',
+            currentUserValue: 'mentorId',
+        },
     },
     Mentor: {
         paginateConfig: {
@@ -90,6 +118,10 @@ export const entityConfigs = {
         },
         reportableColumns: ['name', 'location', 'size'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
+        self: {
+            field: 'createdById',
+            currentUserValue: 'id',
+        },
     },
     Company: {
         paginateConfig: {

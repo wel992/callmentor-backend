@@ -31,6 +31,16 @@ export class AuthController {
         @Inject(JwtService) private readonly jwtService: JwtService
     ) {}
 
+    @Get('/getBaseToken')
+    async getBaseToken() {
+        const tokenInfo: TokenInfoDto = {
+            id: -1,
+        };
+        return {
+            token: await this.jwtService.signAsync(tokenInfo),
+        };
+    }
+
     /**
      * get current user
      * @returns user

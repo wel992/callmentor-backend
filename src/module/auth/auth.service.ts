@@ -22,6 +22,7 @@ import { Mentor } from '@/entity/mentor.entity';
 import { Mentee } from '@/entity/mentee.entity';
 import { UserRole } from '@/entity/userRole.entity';
 import { CurrentUserType } from '@/decorators/currentUserType';
+import { MentorReview } from '@/entity/mentorReview.entity';
 
 @Injectable()
 export class AuthService {
@@ -39,6 +40,9 @@ export class AuthService {
 
     @InjectRepository(Mentor)
     private mentorRepo: Repository<Mentor>;
+
+    @InjectRepository(MentorReview)
+    private mentorReviewRepo: Repository<MentorReview>;
 
     @InjectRepository(Mentee)
     private menteeRepo: Repository<Mentee>;
@@ -102,9 +106,12 @@ export class AuthService {
                 user.userRoles = userRoles;
                 user = await this.userRepo.save(user);
                 if (signupDto.isMentor) {
-                    const mentor = new Mentor();
+                    let mentor = new Mentor();
                     mentor.user = user;
-                    await this.mentorRepo.save(mentor);
+                    mentor = await this.mentorRepo.save(mentor);
+                    const mentorReview = new MentorReview();
+                    mentorReview.mentor = mentor;
+                    await this.mentorReviewRepo.save(mentorReview);
                 } else {
                     const mentee = new Mentee();
                     mentee.user = user;

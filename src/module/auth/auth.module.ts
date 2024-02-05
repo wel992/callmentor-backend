@@ -10,6 +10,7 @@ import { UserRole } from '@/entity/userRole.entity';
 import { Permission } from '@/entity/permission.entity';
 import { Mentee } from '@/entity/mentee.entity';
 import { Mentor } from '@/entity/mentor.entity';
+import { MentorReview } from '@/entity/mentorReview.entity';
 
 @Module({
     imports: [
@@ -20,6 +21,7 @@ import { Mentor } from '@/entity/mentor.entity';
             Permission,
             Mentor,
             Mentee,
+            MentorReview,
         ]),
     ],
     controllers: [AuthController],

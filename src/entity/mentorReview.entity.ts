@@ -52,6 +52,9 @@ export class MentorReview {
     @Column({ nullable: true })
     workPermitTypeId?: number;
 
+    @Column({ default: () => '0' })
+    agreePolicy: boolean = false;
+
     @CreateDateColumn({
         default: () => 'getdate()',
     })

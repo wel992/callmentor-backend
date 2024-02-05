@@ -1,0 +1,259 @@
+import { CurrentUserType } from '@/decorators/currentUserType';
+import {
+    BadRequestException,
+    ForbiddenException,
+    InternalServerErrorException,
+} from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { PaginateQuery, paginate } from 'nestjs-paginate';
+import { DataSource } from 'typeorm';
+import { entityConfigs } from './entityConfigs';
+
+export class GeneralEntityService {
+    constructor(
+        @InjectDataSource()
+        private dataSource: DataSource
+    ) {}
+
+    getMetadata(entityType: string) {
+        const repository = this.dataSource.getRepository(entityType);
+        const metadata = repository.metadata.ownColumns;
+        const columnMetadata = [];
+        for (const col of metadata) {
+            let colType = '';
+            const key = col.propertyName;
+            let fieldName = this.variableName2fieldName(key);
+            switch (typeof col.type) {
+                case 'function':
+                    colType = col.type.name;
+                    break;
+                default:
+                    colType = col.type.toString();
+            }
+
+            if (col.relationMetadata) {
+                colType = col.relationMetadata.relationType;
+                fieldName = this.variableName2fieldName(
+                    col.relationMetadata.propertyName
+                );
+            }
+
+            let type = '';
+            let subType = '';
+            switch (colType.toLowerCase()) {
+                case 'number':
+                    type = 'input';
+                    subType = 'number';
+                    break;
+                case 'date':
+                case 'timestamp':
+                    type = 'datepicker';
+                    subType = 'dateTime';
+                    break;
+                case 'one-to-one':
+                case 'many-to-one':
+                    type = 'select';
+                    const relationMetadata = col.relationMetadata;
+                    subType =
+                        typeof relationMetadata.type === 'function'
+                            ? relationMetadata.type['name']
+                            : relationMetadata.type.toString();
+                    break;
+                case 'longtext':
+                    type = 'textarea';
+                    break;
+                case 'string':
+                default:
+                    type = 'input';
+                    subType = 'text';
+            }
+
+            columnMetadata.push({
+                key,
+                type,
+                subType,
+                fieldName,
+                required: !col.isNullable,
+            });
+        }
+
+        // handle many-to-many
+        for (const rel of repository.metadata.manyToManyRelations) {
+            const key = rel.propertyName;
+            const fieldName = this.variableName2fieldName(rel.propertyName);
+            const type = 'multiselect';
+            const subType =
+                typeof rel.type === 'function' ? rel.type['name'] : rel.type.toString();
+            columnMetadata.push({
+                key,
+                type,
+                subType,
+                fieldName,
+                required: false,
+            });
+        }
+
+        const entityConfig = this.getEntityConfig(entityType);
+
+        return {
+            columnMetadata,
+            entityConfig,
+        };
+    }
+
+    getAll(
+        user: CurrentUserType,
+        entityType: string,
+        query: PaginateQuery,
+        ifSelf: boolean = false
+    ) {
+        const repository = this.dataSource.getRepository(entityType);
+        const entityConfig = this.getEntityConfig(entityType);
+        if (ifSelf) {
+            const { selfField, selfUserValue } = this.getSelfConfig(entityConfig, user);
+            query.filter[selfField] = `$eq:${user[selfUserValue]}`;
+        }
+        return paginate(query, repository, entityConfig['paginateConfig']);
+    }
+
+    get(user: CurrentUserType, entityType: string, id: number, ifSelf: boolean = false) {
+        const entityConfig = this.getEntityConfig(entityType);
+        const repository = this.dataSource.getRepository(entityType);
+        const relations = {};
+        const configRelations =
+            entityConfig.relations || entityConfig.paginateConfig?.relations || [];
+        for (const re of configRelations) {
+            this.relationRecur(relations, re.split('.'));
+        }
+        const where = {};
+
+        if (id > 0) {
+            where['id'] = id;
+        }
+
+        if (ifSelf) {
+            const { selfField, selfUserValue } = this.getSelfConfig(entityConfig, user);
+            where[selfField] = user[selfUserValue];
+        }
+
+        return repository.findOneOrFail({
+            where,
+            relations,
+        });
+    }
+
+    create(
+        user: CurrentUserType,
+        entityType: string,
+        body: any,
+        ifSelf: boolean = false
+    ) {
+        if (body.id && body.id > 0) {
+            throw new BadRequestException('Use put for update!');
+        }
+        const entityConfig = this.getEntityConfig(entityType);
+        if (ifSelf) {
+            const { selfField, selfUserValue } = this.getSelfConfig(entityConfig, user);
+            body[selfField] = user[selfUserValue];
+        }
+        return this.save(entityType, body);
+    }
+
+    async update(
+        user: CurrentUserType,
+        entityType: string,
+        body: any,
+        ifSelf: boolean = false
+    ) {
+        if (!body.id || body.id < 0) {
+            throw new BadRequestException('Use post for create!');
+        }
+        const entityConfig = this.getEntityConfig(entityType);
+        const repository = this.dataSource.getRepository(entityType);
+        if (ifSelf) {
+            const { selfField, selfUserValue } = this.getSelfConfig(entityConfig, user);
+            const originalEntity = await repository.findOneOrFail({
+                where: { id: body.id },
+            });
+            if (originalEntity[selfField] !== user[selfUserValue]) {
+                throw new ForbiddenException(
+                    'You are not allowed to update entity that does not belong to you with this api'
+                );
+            }
+            body[selfField] = user[selfUserValue];
+        }
+
+        return this.save(entityType, body);
+    }
+
+    async delete(
+        user: CurrentUserType,
+        entityType: string,
+        id: number,
+        ifSelf: boolean = false
+    ) {
+        const entityConfig = this.getEntityConfig(entityType);
+        const repository = this.dataSource.getRepository(entityType);
+        if (ifSelf) {
+            const { selfField, selfUserValue } = this.getSelfConfig(entityConfig, user);
+            const originalEntity = await repository.findOneOrFail({
+                where: { id },
+            });
+            if (originalEntity[selfField] !== user[selfUserValue]) {
+                throw new ForbiddenException(
+                    'You are not allowed to delete entity that does not belong to you with this api'
+                );
+            }
+        }
+
+        return repository.softDelete(id);
+    }
+
+    private getEntityConfig(entityType: string) {
+        const entityConfig = entityConfigs[entityType];
+        if (!entityConfig)
+            throw new InternalServerErrorException('No config defined for this entity');
+        return entityConfig;
+    }
+
+    private getSelfConfig(entityConfig, currentUser) {
+        if (!entityConfig.self) {
+            throw new InternalServerErrorException('Do not have self');
+        }
+        const field = entityConfig.self.field;
+        const userValue = entityConfig.self.currentUserValue;
+        return {
+            selfField: typeof field === 'function' ? field(currentUser) : field,
+            selfUserValue:
+                typeof userValue === 'function' ? userValue(currentUser) : userValue,
+        };
+    }
+
+    private relationRecur(relations: any, fields: string[]) {
+        const field = fields.shift();
+        if (!relations[field] && fields.length === 0) {
+            relations[field] = true;
+        } else if (!relations[field] || typeof relations[field] === 'boolean') {
+            relations[field] = {};
+            this.relationRecur(relations[field], fields);
+        } else if (relations[field] && fields.length !== 0) {
+            this.relationRecur(relations[field], fields);
+        }
+    }
+
+    private save(entityType: string, body: any): Promise<any> {
+        const repository = this.dataSource.getRepository(entityType);
+        return repository.save(body);
+    }
+
+    private variableName2fieldName(variableName: string) {
+        let retVal = '';
+        for (const c of variableName) {
+            if (c.toUpperCase() === c && retVal) {
+                retVal += ' ';
+            }
+            retVal += retVal ? c : c.toUpperCase();
+        }
+        return retVal;
+    }
+}
