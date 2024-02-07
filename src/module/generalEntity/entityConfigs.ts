@@ -23,6 +23,27 @@ export const entityConfigs = {
             currentUserValue: 'id',
         },
     },
+    Mentee: {
+        paginateConfig: {
+            relations: ['user', 'user.avatar', 'school', 'degree', 'field', 'resumes'],
+            sortableColumns: ['id'],
+            defaultSortBy: [['id', 'DESC']],
+            searchableColumns: [
+                'user.email',
+                'user.firstName',
+                'user.lastName',
+                'school.name',
+                'degree.name',
+                'field.name',
+            ],
+        },
+        reportableColumns: ['userId'],
+        noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
+        self: {
+            field: 'userId',
+            currentUserValue: 'id',
+        },
+    },
     MentorReview: {
         paginateConfig: {
             relations: [
@@ -160,6 +181,24 @@ export const entityConfigs = {
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
     },
     ServiceType: {
+        paginateConfig: {
+            sortableColumns: ['id', 'name'],
+            defaultSortBy: [['id', 'ASC']],
+            searchableColumns: ['name'],
+        },
+        reportableColumns: ['name'],
+        noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
+    },
+    School: {
+        paginateConfig: {
+            sortableColumns: ['id', 'name'],
+            defaultSortBy: [['id', 'ASC']],
+            searchableColumns: ['name'],
+        },
+        reportableColumns: ['name', 'emailPostfix'],
+        noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
+    },
+    Degree: {
         paginateConfig: {
             sortableColumns: ['id', 'name'],
             defaultSortBy: [['id', 'ASC']],

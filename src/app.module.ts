@@ -1,11 +1,9 @@
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { UserModule } from '@/module/user/user.module';
 import { AuthModule } from '@/module/auth/auth.module';
 import { OrderModule } from '@/module/order/order.module';
 import { envConfigObj } from '@/config';
-import { MentorModule } from '@/module/mentor/mentor.module';
 import { MailerModule } from '@nestjs-modules/mailer';
 import { GeneralEntityModule } from './module/generalEntity/generalEntity.module';
 import { FileModule } from './module/file/file.module';
@@ -21,10 +19,8 @@ import { MeetingModule } from './module/meeting/meeting.module';
         /**
          * Feature Modules below:
          */
-        UserModule,
         AuthModule,
         OrderModule,
-        MentorModule,
         MeetingModule,
 
         /**

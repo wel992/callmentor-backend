@@ -1,5 +1,4 @@
 import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
-import { MeetingService } from './service/meeting.service';
 import { CurrentUser } from '@/decorators/currentUser.decorator';
 import { CurrentUserType } from '@/decorators/currentUserType';
 import { AuthGuard } from '@nestjs/passport';
@@ -7,7 +6,7 @@ import { ZoomMeetingService } from '../zoom/zoomMeeting.service';
 import { GoogleDriveService } from '../google/googleDrive.service';
 import { GeneralEntityService } from '../generalEntity/generalEntity.service';
 import { FileService } from '../file/file.service';
-import { File } from '@/entity/file.entity';
+import { LoggedInGuard } from '@/guards/loggedIn.guard';
 
 @Controller('meeting')
 export class MeetingControllerPublic {
@@ -18,7 +17,7 @@ export class MeetingControllerPublic {
         private readonly fileService: FileService
     ) {}
 
-    @UseGuards(AuthGuard('jwt'))
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
     @Post('googleDriveFolder/:meetingId')
     public async uploadFilesToGoogleDriveFolder(
         @CurrentUser() user: CurrentUserType,
@@ -48,7 +47,7 @@ export class MeetingControllerPublic {
         return 'Done!';
     }
 
-    @UseGuards(AuthGuard('jwt'))
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
     @Get('googleDriveFolder/:folderId')
     public async listFilesInGoogleDriveFolder(
         @CurrentUser() user: CurrentUserType,
@@ -58,7 +57,7 @@ export class MeetingControllerPublic {
         return result.data.files;
     }
 
-    @UseGuards(AuthGuard('jwt'))
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
     @Post('/zoomInit')
     public async zoomInit(@Body() body: { meetingNumber: string; role: string }) {
         return {

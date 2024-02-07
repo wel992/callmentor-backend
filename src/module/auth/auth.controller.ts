@@ -97,7 +97,7 @@ export class AuthController {
     @Post('/sendOneTimePassword')
     async sendOneTimePassword(@Body() oneTimePasswordReqDto: OneTimePasswordReqDto) {
         await this.authService.sendOneTimePassword(oneTimePasswordReqDto);
-        return 'success';
+        return { result: 'success' };
     }
 
     /**

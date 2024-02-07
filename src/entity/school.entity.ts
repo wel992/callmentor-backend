@@ -15,6 +15,11 @@ export class School {
     @Column()
     name: string;
 
+    @Column({
+        nullable: true,
+    })
+    emailPostfix?: string;
+
     @CreateDateColumn({
         default: () => 'getdate()',
     })

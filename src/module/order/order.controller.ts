@@ -6,6 +6,7 @@ import {
     ParseIntPipe,
     Get,
     Param,
+    UnauthorizedException,
 } from '@nestjs/common';
 import { OrderService } from './order.service';
 import { BasicCartItemDto } from './dto/cart.dto';
@@ -15,6 +16,7 @@ import { AuthGuard } from '@nestjs/passport';
 import { ZoomMeetingService } from '../zoom/zoomMeeting.service';
 import { GoogleDriveService } from '../google/googleDrive.service';
 import { FileService } from '../file/file.service';
+import { LoggedInGuard } from '@/guards/loggedIn.guard';
 
 @Controller('order')
 export class OrderController {
@@ -30,7 +32,7 @@ export class OrderController {
         return await this.orderService.generateCart(cart);
     }
 
-    @UseGuards(AuthGuard('jwt'))
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
     @Post('/')
     async createOrder(
         @Body() cart: BasicCartItemDto[],

@@ -23,6 +23,7 @@ import { Mentee } from '@/entity/mentee.entity';
 import { UserRole } from '@/entity/userRole.entity';
 import { CurrentUserType } from '@/decorators/currentUserType';
 import { MentorReview } from '@/entity/mentorReview.entity';
+import { School } from '@/entity/school.entity';
 
 @Injectable()
 export class AuthService {
@@ -46,6 +47,9 @@ export class AuthService {
 
     @InjectRepository(Mentee)
     private menteeRepo: Repository<Mentee>;
+
+    @InjectRepository(School)
+    private schoolRepo: Repository<School>;
 
     @Inject(MailerService)
     private readonly mailerService: MailerService;
@@ -79,7 +83,12 @@ export class AuthService {
     }
 
     async signup(signupDto: SignupDto): Promise<User> {
-        const { email, password, oneTimePassword } = signupDto;
+        const { email, password, oneTimePassword, isMentor } = signupDto;
+        // check if edu email if mentee
+        let school = null;
+        if (!isMentor) {
+            school = await this.getSchoolByPostfix(email);
+        }
         // check if email is already registered
         const tryGetUser = await this.userRepo.findOne({
             where: { email },
@@ -105,7 +114,7 @@ export class AuthService {
                 });
                 user.userRoles = userRoles;
                 user = await this.userRepo.save(user);
-                if (signupDto.isMentor) {
+                if (isMentor) {
                     let mentor = new Mentor();
                     mentor.user = user;
                     mentor = await this.mentorRepo.save(mentor);
@@ -115,6 +124,7 @@ export class AuthService {
                 } else {
                     const mentee = new Mentee();
                     mentee.user = user;
+                    mentee.school = school;
                     await this.menteeRepo.save(mentee);
                 }
                 return user;
@@ -241,5 +251,20 @@ export class AuthService {
 
     private generateExpire(): Date {
         return moment().add(this.EXPIRE_HOURS, 'hours').toDate();
+    }
+
+    private async getSchoolByPostfix(email: string) {
+        const postfix = email.split('@')[1];
+        const school = await this.schoolRepo.findOne({
+            where: {
+                emailPostfix: postfix,
+            },
+        });
+        if (!school) {
+            throw new BadRequestException(
+                'School does not exist or you are not using an education email!'
+            );
+        }
+        return school;
     }
 }
