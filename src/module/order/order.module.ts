@@ -11,6 +11,7 @@ import { ZoomModule } from '../zoom/zoom.module';
 import { MeetingStatus } from '@/entity/meetingStatus.entity';
 import { GoogleModule } from '../google/google.module';
 import { FileModule } from '../file/file.module';
+import { StripeModule } from '../stripe/stripe.module';
 
 @Module({
     imports: [
@@ -25,6 +26,7 @@ import { FileModule } from '../file/file.module';
         ZoomModule,
         GoogleModule,
         FileModule,
+        StripeModule,
     ],
     controllers: [OrderController],
     providers: [OrderService],

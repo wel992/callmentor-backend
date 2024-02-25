@@ -17,6 +17,7 @@ import { ZoomMeetingService } from '../zoom/zoomMeeting.service';
 import { GoogleDriveService } from '../google/googleDrive.service';
 import { FileService } from '../file/file.service';
 import { LoggedInGuard } from '@/guards/loggedIn.guard';
+import { StripeService } from '../stripe/stripe.service';
 
 @Controller('order')
 export class OrderController {
@@ -24,7 +25,8 @@ export class OrderController {
         private readonly orderService: OrderService,
         private readonly zoomMeetingService: ZoomMeetingService,
         private readonly googleDriveService: GoogleDriveService,
-        private readonly fileService: FileService
+        private readonly fileService: FileService,
+        private readonly stripeService: StripeService
     ) {}
 
     @Post('/cart')
@@ -110,5 +112,19 @@ export class OrderController {
         @Param('orderId', ParseIntPipe) orderId: number
     ) {
         return await this.orderService.getOrderDetails(user, orderId);
+    }
+
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
+    @Get('/payment/:orderId')
+    async createPayment(
+        @CurrentUser() user: CurrentUserType,
+        @Param('orderId', ParseIntPipe) orderId: number
+    ) {
+        const orderInfo = await this.orderService.getOrderDetails(user, orderId);
+        const items = orderInfo.meetings.map(m => ({
+            product_name: `${m.service.serviceType.name} from ${m.mentor.user.firstName} ${m.mentor.user.lastName}`,
+            amount: m.service.price * 100,
+        }));
+        return await this.stripeService.createSession(items);
     }
 }

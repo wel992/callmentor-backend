@@ -13,6 +13,7 @@ import { ConfigModule } from '@nestjs/config';
 import { GoogleModule } from './module/google/google.module';
 import { ZoomModule } from './module/zoom/zoom.module';
 import { MeetingModule } from './module/meeting/meeting.module';
+import { StripeModule } from './module/stripe/stripe.module';
 
 @Module({
     imports: [
@@ -59,6 +60,7 @@ import { MeetingModule } from './module/meeting/meeting.module';
         }),
         GoogleModule,
         ZoomModule,
+        StripeModule,
     ],
     providers: [],
 })

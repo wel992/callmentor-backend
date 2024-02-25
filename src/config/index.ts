@@ -60,6 +60,9 @@ export const envConfigObj = (): Configurations => ({
         sasKey: process.env.AZURE_STORAGE_SAS_KEY,
         containerName: process.env.AZURE_STORAGE_CONTAINER_NAME,
     },
+    stripe: {
+        secret: process.env.STRIPE_SECRET,
+    },
 });
 
 /**
@@ -77,6 +80,7 @@ export interface Configurations {
     zoom?: ZoomOptions;
     google?: GoogleOptions;
     azureStorage?: AzureStorageOptions;
+    stripe?: StripeOptions;
 }
 
 export interface GeneralOptions {
@@ -95,4 +99,8 @@ export interface GoogleOptions {
     rootFolderId?: string;
     clientEmail?: string;
     privateKey?: string;
+}
+
+export interface StripeOptions {
+    secret?: string;
 }

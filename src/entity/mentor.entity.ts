@@ -12,7 +12,6 @@ import {
 } from 'typeorm';
 import { User } from './user.entity';
 import { Field } from './field.entity';
-import { Company } from './company.entity';
 import { Location } from './location.entity';
 import { Service } from './service.entity';
 import Timeslot from './timeslot.entity';
@@ -61,14 +60,8 @@ export class Mentor {
     @Column({ nullable: true })
     fieldId?: number;
 
-    @ManyToOne(() => Company, {
-        createForeignKeyConstraints: false,
-        nullable: true,
-    })
-    company?: Company;
-
     @Column({ nullable: true })
-    companyId?: number;
+    company?: string;
 
     @ManyToOne(() => Location, {
         createForeignKeyConstraints: false,

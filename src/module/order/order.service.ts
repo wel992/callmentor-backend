@@ -45,7 +45,6 @@ export class OrderService {
             relations: {
                 user: true,
                 jobTitle: true,
-                company: true,
                 location: true,
             },
             where: {
@@ -190,7 +189,7 @@ export class OrderService {
         }
         const meetings = await this.meetingRepo.find({
             relations: {
-                mentor: true,
+                mentor: { user: true },
                 service: true,
                 meetingStatus: true,
             },
