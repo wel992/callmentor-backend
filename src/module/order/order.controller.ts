@@ -40,43 +40,63 @@ export class OrderController {
         @Body() cart: BasicCartItemDto[],
         @CurrentUser() user: CurrentUserType
     ) {
-        const retVal = [];
         const cartItems = await this.orderService.generateCart(cart);
-        const order = await this.orderService.createOrder(user);
+
+        // create payment session
+        const payment_items = cartItems.reduce((acc, mentorCart) => {
+            acc.push(
+                ...mentorCart.items.map(item => ({
+                    product_name: `${item.service.serviceType.name} from ${mentorCart.mentor.user.firstName} ${mentorCart.mentor.user.lastName}`,
+                    amount: item.service.price * 100,
+                }))
+            );
+            return acc;
+        }, []);
+        const payment_session = await this.stripeService.createSession(payment_items);
+
+        // create order
+        const order = await this.orderService.createOrder(user, payment_session.id);
+
+        // create meeting
         for (const mentorCart of cartItems) {
             for (const item of mentorCart.items) {
                 if (item.checked) {
+                    // create google drive folder
                     const mentorName = `${mentorCart.mentor.user.firstName}_${mentorCart.mentor.user.lastName}`;
                     const name = `${
                         item.service.serviceType.name
                     }-${mentorName}-${item.timeslot.start.toISOString()}`;
                     const folder = await this.googleDriveService.createFolder(name);
                     const googleDriveFolderId = folder.data.id;
-                    await this.googleDriveService.addPermission(
-                        googleDriveFolderId,
-                        'commenter',
-                        user.email
-                    );
-                    await this.googleDriveService.addPermission(
-                        googleDriveFolderId,
-                        'commenter',
-                        mentorCart.mentor.user.email
-                    );
-                    for (const fileEntity of item.service.files) {
-                        const file =
-                            await this.fileService.getAzureFileReadStream(fileEntity);
-                        const gdFile = await this.googleDriveService.uploadSingleFile(
-                            fileEntity.name,
-                            file,
-                            fileEntity.type,
-                            googleDriveFolderId
-                        );
-                        await this.googleDriveService.addPermission(
-                            gdFile.data.id,
-                            'writer',
-                            mentorCart.mentor.user.email
-                        );
-                    }
+
+                    // set up google drive folder permission
+                    // await this.googleDriveService.addPermission(
+                    //     googleDriveFolderId,
+                    //     'commenter',
+                    //     user.email
+                    // );
+                    // await this.googleDriveService.addPermission(
+                    //     googleDriveFolderId,
+                    //     'commenter',
+                    //     mentorCart.mentor.user.email
+                    // );
+
+                    // upload files
+                    // for (const fileEntity of item.service.files) {
+                    //     const file =
+                    //         await this.fileService.getAzureFileReadStream(fileEntity);
+                    //     const gdFile = await this.googleDriveService.uploadSingleFile(
+                    //         fileEntity.name,
+                    //         file,
+                    //         fileEntity.type,
+                    //         googleDriveFolderId
+                    //     );
+                    //     await this.googleDriveService.addPermission(
+                    //         gdFile.data.id,
+                    //         'writer',
+                    //         mentorCart.mentor.user.email
+                    //     );
+                    // }
 
                     const zoomMeetingInfo = this.orderService.generateZoomMeetingInfo(
                         mentorCart.mentor,
@@ -98,11 +118,10 @@ export class OrderController {
                         item.end,
                         googleDriveFolderId
                     );
-                    retVal.push(meeting);
                 }
             }
         }
-        return retVal;
+        return { payment_session_id: payment_session.id };
     }
 
     @UseGuards(AuthGuard('jwt'))
@@ -115,16 +134,34 @@ export class OrderController {
     }
 
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
-    @Get('/payment/:orderId')
-    async createPayment(
+    @Get('/paymentSessionSecret/:paymentSessionId')
+    async getPaymentSessionSecret(
         @CurrentUser() user: CurrentUserType,
-        @Param('orderId', ParseIntPipe) orderId: number
+        @Param('paymentSessionId') paymentSessionId: string
     ) {
-        const orderInfo = await this.orderService.getOrderDetails(user, orderId);
-        const items = orderInfo.meetings.map(m => ({
-            product_name: `${m.service.serviceType.name} from ${m.mentor.user.firstName} ${m.mentor.user.lastName}`,
-            amount: m.service.price * 100,
-        }));
-        return await this.stripeService.createSession(items);
+        const order = await this.orderService.getOrderByPaymentSessionId(
+            user,
+            paymentSessionId
+        );
+        const session = await this.stripeService.getSession(paymentSessionId);
+        return { clientSecret: session.client_secret };
+    }
+
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
+    @Get('/paymentSessionStatus/:paymentSessionId')
+    async getPaymentSessionStatus(
+        @CurrentUser() user: CurrentUserType,
+        @Param('paymentSessionId') paymentSessionId: string
+    ) {
+        const session = await this.stripeService.getSession(paymentSessionId);
+        const order = await this.orderService.getOrderByPaymentSessionId(
+            user,
+            paymentSessionId
+        );
+
+        if (order.orderStatus?.name === 'Unpaid' && session.status === 'complete') {
+            await this.orderService.updateOrderStatusPaid(order);
+        }
+        return { status: session.status };
     }
 }

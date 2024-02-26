@@ -12,6 +12,7 @@ import { MeetingStatus } from '@/entity/meetingStatus.entity';
 import { GoogleModule } from '../google/google.module';
 import { FileModule } from '../file/file.module';
 import { StripeModule } from '../stripe/stripe.module';
+import { OrderStatus } from '@/entity/orderStatus.entity';
 
 @Module({
     imports: [
@@ -22,6 +23,7 @@ import { StripeModule } from '../stripe/stripe.module';
             Order,
             Meeting,
             MeetingStatus,
+            OrderStatus,
         ]),
         ZoomModule,
         GoogleModule,

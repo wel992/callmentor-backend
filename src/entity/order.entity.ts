@@ -9,6 +9,7 @@ import {
     UpdateDateColumn,
 } from 'typeorm';
 import { User } from './user.entity';
+import { OrderStatus } from './orderStatus.entity';
 
 @Entity()
 export class Order {
@@ -21,6 +22,18 @@ export class Order {
 
     @Column()
     userId: number;
+
+    @ManyToOne(() => OrderStatus, { createForeignKeyConstraints: false })
+    @JoinColumn()
+    orderStatus: OrderStatus;
+
+    @Column({
+        default: () => '1',
+    })
+    orderStatusId: number;
+
+    @Column({ nullable: true })
+    paymentSession?: string;
 
     @CreateDateColumn({
         default: () => 'getdate()',

@@ -12,6 +12,7 @@ import { calendar_v3 } from '@googleapis/calendar';
 import * as moment from 'moment';
 import { MeetingStatus } from '@/entity/meetingStatus.entity';
 import { ZoomMeeting } from '@/entity/zoomMeeting.entity';
+import { OrderStatus } from '@/entity/orderStatus.entity';
 
 @Injectable()
 export class OrderService {
@@ -27,7 +28,9 @@ export class OrderService {
         @InjectRepository(Meeting)
         private readonly meetingRepo: Repository<Meeting>,
         @InjectRepository(MeetingStatus)
-        private readonly meetingStatusRepo: Repository<MeetingStatus>
+        private readonly meetingStatusRepo: Repository<MeetingStatus>,
+        @InjectRepository(OrderStatus)
+        private readonly orderStatusRepo: Repository<OrderStatus>
     ) {}
 
     async generateCart(cart: BasicCartItemDto[]): Promise<CartItemDto[]> {
@@ -99,9 +102,15 @@ export class OrderService {
         }) as CartItemDto[];
     }
 
-    async createOrder(currentUser: CurrentUserType) {
+    async createOrder(currentUser: CurrentUserType, payment_session: string) {
         const order = new Order();
         order.userId = currentUser.id;
+        order.paymentSession = payment_session;
+        order.orderStatus = await this.orderStatusRepo.findOne({
+            where: {
+                name: 'Unpaid',
+            },
+        });
         return await this.orderRepo.save(order);
     }
 
@@ -201,6 +210,31 @@ export class OrderService {
             order,
             meetings,
         };
+    }
+
+    async getOrderByPaymentSessionId(
+        currentUser: CurrentUserType,
+        paymentSessionId: string
+    ) {
+        const order = await this.orderRepo.findOne({
+            where: { paymentSession: paymentSessionId },
+            relations: {
+                orderStatus: true,
+            },
+        });
+        if (order.userId !== currentUser.id) {
+            throw new ForbiddenException('You do not have access!');
+        }
+        return order;
+    }
+
+    async updateOrderStatusPaid(order: Order) {
+        order.orderStatus = await this.orderStatusRepo.findOne({
+            where: {
+                name: 'Paid',
+            },
+        });
+        return await this.orderRepo.save(order);
     }
 
     private getStartEnd(service: Service, timeslot: Timeslot, start: string) {

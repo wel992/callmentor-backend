@@ -42,6 +42,7 @@ export const envConfigObj = (): Configurations => ({
     },
     general: {
         host: process.env.HOST || 'http://localhost:3000',
+        frontendHost: process.env.FRONTEND_HOST || 'http://localhost:3000',
     },
     zoom: {
         server_account_id: process.env.ZOOM_SS_ACCOUNT_ID,
@@ -85,6 +86,7 @@ export interface Configurations {
 
 export interface GeneralOptions {
     host?: string;
+    frontendHost?: string;
 }
 
 export interface ZoomOptions {

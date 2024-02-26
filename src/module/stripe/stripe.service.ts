@@ -10,7 +10,7 @@ export class StripeService {
     }
 
     public async createSession(items) {
-        const session = await this.stripe.checkout.sessions.create({
+        return await this.stripe.checkout.sessions.create({
             ui_mode: 'embedded',
             line_items: items.map(i => ({
                 price_data: {
@@ -23,9 +23,11 @@ export class StripeService {
                 quantity: 1,
             })),
             mode: 'payment',
-            return_url: `${envConfigObj().general.host}/return?session_id={CHECKOUT_SESSION_ID}`,
+            return_url: `${envConfigObj().general.frontendHost}/#/order-placed/{CHECKOUT_SESSION_ID}`,
         });
+    }
 
-        return { clientSecret: session.client_secret };
+    public async getSession(sessionId) {
+        return await this.stripe.checkout.sessions.retrieve(sessionId);
     }
 }
