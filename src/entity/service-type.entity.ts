@@ -15,6 +15,13 @@ export class ServiceType {
     @Column()
     name: string;
 
+    @Column({
+        type: 'varchar',
+        length: 5000,
+        nullable: true,
+    })
+    workflowConfig: string;
+
     @CreateDateColumn({
         default: () => 'getdate()',
     })

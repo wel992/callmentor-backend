@@ -42,6 +42,9 @@ export class Mentor {
     @Column({ default: () => '1' })
     mentorStatusId: number;
 
+    @Column('decimal', { precision: 10, scale: 2, default: () => '0' })
+    hourlySalary: number;
+
     @ManyToOne(() => JobTitle, {
         createForeignKeyConstraints: false,
         nullable: true,

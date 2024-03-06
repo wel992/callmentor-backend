@@ -8,20 +8,29 @@ import {
     PrimaryGeneratedColumn,
     UpdateDateColumn,
 } from 'typeorm';
-import { User } from './user.entity';
 import { OrderStatus } from './orderStatus.entity';
+import { Service } from './service.entity';
+import { Mentee } from './mentee.entity';
+import { Mentor } from './mentor.entity';
 
 @Entity()
 export class Order {
     @PrimaryGeneratedColumn()
     id: number;
 
-    @ManyToOne(() => User, { createForeignKeyConstraints: false })
+    @ManyToOne(() => Mentor, { createForeignKeyConstraints: false })
     @JoinColumn()
-    user: User;
+    mentor: Mentor;
 
     @Column()
-    userId: number;
+    mentorId: number;
+
+    @ManyToOne(() => Mentee, { createForeignKeyConstraints: false })
+    @JoinColumn()
+    mentee: Mentee;
+
+    @Column()
+    menteeId: number;
 
     @ManyToOne(() => OrderStatus, { createForeignKeyConstraints: false })
     @JoinColumn()
@@ -31,6 +40,25 @@ export class Order {
         default: () => '1',
     })
     orderStatusId: number;
+
+    @ManyToOne(() => Service, { createForeignKeyConstraints: false })
+    @JoinColumn()
+    service: Service;
+
+    @Column()
+    serviceId: number;
+
+    @Column({
+        type: 'varchar',
+        length: 5000,
+        nullable: true,
+    })
+    preMeetingComment?: string;
+
+    @Column({
+        nullable: true,
+    })
+    googleDriveFolderId: string;
 
     @Column({ nullable: true })
     paymentSession?: string;

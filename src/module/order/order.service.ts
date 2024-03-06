@@ -4,7 +4,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import Timeslot from '@/entity/timeslot.entity';
 import { Service } from '@/entity/service.entity';
-import { BasicCartItemDto, CartItemDto } from './dto/cart.dto';
+import { CartItemDto } from './dto/cart.dto';
 import { CurrentUserType } from '@/decorators/currentUserType';
 import { Order } from '@/entity/order.entity';
 import { Meeting } from '@/entity/meeting.entity';
@@ -33,16 +33,18 @@ export class OrderService {
         private readonly orderStatusRepo: Repository<OrderStatus>
     ) {}
 
-    async generateCart(cart: BasicCartItemDto[]): Promise<CartItemDto[]> {
-        const mentorIds = cart.map(c => c.mentorId);
-        const serviceIds = cart.reduce((acc, curr) => {
-            acc.push(...curr.items.map(i => i.serviceId));
-            return acc;
-        }, []);
-        const timeslotIds = cart.reduce((acc, curr) => {
-            acc.push(...curr.items.map(i => i.timeslotId));
-            return acc;
-        }, []);
+    async generateCart(cart: number[]): Promise<CartItemDto[]> {
+        const allServices = await this.serviceRepo.find({
+            relations: {
+                serviceType: true,
+                files: true,
+            },
+            where: {
+                id: In(cart),
+            },
+        });
+
+        const mentorIds = [...new Set(allServices.map(s => s.mentorId))];
 
         const mentors = await this.mentorRepo.find({
             relations: {
@@ -54,57 +56,18 @@ export class OrderService {
                 id: In(mentorIds),
             },
         });
-        const services = await this.serviceRepo.find({
-            relations: {
-                serviceType: true,
-                files: true,
-            },
-            where: {
-                id: In(serviceIds),
-            },
-        });
-        const timeslots = await this.timeslotRepo.find({
-            relations: {
-                servicesAccepted: true,
-            },
-            where: {
-                id: In(timeslotIds),
-            },
-        });
 
-        const mentorsDict = mentors.reduce((acc, curr) => {
-            acc[curr.id] = curr;
-            return acc;
-        }, {});
-        const servicesDict = services.reduce((acc, curr) => {
-            acc[curr.id] = curr;
-            return acc;
-        }, {});
-        const timeslotsDict = timeslots.reduce((acc, curr) => {
-            acc[curr.id] = curr;
-            return acc;
-        }, {});
-
-        return cart.map(c => {
-            const retVal = {};
-            retVal['mentor'] = mentorsDict[c.mentorId];
-            retVal['items'] = c.items.map(i => ({
-                service: servicesDict[i.serviceId],
-                timeslot: timeslotsDict[i.timeslotId],
-                checked: i.checked,
-                ...this.getStartEnd(
-                    servicesDict[i.serviceId],
-                    timeslotsDict[i.timeslotId],
-                    i.start
-                ),
-            }));
-            return retVal;
-        }) as CartItemDto[];
+        return mentors.map(mentor => {
+            const services = allServices.filter(s => s.mentorId === mentor.id);
+            return {
+                mentor,
+                services,
+            };
+        });
     }
 
     async createOrder(currentUser: CurrentUserType, payment_session: string) {
         const order = new Order();
-        order.userId = currentUser.id;
         order.paymentSession = payment_session;
         order.orderStatus = await this.orderStatusRepo.findOne({
             where: {
@@ -150,7 +113,6 @@ export class OrderService {
     ) {
         return {
             topic: service.serviceType.name,
-            duration: service.duration,
             start_time: moment(timeslot.start).format('YYYY-MM-DDTHH:mm:SS'),
             timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
             type: 2,
@@ -170,9 +132,6 @@ export class OrderService {
     ) {
         let meeting = new Meeting();
         meeting.orderId = order.id;
-        meeting.mentorId = mentor.id;
-        meeting.menteeId = currentUser.menteeId;
-        meeting.serviceId = service.id;
         meeting.start = start;
         meeting.end = end;
         meeting.zoomMeetingId = zoomMeeting.id;
@@ -181,7 +140,6 @@ export class OrderService {
                 name: 'Upcoming',
             },
         });
-        meeting.googleDriveFolderId = googleDriveFolderId;
         meeting = await this.meetingRepo.save(meeting);
 
         await this.timeslotSplit(timeslot, start, end);
@@ -193,13 +151,13 @@ export class OrderService {
         const order = await this.orderRepo.findOne({
             where: { id: orderId },
         });
-        if (order.userId !== currentUser.id) {
-            throw new ForbiddenException('You do not have access!');
-        }
+        // if (order.userId !== currentUser.id) {
+        //     throw new ForbiddenException('You do not have access!');
+        // }
         const meetings = await this.meetingRepo.find({
             relations: {
-                mentor: { user: true },
-                service: true,
+                // mentor: { user: true },
+                // service: true,
                 meetingStatus: true,
             },
             where: {
@@ -222,9 +180,9 @@ export class OrderService {
                 orderStatus: true,
             },
         });
-        if (order.userId !== currentUser.id) {
-            throw new ForbiddenException('You do not have access!');
-        }
+        // if (order.userId !== currentUser.id) {
+        //     throw new ForbiddenException('You do not have access!');
+        // }
         return order;
     }
 
@@ -238,6 +196,7 @@ export class OrderService {
     }
 
     private getStartEnd(service: Service, timeslot: Timeslot, start: string) {
+        const duration = 60;
         const timeslotStart = timeslot.start;
         const actualStart = new Date(start);
         actualStart.setFullYear(
@@ -245,7 +204,7 @@ export class OrderService {
             timeslotStart.getMonth(),
             timeslotStart.getDate()
         );
-        const actualEnd = moment(actualStart).add(service.duration, 'minutes').toDate();
+        const actualEnd = moment(actualStart).add(duration, 'minutes').toDate();
         return {
             start: actualStart,
             end: actualEnd,
@@ -257,14 +216,15 @@ export class OrderService {
         meetingStart: Date,
         meetingEnd: Date
     ) {
+        const duration = 60;
         const duration1 = (meetingStart.getTime() - timeslot.start.getTime()) / 60000;
         const duration2 = (timeslot.end.getTime() - meetingEnd.getTime()) / 60000;
 
         const servicesAccepted1 = [...timeslot.servicesAccepted].filter(
-            s => s.duration <= duration1
+            s => duration <= duration1
         );
         const servicesAccepted2 = [...timeslot.servicesAccepted].filter(
-            s => s.duration <= duration2
+            s => duration <= duration2
         );
 
         const timeslots = [

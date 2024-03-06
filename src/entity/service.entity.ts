@@ -40,17 +40,14 @@ export class Service {
     })
     description: string;
 
-    @Column()
-    duration: number;
-
-    @Column('decimal', { precision: 10, scale: 2 })
-    price: number;
-
     @ManyToMany(() => File, {
         createForeignKeyConstraints: false,
     })
     @JoinTable()
     files: File[];
+
+    @Column({ default: () => '0' })
+    isAvailable: boolean = false;
 
     @CreateDateColumn({
         default: () => 'getdate()',

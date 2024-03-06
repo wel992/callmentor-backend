@@ -97,12 +97,14 @@ export const entityConfigs = {
             filterableColumns: {
                 'serviceForSearch.serviceTypeId': [FilterOperator.IN],
                 locationId: [FilterOperator.IN],
-                company: [FilterOperator.CONTAINS],
+                company: [FilterOperator.ILIKE],
                 jobTitleId: [FilterOperator.IN],
                 fieldId: [FilterOperator.IN],
                 'timeslot.start': [FilterOperator.BTW, FilterOperator.GTE],
                 'timeslot.end': [FilterOperator.BTW],
                 'serviceForSearch.price': [FilterOperator.BTW],
+                'serviceForSearch.isAvailable': [FilterOperator.EQ],
+                'service.isAvailable': [FilterOperator.EQ],
             },
         },
         reportableColumns: ['userId'],
@@ -214,6 +216,7 @@ export const entityConfigs = {
             searchableColumns: ['serviceType.name', 'description', 'duration', 'price'],
             filterableColumns: {
                 mentorId: [FilterOperator.EQ],
+                isAvailable: [FilterOperator.EQ],
             },
         },
         reportableColumns: ['serviceType', 'duration', 'price'],
@@ -259,10 +262,10 @@ export const entityConfigs = {
         reportableColumns: ['name'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
     },
-    Meeting: {
+    Order: {
         paginateConfig: {
             relations: [
-                'meetingStatus',
+                'orderStatus',
                 'mentor',
                 'mentee',
                 'service',
@@ -276,40 +279,38 @@ export const entityConfigs = {
                 'mentee.school',
                 'mentee.degree',
             ],
-            sortableColumns: ['start'],
-            defaultSortBy: [['start', 'ASC']],
+            sortableColumns: ['id'],
+            defaultSortBy: [['id', 'ASC']],
             searchableColumns: [],
             filterableColumns: {
                 mentorId: [FilterOperator.EQ],
                 menteeId: [FilterOperator.EQ],
-                start: [FilterOperator.BTW],
-                'meetingStatus.name': [FilterOperator.EQ, FilterOperator.IN],
+                'orderStatus.name': [FilterOperator.EQ, FilterOperator.IN],
             },
         },
         reportableColumns: ['meetingStatusId'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
-        relations: [
-            'meetingStatus',
-            'mentor',
-            'mentee',
-            'service',
-            'service.serviceType',
-            'mentor.user',
-            'mentor.user.avatar',
-            'mentor.jobTitle',
-            'mentor.location',
-            'mentee.user',
-            'mentee.user.avatar',
-            'mentee.school',
-            'mentee.degree',
-            'zoomMeeting',
-        ],
         self: {
             field: (currentUser: CurrentUserType) =>
                 currentUser.mentorId ? 'mentorId' : 'menteeId',
             currentUserValue: (currentUser: CurrentUserType) =>
                 currentUser.mentorId ? 'mentorId' : 'menteeId',
         },
+    },
+    Meeting: {
+        paginateConfig: {
+            relations: ['meetingStatus'],
+            sortableColumns: ['start'],
+            defaultSortBy: [['start', 'ASC']],
+            searchableColumns: [],
+            filterableColumns: {
+                start: [FilterOperator.BTW],
+                'meetingStatus.name': [FilterOperator.EQ, FilterOperator.IN],
+            },
+        },
+        reportableColumns: ['meetingStatusId'],
+        noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
+        relations: ['meetingStatus', 'zoomMeeting'],
     },
     // Notification: {
     //     paginateConfig: {

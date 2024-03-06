@@ -30,4 +30,13 @@ export class StripeService {
     public async getSession(sessionId) {
         return await this.stripe.checkout.sessions.retrieve(sessionId);
     }
+
+    // a function to send money to customer
+    public async sendMoneyToCustomer(amount, customer) {
+        return await this.stripe.transfers.create({
+            amount,
+            currency: 'cad',
+            destination: customer,
+        });
+    }
 }
