@@ -37,6 +37,9 @@ export class File {
     @Column({ default: () => '0' })
     isPrivate: boolean = false;
 
+    @Column({ default: () => '0' })
+    wordCount: number;
+
     @CreateDateColumn({
         default: () => 'getdate()',
     })

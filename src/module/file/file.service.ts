@@ -8,6 +8,7 @@ import { createReadStream } from 'fs';
 import { join } from 'path';
 import { Repository } from 'typeorm';
 import axios from 'axios';
+import { fromUrl } from 'textract';
 
 @Injectable()
 export class FileService {
@@ -48,6 +49,17 @@ export class FileService {
         return response.data;
     }
 
+    wordCount(url: string) {
+        return new Promise((resolve, reject) => {
+            fromUrl(url, (err, text) => {
+                if (err) {
+                    reject(err);
+                }
+                resolve(text.split(' ').length);
+            });
+        });
+    }
+
     createFile(file: Express.Multer.File, user: CurrentUserType) {
         const fileEntity = new File();
         fileEntity.createdById = user.id;
@@ -58,7 +70,7 @@ export class FileService {
         return this.fileRepo.save(fileEntity);
     }
 
-    createFileFromAzure(file: UploadedFileMetadata, user: CurrentUserType) {
+    async createFileFromAzure(file: UploadedFileMetadata, user: CurrentUserType) {
         const fileEntity = new File();
         fileEntity.createdById = user.id;
         fileEntity.location = file.storageUrl.replace(
@@ -68,7 +80,16 @@ export class FileService {
         fileEntity.size = this.calculateFileSize(parseInt(file.size));
         fileEntity.name = file.originalname;
         fileEntity.type = file.mimetype;
-        return this.fileRepo.save(fileEntity);
+        const typesForWordCount = [
+            'application/pdf',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'text/plain',
+        ];
+        if (typesForWordCount.includes(file.mimetype)) {
+            fileEntity.wordCount =
+                ((await this.wordCount(file.storageUrl)) as number) || 0;
+        }
+        return await this.fileRepo.save(fileEntity);
     }
 
     private calculateFileSize(fileSize: number) {

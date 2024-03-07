@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { GoogleAuth, JWT } from 'google-auth-library';
 import { join } from 'path';
 import { calendar_v3, calendar, GaxiosPromise } from '@googleapis/calendar';
+import { envConfigObj } from '@/config';
 
 @Injectable()
 export class GoogleCalendarService {
@@ -10,22 +11,20 @@ export class GoogleCalendarService {
     calendarSummary = 'CallMentorCalendar';
 
     constructor() {
-        const KEYFILEPATH = join(
-            __dirname,
-            '..',
-            '..',
-            '..',
-            'googleServiceAccountKey.json'
-        );
-
         const SCOPES = [
             'https://www.googleapis.com/auth/calendar',
             'https://www.googleapis.com/auth/calendar.events',
         ];
 
+        const googleConfig = envConfigObj().google;
+
+
         const auth = new GoogleAuth({
-            keyFile: KEYFILEPATH,
             scopes: SCOPES,
+            credentials: {
+                client_email: googleConfig.clientEmail,
+                private_key: googleConfig.privateKey,
+            },
         });
 
         this.calendar = calendar({ version: 'v3', auth });

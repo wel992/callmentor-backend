@@ -12,7 +12,7 @@ import {
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { diskStorage } from 'multer';
+// import { diskStorage } from 'multer';
 import { extname } from 'path';
 import { CurrentUserType } from '@/decorators/currentUserType';
 import { FileService } from './file.service';
