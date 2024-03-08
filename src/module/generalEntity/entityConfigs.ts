@@ -235,6 +235,7 @@ export const entityConfigs = {
             filterableColumns: {
                 start: [FilterOperator.BTW],
                 end: [FilterOperator.BTW],
+                'servicesAccepted.id': [FilterOperator.EQ],
             },
         },
         reportableColumns: ['start', 'end'],
