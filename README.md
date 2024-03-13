@@ -52,25 +52,59 @@ $ pnpm run start:prod
 $ CREATE SCHEMA `cgsa-applet` DEFAULT CHARACTER SET utf8 COLLATE utf8_bin ;
 
 # Create migration when changing entities
-$ pnpm run typeorm:<env> migration:generate src/migrations/<migrationName>
+$ npm run typeorm migration:generate src/migrations/<migrationName>
 
 # Run Migration
-$ pnpm run typeorm:<env> migration:run
+$ npm run typeorm migration:run
 ```
 
 ## Env Template
 
 ```
-DATABASE_USER=root
+HOST=http://localhost:3000
+FRONTEND_HOST=http://localhost:5173
+DATABASE_USER=<YOUR_USERNAME>
 DATABASE_PASSWORD=<YOUR_PASSWORD>
-DATABASE_HOST=localhost
-DATABASE_NAME=call-mentor
-DATABASE_PORT=3306
+DATABASE_HOST=xiaomensao.database.windows.net
+DATABASE_NAME=call-mentor-innertest
+DATABASE_PORT=1433
 JWT_SECRET=<CAN_BE_ANYTHING_YOU_LIKE>
 EMAIL_HOST=smtp.gmail.com
 EMAIL=<YOUR_GMAIL>
 EMAIL_PASSWORD=<APP_PASSWORD>
+GOOGLE_DRIVE_PARENT_FOLDER_ID=<YOUR_GOOGLE_DRIVE_FOLDER_ID>
+GOOGLE_CLIENT_EMAIL=<YOUR_GOOGLE_CLIENT_EMAIL>
+GOOGLE_PRIVATE_KEY=<YOUR_GOOGLE_PRIVATE_KEY>
+ZOOM_SS_ACCOUNT_ID=<YOUR_ZOOM_SS_ACCOUNT_ID>
+ZOOM_SS_CLIENT_ID=<YOUR_ZOOM_SS_CLIENT_ID>
+ZOOM_SS_CLIENT_SECRET=<YOUR_ZOOM_SS_CLIENT_SECRET>
+ZOOM_CL_CLIENT_ID=<YOUR_ZOOM_CL_CLIENT_ID>
+ZOOM_CL_CLIENT_SECRET=<YOUR_ZOOM_CL_CLIENT_SECRET>
+AZURE_STORAGE_ACCOUNT=callmentor
+AZURE_STORAGE_SAS_KEY=<AZURE_STORAGE_SAS_KEY>
+AZURE_STORAGE_CONTAINER_NAME=callmentor
+STRIPE_SECRET=<YOUR_STRIPE_SECRET>
 ```
+
+### How to get gmail app password
+
+[click here](https://support.google.com/mail/answer/185833?hl=en)
+
+### How to set up Google Drive
+
+[click here](https://www.labnol.org/google-api-service-account-220404)
+
+copy values from the key file to GOOGLE_CLIENT_EMAIL, GOOGLE_PRIVATE_KEY
+
+### How to set up ZOOM
+
+[Meeting SDK for frontend](https://developers.zoom.us/docs/meeting-sdk/developer-accounts/)
+
+[Server-to-server APP](https://developers.zoom.us/docs/internal-apps/)
+
+### How to set up stripe
+
+[Click Here] (https://docs.stripe.com/checkout/embedded/quickstart?client=react)
 
 ## Test
 
