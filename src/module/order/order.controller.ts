@@ -35,85 +35,75 @@ export class OrderController {
 
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
     @Post('/')
-    async createOrder(@Body() cart: number[], @CurrentUser() user: CurrentUserType) {
-        const cartItems = await this.orderService.generateCart(cart);
+    async createOrder(@Body() orderRequest: any, @CurrentUser() user: CurrentUserType) {
+        const { service, mentor, meetings, resumeEntityId } =
+            await this.orderService.generateOrderRequest(orderRequest);
+        const resume = await this.fileService.getAzureFileById(resumeEntityId);
+        const price = await this.orderService.getServicePrice(
+            service,
+            mentor,
+            resume.fileEntity
+        );
 
         // create payment session
-        const price = 100;
-        const payment_items = cartItems.reduce((acc, mentorCart) => {
-            acc.push(
-                ...mentorCart.services.map(service => ({
-                    product_name: `${service.serviceType.name} from ${mentorCart.mentor.user.firstName} ${mentorCart.mentor.user.lastName}`,
-                    amount: price * 100,
-                }))
-            );
-            return acc;
-        }, []);
+        const payment_items = [
+            {
+                product_name: `${service.serviceType.name} from ${service.mentor.user.firstName} ${service.mentor.user.lastName}`,
+                amount: price * 100,
+            },
+        ];
         const payment_session = await this.stripeService.createSession(payment_items);
 
-        // create order
-        const order = await this.orderService.createOrder(user, payment_session.id);
+        // create google drive folder
+        const mentorName = `${service.mentor.user.firstName}_${service.mentor.user.lastName}`;
+        const folderName = `${service.serviceType.name}-${mentorName}`;
+        const folder = await this.googleDriveService.createFolder(folderName);
+        const googleDriveFolderId = folder.data.id;
 
-        // create meeting
-        for (const mentorCart of cartItems) {
-            for (const service of mentorCart.services) {
-                // create google drive folder
-                const mentorName = `${mentorCart.mentor.user.firstName}_${mentorCart.mentor.user.lastName}`;
-                const name = `${service.serviceType.name}-${mentorName}`;
-                const folder = await this.googleDriveService.createFolder(name);
-                const googleDriveFolderId = folder.data.id;
+        // upload resume
+        const resumeGdFile = await this.googleDriveService.uploadSingleFile(
+            resume.fileEntity.name,
+            resume.stream,
+            resume.fileEntity.type,
+            googleDriveFolderId
+        );
 
-                // set up google drive folder permission
-                // await this.googleDriveService.addPermission(
-                //     googleDriveFolderId,
-                //     'commenter',
-                //     user.email
-                // );
-                // await this.googleDriveService.addPermission(
-                //     googleDriveFolderId,
-                //     'commenter',
-                //     mentorCart.mentor.user.email
-                // );
-
-                // upload files
-                // for (const fileEntity of item.service.files) {
-                //     const file =
-                //         await this.fileService.getAzureFileReadStream(fileEntity);
-                //     const gdFile = await this.googleDriveService.uploadSingleFile(
-                //         fileEntity.name,
-                //         file,
-                //         fileEntity.type,
-                //         googleDriveFolderId
-                //     );
-                //     await this.googleDriveService.addPermission(
-                //         gdFile.data.id,
-                //         'writer',
-                //         mentorCart.mentor.user.email
-                //     );
-                // }
-
-                // const zoomMeetingInfo = this.orderService.generateZoomMeetingInfo(
-                //     mentorCart.mentor,
-                //     user,
-                //     item.service,
-                //     item.timeslot
-                // );
-                // const zoomMeeting =
-                //     await this.zoomMeetingService.createMeeting(zoomMeetingInfo);
-
-                // const meeting = await this.orderService.createMeeting(
-                //     order,
-                //     mentorCart.mentor,
-                //     user,
-                //     item.service,
-                //     item.timeslot,
-                //     zoomMeeting,
-                //     item.start,
-                //     item.end,
-                //     googleDriveFolderId
-                // );
-            }
+        // upload files
+        for (const fileEntity of service.files) {
+            const file = await this.fileService.getAzureFileReadStream(fileEntity);
+            const gdFile = await this.googleDriveService.uploadSingleFile(
+                fileEntity.name,
+                file,
+                fileEntity.type,
+                googleDriveFolderId
+            );
         }
+
+        // create order
+        const order = await this.orderService.createOrder(
+            user,
+            service,
+            googleDriveFolderId,
+            payment_session.id
+        );
+
+        // create meeting(s)
+        for (const m of meetings) {
+            const zoomMeetingInfo = this.orderService.generateZoomMeetingInfo(
+                service,
+                m.start
+            );
+            const zoomMeeting =
+                await this.zoomMeetingService.createMeeting(zoomMeetingInfo);
+            const meeting = await this.orderService.createMeeting(
+                order,
+                m.timeslot,
+                zoomMeeting,
+                m.start,
+                m.end
+            );
+        }
+
         return { payment_session_id: payment_session.id };
     }
 

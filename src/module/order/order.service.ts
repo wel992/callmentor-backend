@@ -13,6 +13,7 @@ import * as moment from 'moment';
 import { MeetingStatus } from '@/entity/meetingStatus.entity';
 import { ZoomMeeting } from '@/entity/zoomMeeting.entity';
 import { OrderStatus } from '@/entity/orderStatus.entity';
+import { File } from '@/entity/file.entity';
 
 @Injectable()
 export class OrderService {
@@ -66,7 +67,12 @@ export class OrderService {
         });
     }
 
-    async createOrder(currentUser: CurrentUserType, payment_session: string) {
+    async createOrder(
+        currentUser: CurrentUserType,
+        service: Service,
+        googleDriveFolderId: string,
+        payment_session: string
+    ) {
         const order = new Order();
         order.paymentSession = payment_session;
         order.orderStatus = await this.orderStatusRepo.findOne({
@@ -74,6 +80,10 @@ export class OrderService {
                 name: 'Unpaid',
             },
         });
+        order.service = service;
+        order.mentor = service.mentor;
+        order.menteeId = currentUser.menteeId;
+        order.googleDriveFolderId = googleDriveFolderId;
         return await this.orderRepo.save(order);
     }
 
@@ -105,15 +115,10 @@ export class OrderService {
         };
     }
 
-    generateZoomMeetingInfo(
-        mentor: Mentor,
-        currentUser: CurrentUserType,
-        service: Service,
-        timeslot: Timeslot
-    ) {
+    generateZoomMeetingInfo(service: Service, start: Date) {
         return {
             topic: service.serviceType.name,
-            start_time: moment(timeslot.start).format('YYYY-MM-DDTHH:mm:SS'),
+            start_time: moment(start).format('YYYY-MM-DDTHH:mm:SS'),
             timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
             type: 2,
         };
@@ -121,14 +126,10 @@ export class OrderService {
 
     async createMeeting(
         order: Order,
-        mentor: Mentor,
-        currentUser: CurrentUserType,
-        service: Service,
         timeslot: Timeslot,
         zoomMeeting: ZoomMeeting,
         start: Date,
-        end: Date,
-        googleDriveFolderId: string
+        end: Date
     ) {
         let meeting = new Meeting();
         meeting.orderId = order.id;
@@ -195,8 +196,57 @@ export class OrderService {
         return await this.orderRepo.save(order);
     }
 
+    async getServicePrice(service: Service, mentor: Mentor, file: File) {
+        const hourlySalary = mentor.hourlySalary;
+        let price = 0;
+        switch (service.serviceType.name.toLowerCase()) {
+            case 'resume review':
+                price = this.resumeReviewPrice(file?.wordCount || 500, hourlySalary);
+                break;
+            case 'resume rewrite':
+                price = this.resumeRewritePrice(hourlySalary);
+                break;
+            default:
+                price = this.meetingPrice(this.getServiceDuration(service), hourlySalary);
+                break;
+        }
+        return price;
+    }
+
+    async generateOrderRequest(orderRequest: any) {
+        const retVal = {} as any;
+        const service = await this.serviceRepo.findOne({
+            where: { id: orderRequest.serviceId },
+            relations: {
+                serviceType: true,
+                mentor: true,
+                files: true,
+            },
+        });
+        const mentor = retVal.service.mentor;
+        const checkoutResult = orderRequest.checkoutResult;
+        const resumeEntityId = checkoutResult.find(cr => cr.type === 'resume').data.id;
+        const meetings = checkoutResult
+            .filter(cr => cr.type === 'meeting')
+            .map(async m => {
+                const timeslot = await this.timeslotRepo.findOne({
+                    where: { id: m.data.timeslotId },
+                });
+                return {
+                    timeslot,
+                    ...this.getStartEnd(service, timeslot, m.data.start),
+                };
+            });
+        return {
+            service,
+            mentor,
+            meetings,
+            resumeEntityId,
+        };
+    }
+
     private getStartEnd(service: Service, timeslot: Timeslot, start: string) {
-        const duration = 60;
+        const duration = this.getServiceDuration(service);
         const timeslotStart = timeslot.start;
         const actualStart = new Date(start);
         actualStart.setFullYear(
@@ -251,4 +301,35 @@ export class OrderService {
         // delete original timeslot
         await this.timeslotRepo.softDelete(timeslot.id);
     }
+
+    private resumeReviewPrice = (wordCount, hourlySalary) => {
+        let price = 1.5 * hourlySalary;
+        const over = wordCount - 500;
+        if (over > 0) {
+            price += Math.ceil(over / 100) * 0.2 * hourlySalary;
+        }
+        return price;
+    };
+
+    private resumeRewritePrice = hourlySalary => 2.4 * 1.5 * hourlySalary;
+
+    private meetingPrice = (duration, hourlySalary) =>
+        1.7 * (duration / 60) * hourlySalary;
+
+    private getServiceDuration = service => {
+        switch (service.serviceType.name.toLowerCase()) {
+            case 'interview training':
+                return 60;
+            case 'mock interview - bq':
+                return 60;
+            case 'mock interview - tech':
+                return 90;
+            case 'consulting':
+                return 60;
+            case 'linkedin review':
+                return 60;
+            default:
+                return 0;
+        }
+    };
 }
