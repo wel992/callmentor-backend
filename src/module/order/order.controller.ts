@@ -39,17 +39,13 @@ export class OrderController {
         const { service, mentor, meetings, resumeEntityId } =
             await this.orderService.generateOrderRequest(orderRequest);
         const resume = await this.fileService.getAzureFileById(resumeEntityId);
-        const price = await this.orderService.getServicePrice(
-            service,
-            mentor,
-            resume.fileEntity
-        );
+        const price = await this.orderService.getServicePrice(service, resume.fileEntity);
 
         // create payment session
         const payment_items = [
             {
                 product_name: `${service.serviceType.name} from ${service.mentor.user.firstName} ${service.mentor.user.lastName}`,
-                amount: price * 100,
+                amount: parseFloat(price.toFixed(2)) * 100,
             },
         ];
         const payment_session = await this.stripeService.createSession(payment_items);

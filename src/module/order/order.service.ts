@@ -196,47 +196,42 @@ export class OrderService {
         return await this.orderRepo.save(order);
     }
 
-    async getServicePrice(service: Service, mentor: Mentor, file: File) {
-        const hourlySalary = mentor.hourlySalary;
+    async getServicePrice(service: Service, file: File) {
         let price = 0;
         switch (service.serviceType.name.toLowerCase()) {
             case 'resume review':
-                price = this.resumeReviewPrice(file?.wordCount || 500, hourlySalary);
-                break;
-            case 'resume rewrite':
-                price = this.resumeRewritePrice(hourlySalary);
+                price = this.resumeReviewPrice(file?.wordCount || 500, service.price);
                 break;
             default:
-                price = this.meetingPrice(this.getServiceDuration(service), hourlySalary);
+                price = service.price;
                 break;
         }
         return price;
     }
 
     async generateOrderRequest(orderRequest: any) {
-        const retVal = {} as any;
         const service = await this.serviceRepo.findOne({
             where: { id: orderRequest.serviceId },
             relations: {
                 serviceType: true,
-                mentor: true,
+                mentor: { user: true },
                 files: true,
             },
         });
-        const mentor = retVal.service.mentor;
+        const mentor = service.mentor;
         const checkoutResult = orderRequest.checkoutResult;
         const resumeEntityId = checkoutResult.find(cr => cr.type === 'resume').data.id;
-        const meetings = checkoutResult
-            .filter(cr => cr.type === 'meeting')
-            .map(async m => {
-                const timeslot = await this.timeslotRepo.findOne({
-                    where: { id: m.data.timeslotId },
-                });
-                return {
-                    timeslot,
-                    ...this.getStartEnd(service, timeslot, m.data.start),
-                };
+        const meetingResults = checkoutResult.filter(cr => cr.type === 'meeting');
+        const meetings = [];
+        for (const m of meetingResults) {
+            const timeslot = await this.timeslotRepo.findOne({
+                where: { id: m.data.timeslot.id },
             });
+            meetings.push({
+                timeslot,
+                ...this.getStartEnd(service, m.data.start),
+            });
+        }
         return {
             service,
             mentor,
@@ -245,15 +240,9 @@ export class OrderService {
         };
     }
 
-    private getStartEnd(service: Service, timeslot: Timeslot, start: string) {
+    private getStartEnd(service: Service, start: string) {
         const duration = this.getServiceDuration(service);
-        const timeslotStart = timeslot.start;
         const actualStart = new Date(start);
-        actualStart.setFullYear(
-            timeslotStart.getFullYear(),
-            timeslotStart.getMonth(),
-            timeslotStart.getDate()
-        );
         const actualEnd = moment(actualStart).add(duration, 'minutes').toDate();
         return {
             start: actualStart,
@@ -266,34 +255,23 @@ export class OrderService {
         meetingStart: Date,
         meetingEnd: Date
     ) {
-        const duration = 60;
-        const duration1 = (meetingStart.getTime() - timeslot.start.getTime()) / 60000;
-        const duration2 = (timeslot.end.getTime() - meetingEnd.getTime()) / 60000;
-
-        const servicesAccepted1 = [...timeslot.servicesAccepted].filter(
-            s => duration <= duration1
-        );
-        const servicesAccepted2 = [...timeslot.servicesAccepted].filter(
-            s => duration <= duration2
-        );
-
         const timeslots = [
             {
                 mentorId: timeslot.mentorId,
                 start: timeslot.start,
                 end: meetingStart,
-                servicesAccepted: servicesAccepted1,
+                servicesAccepted: timeslot.servicesAccepted,
             },
             {
                 mentorId: timeslot.mentorId,
                 start: meetingEnd,
                 end: timeslot.end,
-                servicesAccepted: servicesAccepted2,
+                servicesAccepted: timeslot.servicesAccepted,
             },
         ];
 
         for (const t of timeslots) {
-            if (t.servicesAccepted.length > 0) {
+            if (t.start.getTime() < t.end.getTime()) {
                 await this.timeslotRepo.save(t);
             }
         }
@@ -302,19 +280,13 @@ export class OrderService {
         await this.timeslotRepo.softDelete(timeslot.id);
     }
 
-    private resumeReviewPrice = (wordCount, hourlySalary) => {
-        let price = 1.5 * hourlySalary;
+    private resumeReviewPrice = (wordCount, price) => {
         const over = wordCount - 500;
         if (over > 0) {
-            price += Math.ceil(over / 100) * 0.2 * hourlySalary;
+            price += Math.ceil(over / 100) * (0.2 / 1.5) * price;
         }
         return price;
     };
-
-    private resumeRewritePrice = hourlySalary => 2.4 * 1.5 * hourlySalary;
-
-    private meetingPrice = (duration, hourlySalary) =>
-        1.7 * (duration / 60) * hourlySalary;
 
     private getServiceDuration = service => {
         switch (service.serviceType.name.toLowerCase()) {

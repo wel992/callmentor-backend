@@ -104,7 +104,7 @@ copy values from the key file to GOOGLE_CLIENT_EMAIL, GOOGLE_PRIVATE_KEY
 
 ### How to set up stripe
 
-[Click Here] (https://docs.stripe.com/checkout/embedded/quickstart?client=react)
+[Click Here](https://docs.stripe.com/checkout/embedded/quickstart?client=react)
 
 ## Test
 

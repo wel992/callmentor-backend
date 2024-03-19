@@ -49,6 +49,9 @@ export class Service {
     @Column({ default: () => '0' })
     isAvailable: boolean = false;
 
+    @Column('decimal', { precision: 10, scale: 2, default: () => '0' })
+    price: number;
+
     @CreateDateColumn({
         default: () => 'getdate()',
     })
