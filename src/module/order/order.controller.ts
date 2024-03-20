@@ -7,6 +7,7 @@ import {
     Get,
     Param,
     UnauthorizedException,
+    BadRequestException,
 } from '@nestjs/common';
 import { OrderService } from './order.service';
 import { CurrentUser } from '@/decorators/currentUser.decorator';
@@ -17,6 +18,7 @@ import { GoogleDriveService } from '../google/googleDrive.service';
 import { FileService } from '../file/file.service';
 import { LoggedInGuard } from '@/guards/loggedIn.guard';
 import { StripeService } from '../stripe/stripe.service';
+import { GeneralEntityService } from '../generalEntity/generalEntity.service';
 
 @Controller('order')
 export class OrderController {
@@ -25,7 +27,8 @@ export class OrderController {
         private readonly zoomMeetingService: ZoomMeetingService,
         private readonly googleDriveService: GoogleDriveService,
         private readonly fileService: FileService,
-        private readonly stripeService: StripeService
+        private readonly stripeService: StripeService,
+        private readonly generalEntityService: GeneralEntityService
     ) {}
 
     @Post('/cart')
@@ -146,5 +149,54 @@ export class OrderController {
             await this.orderService.updateOrderStatusPaid(order);
         }
         return { status: session.status };
+    }
+
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
+    @Post('googleDriveFolder/:orderId')
+    public async uploadFilesToGoogleDriveFolder(
+        @CurrentUser() user: CurrentUserType,
+        @Param('orderId') orderId: number,
+        @Body() body: Array<{ id: number }>
+    ) {
+        const orderMeetingRec = await this.orderService.getOrderDetails(user, orderId);
+        const orderRec = orderMeetingRec.order;
+        if(!orderRec){
+            throw BadRequestException;
+        }
+        if(orderRec.menteeId != user.id && orderRec.mentorId != user.id){
+            throw UnauthorizedException;
+        }
+        for (const f of body) {
+            const { fileEntity, stream } = await this.fileService.getAzureFileById(f.id);
+            const gdFile = await this.googleDriveService.uploadSingleFile(
+                fileEntity.name,
+                stream,
+                fileEntity.type,
+                orderRec.googleDriveFolderId
+            );
+            await this.googleDriveService.addPermission(
+                gdFile.data.id,
+                'writer',
+                user.email
+            );
+        }
+        return 'Done!';
+    }
+
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
+    @Get('googleDriveFolder/:orderId')
+    public async listFilesInGoogleDriveFolder(
+        @CurrentUser() user: CurrentUserType,
+        @Param('orderId') orderId: number
+    ) {
+        const order = await this.generalEntityService.get(
+            user,
+            'Order',
+            orderId,
+            true
+        );
+        if(!order){ throw UnauthorizedException;}
+        const result = await this.googleDriveService.listFiles(order.googleDriveFolderId);
+        return result.data.files;
     }
 }
