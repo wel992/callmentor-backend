@@ -152,25 +152,27 @@ export class OrderController {
     }
 
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
-    @Post('googleDriveFolder/:meetingId')
+    @Post('googleDriveFolder/:orderId')
     public async uploadFilesToGoogleDriveFolder(
         @CurrentUser() user: CurrentUserType,
-        @Param('meetingId') meetingId: number,
+        @Param('orderId') orderId: number,
         @Body() body: Array<{ id: number }>
     ) {
-        const meeting = await this.generalEntityService.get(
-            user,
-            'Meeting',
-            meetingId,
-            true
-        );
+        const orderMeetingRec = await this.orderService.getOrderDetails(user, orderId);
+        const orderRec = orderMeetingRec.order;
+        if(!orderRec){
+            throw BadRequestException;
+        }
+        if(orderRec.menteeId != user.id && orderRec.mentorId != user.id){
+            throw UnauthorizedException;
+        }
         for (const f of body) {
             const { fileEntity, stream } = await this.fileService.getAzureFileById(f.id);
             const gdFile = await this.googleDriveService.uploadSingleFile(
                 fileEntity.name,
                 stream,
                 fileEntity.type,
-                meeting.googleDriveFolderId
+                orderRec.googleDriveFolderId
             );
             await this.googleDriveService.addPermission(
                 gdFile.data.id,
