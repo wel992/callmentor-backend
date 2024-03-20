@@ -3,18 +3,11 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { MeetingControllerPublic } from './meeting.controller';
 import { ZoomModule } from '../zoom/zoom.module';
-import { GoogleModule } from '../google/google.module';
-import { FileModule } from '../file/file.module';
-import { GeneralEntityModule } from '../generalEntity/generalEntity.module';
-import { Order } from '@/entity/order.entity';
 
 @Module({
     imports: [
-        TypeOrmModule.forFeature([Meeting, Order]),
+        TypeOrmModule.forFeature([Meeting]),
         ZoomModule,
-        GoogleModule,
-        FileModule,
-        GeneralEntityModule,
     ],
     controllers: [MeetingControllerPublic],
     providers: [],
