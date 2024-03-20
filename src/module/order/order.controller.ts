@@ -182,19 +182,20 @@ export class OrderController {
     }
 
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
-    @Get('googleDriveFolder/:folderId')
+    @Get('googleDriveFolder/:orderId')
     public async listFilesInGoogleDriveFolder(
         @CurrentUser() user: CurrentUserType,
-        @Param('folderId') folderId: string
+        @Param('orderId') orderId: number
     ) {
-        const orderRec = await this.orderService.getOrderRecordByFolderId(folderId);
+        const orderMeetingRec = await this.orderService.getOrderDetails(user, orderId);
+        const orderRec = orderMeetingRec.order;
         if(!orderRec){
             throw BadRequestException;
         }
         if(orderRec.menteeId != user.id && orderRec.mentorId != user.id){
             throw UnauthorizedException;
         }
-        const result = await this.googleDriveService.listFiles(folderId);
+        const result = await this.googleDriveService.listFiles(orderRec.googleDriveFolderId);
         return result.data.files;
     }
 }

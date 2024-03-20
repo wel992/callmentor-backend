@@ -245,11 +245,6 @@ export class OrderService {
         };
     }
 
-    async getOrderRecordByFolderId(FolderId: string) {
-        const orderRec = await this.orderRepo.findOne({where: {googleDriveFolderId:FolderId}});
-        return orderRec;
-    }
-
     private getStartEnd(service: Service, timeslot: Timeslot, start: string) {
         const duration = this.getServiceDuration(service);
         const timeslotStart = timeslot.start;
