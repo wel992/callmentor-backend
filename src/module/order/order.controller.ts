@@ -189,15 +189,14 @@ export class OrderController {
         @CurrentUser() user: CurrentUserType,
         @Param('orderId') orderId: number
     ) {
-        const orderMeetingRec = await this.orderService.getOrderDetails(user, orderId);
-        const orderRec = orderMeetingRec.order;
-        if(!orderRec){
-            throw BadRequestException;
-        }
-        if(orderRec.menteeId != user.id && orderRec.mentorId != user.id){
-            throw UnauthorizedException;
-        }
-        const result = await this.googleDriveService.listFiles(orderRec.googleDriveFolderId);
+        const order = await this.generalEntityService.get(
+            user,
+            'Order',
+            orderId,
+            true
+        );
+        if(!order){ throw UnauthorizedException;}
+        const result = await this.googleDriveService.listFiles(order.googleDriveFolderId);
         return result.data.files;
     }
 }
