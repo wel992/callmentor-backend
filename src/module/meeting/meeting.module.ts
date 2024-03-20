@@ -6,10 +6,11 @@ import { ZoomModule } from '../zoom/zoom.module';
 import { GoogleModule } from '../google/google.module';
 import { FileModule } from '../file/file.module';
 import { GeneralEntityModule } from '../generalEntity/generalEntity.module';
+import { Order } from '@/entity/order.entity';
 
 @Module({
     imports: [
-        TypeOrmModule.forFeature([Meeting]),
+        TypeOrmModule.forFeature([Meeting, Order]),
         ZoomModule,
         GoogleModule,
         FileModule,

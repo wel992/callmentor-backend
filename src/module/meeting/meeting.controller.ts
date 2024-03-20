@@ -14,12 +14,12 @@ import { Order } from '@/entity/order.entity';
 @Controller('meeting')
 export class MeetingControllerPublic {
     constructor(
+        @InjectRepository(Order)
+        private readonly orderRepo: Repository<Order>,
         private readonly generalEntityService: GeneralEntityService,
         private readonly zoomMeetingService: ZoomMeetingService,
         private readonly googleDriveService: GoogleDriveService,
         private readonly fileService: FileService,
-        @InjectRepository(Order)
-        private readonly orderRepo: Repository<Order>,
     ) {}
 
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
