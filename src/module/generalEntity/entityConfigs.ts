@@ -187,7 +187,7 @@ export const entityConfigs = {
             defaultSortBy: [['id', 'ASC']],
             searchableColumns: ['name'],
         },
-        reportableColumns: ['name'],
+        reportableColumns: ['name', 'workflowConfig'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
     },
     School: {

@@ -4,7 +4,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import Timeslot from '@/entity/timeslot.entity';
 import { Service } from '@/entity/service.entity';
-import { CartItemDto } from './dto/cart.dto';
+import { CartItemDto, OrderRequest } from './dto/cart.dto';
 import { CurrentUserType } from '@/decorators/currentUserType';
 import { Order } from '@/entity/order.entity';
 import { Meeting } from '@/entity/meeting.entity';
@@ -206,10 +206,10 @@ export class OrderService {
                 price = service.price;
                 break;
         }
-        return price;
+        return parseFloat(price.toFixed(2));
     }
 
-    async generateOrderRequest(orderRequest: any) {
+    async generateOrderRequest(orderRequest: OrderRequest) {
         const service = await this.serviceRepo.findOne({
             where: { id: orderRequest.serviceId },
             relations: {
@@ -218,18 +218,23 @@ export class OrderService {
                 files: true,
             },
         });
+        const config = this.getServiceTypeConfig(service);
         const mentor = service.mentor;
         const checkoutResult = orderRequest.checkoutResult;
         const resumeEntityId = checkoutResult.find(cr => cr.type === 'resume').data.id;
         const meetingResults = checkoutResult.filter(cr => cr.type === 'meeting');
         const meetings = [];
         for (const m of meetingResults) {
+            const meetingConfig = config.find(
+                c => c.type === m.type && c.name === m.name
+            );
             const timeslot = await this.timeslotRepo.findOne({
                 where: { id: m.data.timeslot.id },
+                relations: { servicesAccepted: true },
             });
             meetings.push({
                 timeslot,
-                ...this.getStartEnd(service, m.data.start),
+                ...this.getStartEnd(meetingConfig.duration || 60, m.data.start),
             });
         }
         return {
@@ -240,8 +245,7 @@ export class OrderService {
         };
     }
 
-    private getStartEnd(service: Service, start: string) {
-        const duration = this.getServiceDuration(service);
+    private getStartEnd(duration, start: string) {
         const actualStart = new Date(start);
         const actualEnd = moment(actualStart).add(duration, 'minutes').toDate();
         return {
@@ -282,26 +286,15 @@ export class OrderService {
 
     private resumeReviewPrice = (wordCount, price) => {
         const over = wordCount - 500;
+        const overPricePer100 = Math.round(((0.2 / 1.5) * price) / 5) * 5 - 0.01;
         if (over > 0) {
-            price += Math.ceil(over / 100) * (0.2 / 1.5) * price;
+            const overPrice = Math.ceil(over / 100) * overPricePer100;
+            price += overPrice;
         }
         return price;
     };
 
-    private getServiceDuration = service => {
-        switch (service.serviceType.name.toLowerCase()) {
-            case 'interview training':
-                return 60;
-            case 'mock interview - bq':
-                return 60;
-            case 'mock interview - tech':
-                return 90;
-            case 'consulting':
-                return 60;
-            case 'linkedin review':
-                return 60;
-            default:
-                return 0;
-        }
-    };
+    private getServiceTypeConfig(service) {
+        return JSON.parse(service.serviceType?.workflowConfig);
+    }
 }
