@@ -7,6 +7,8 @@ import { User } from '@/entity/user.entity';
 import { GoogleDriveService } from '../google/googleDrive.service';
 import { GeneralEntityService } from '../generalEntity/generalEntity.service';
 import { OrderService } from '../order/order.service';
+import { CurrentUserType } from '@/decorators/currentUserType';
+import { ObjectLiteral } from 'typeorm';
 //import { RealtimeService } from './realtime.service';
 
 
@@ -75,15 +77,16 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
       //   socket.emit('error', new UnauthorizedException());
       //   return;
       // }
-
-      const order = await this.generalEntityService.get(
-        user,
-        'Order',
-        data.orderId,
-        true
-      );
-      //If the requested folder is not belong to the users
-      if(!order){
+      var order:ObjectLiteral;
+      try{
+          order = await this.generalEntityService.get(
+          user,
+          'Order',
+          data.orderId,
+          true
+        );
+      }
+      catch (err) {
         socket.emit('error', new UnauthorizedException());
         return this.disconnect(socket);
       }
@@ -126,7 +129,7 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
     });
   }
  
-  private async authorizeFromJWT(jwt:string) : Promise<User>{
+  private async authorizeFromJWT(jwt:string) : Promise<CurrentUserType>{
     jwt = jwt.slice(7);
     const payload = this.jwtService.verify(jwt, {
       secret: process.env.JWT_SECRET,
