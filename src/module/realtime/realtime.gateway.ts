@@ -38,7 +38,7 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
             return this.disconnect(socket);
           }
           else{
-            socket.emit('message', 'Welcome: ' + user.firstName);
+            socket.emit('message', 'Welcome: ' + user.firstName + ' ' + user.lastName);
           }
       }
       catch{
@@ -59,7 +59,7 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
   @SubscribeMessage('fileaccess')
   async handleEvent(socket:Socket, payload:any){
       let data = JSON.parse(payload);
-      if(!data.folderId || data.ReleaseAcess == undefined){
+      if(data.orderId == undefined || data.releaseAccess == undefined){
         socket.emit('error', 'Incorrect Message Format.');
         return;
       }
@@ -69,16 +69,17 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
         socket.emit('error', new UnauthorizedException());
         return this.disconnect(socket);
       }
-      const orderRelatedToTheFolder = await this.orderService.getOrderByGoogleDriveFolderId(data.folderId);
-      //Reject but not disconnect
-      if(!orderRelatedToTheFolder){
-        socket.emit('error', new UnauthorizedException());
-        return;
-      }
+      // const orderRelatedToTheFolder = await this.orderService.getOrderByGoogleDriveFolderId(data.folderId);
+      // //Reject but not disconnect
+      // if(!orderRelatedToTheFolder){
+      //   socket.emit('error', new UnauthorizedException());
+      //   return;
+      // }
+
       const order = await this.generalEntityService.get(
         user,
         'Order',
-        orderRelatedToTheFolder.id,
+        data.orderId,
         true
       );
       //If the requested folder is not belong to the users
@@ -88,19 +89,17 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
       }
 
       //Publish the folder
-      if(data.ReleaseAcess){
-        socket.join(data.folderId);
-        this.googleDriveService.addGlobalAccess(data.folderId);
+      if(data.releaseAccess){
+        socket.join(order.googleDriveFolderId);
+        this.googleDriveService.addGlobalAccess(order.googleDriveFolderId);
         socket.emit('message', 'success');
       }
       //Restrict the folder
       else{
-        this.leaveRoomAndCheckAccess(socket, data.folderId)
+        this.leaveRoomAndCheckAccess(socket, order.googleDriveFolderId)
         socket.emit('message', 'success');
       }
   }
-
-
 
   private disconnect(socket: Socket){
     this.leaveAllRoomsAndCheckAccess(socket);
@@ -133,7 +132,7 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
       secret: process.env.JWT_SECRET,
     });
     if(payload && payload.id){
-      return this.authService.getUser(payload.id);
+      return this.authService.authorize({'id': payload.id});
     }
     else{
       return null;
