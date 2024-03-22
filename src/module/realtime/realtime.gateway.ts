@@ -25,8 +25,8 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
     ){}
 
   @SubscribeMessage('message')
-  handleMessage(client: any, payload: any){
-    this.server.emit('message', 'text message');
+  handleMessage(socket: Socket){
+    socket.emit('message', 'test message from server');
   }
 
 
@@ -34,13 +34,15 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
       try{
           const user = await this.authorizeFromJWT(socket.handshake.headers.authorization);
           if(!user){
+            socket.emit('error', new UnauthorizedException());
             return this.disconnect(socket);
           }
           else{
-            this.server.emit('message', 'Welcome: ' + user.firstName);
+            socket.emit('message', 'Welcome: ' + user.firstName);
           }
       }
       catch{
+        socket.emit('error', new UnauthorizedException());
         return this.disconnect(socket);
       }
       console.log('On Connect');
@@ -55,18 +57,24 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
   
 
   @SubscribeMessage('fileaccess')
-  async handleEvent(socket:Socket, @MessageBody() data:any){
-      if(!data.folderId || !data.ReleaseAcess){
-        socket.emit('message', 'Incorrect Message Format.');
+  async handleEvent(socket:Socket, payload:any){
+      let data = JSON.parse(payload);
+      if(!data.folderId || data.ReleaseAcess == undefined){
+        socket.emit('error', 'Incorrect Message Format.');
         return;
       }
       const user = await this.authorizeFromJWT(socket.handshake.headers.authorization);
       //If user is not authorized
       if(!user){
-        socket.emit('message', 'Unauthorized');
+        socket.emit('error', new UnauthorizedException());
         return this.disconnect(socket);
       }
       const orderRelatedToTheFolder = await this.orderService.getOrderByGoogleDriveFolderId(data.folderId);
+      //Reject but not disconnect
+      if(!orderRelatedToTheFolder){
+        socket.emit('error', new UnauthorizedException());
+        return;
+      }
       const order = await this.generalEntityService.get(
         user,
         'Order',
@@ -75,7 +83,7 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
       );
       //If the requested folder is not belong to the users
       if(!order){
-        socket.emit('message', 'Unauthorized');
+        socket.emit('error', new UnauthorizedException());
         return this.disconnect(socket);
       }
 
@@ -83,17 +91,18 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
       if(data.ReleaseAcess){
         socket.join(data.folderId);
         this.googleDriveService.addGlobalAccess(data.folderId);
+        socket.emit('message', 'success');
       }
       //Restrict the folder
       else{
         this.leaveRoomAndCheckAccess(socket, data.folderId)
+        socket.emit('message', 'success');
       }
   }
 
 
 
   private disconnect(socket: Socket){
-    socket.emit('Error', new UnauthorizedException());
     this.leaveAllRoomsAndCheckAccess(socket);
     socket.disconnect();
   }
@@ -101,13 +110,20 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
   private leaveRoomAndCheckAccess(socket: Socket, folderId: string){
     socket.leave(folderId);
     if(!this.server.sockets.adapter.rooms.get(folderId) || this.server.sockets.adapter.rooms.get(folderId).size == 0){
-      this.googleDriveService.removeGlobalAccess(folderId);
+      //There is a room created named with socket id automatically upon socket connection
+      if(folderId != socket.id){
+        this.googleDriveService.removeGlobalAccess(folderId);
+        console.log(folderId + ' is closed for global viewing')
+      }
     }
   }
 
   private leaveAllRoomsAndCheckAccess(socket: Socket){
     socket.rooms.forEach(folderId =>{
-      this.leaveRoomAndCheckAccess(socket, folderId)
+      if(folderId != socket.id){
+        this.leaveRoomAndCheckAccess(socket, folderId);
+        console.log(folderId);
+      }
     });
   }
  

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { drive_v3, drive, GaxiosPromise } from '@googleapis/drive';
 import { GoogleAuth } from 'google-auth-library';
 import { join } from 'path';
@@ -6,6 +6,8 @@ import { join } from 'path';
 import 'dotenv/config';
 import { envConfigObj } from '@/config';
 import { ReadStream } from 'fs';
+import { Console } from 'console';
+import { NotFoundError } from 'rxjs';
 
 @Injectable()
 export class GoogleDriveService {
@@ -97,19 +99,24 @@ export class GoogleDriveService {
         fileId
     ) {
         //Need to first get the permission id that allow global access
-        const permissionList = await this.drive.permissions.list({
-            fileId: fileId,
-        })
-        var permissionId:string;
-        permissionList.data.permissions.forEach(permissionObj => {
-            if(permissionObj.type == "anyone"){
-                permissionId = permissionObj.id;
-            }
-        })
-        await this.drive.permissions.delete({
-            fileId: fileId,
-            permissionId: permissionId
-        });
+        try{
+            const permissionList = await this.drive.permissions.list({
+                fileId: fileId,
+            })
+            var permissionId:string;
+            permissionList.data.permissions.forEach(permissionObj => {
+                if(permissionObj.type == "anyone"){
+                    permissionId = permissionObj.id;
+                }
+            })
+            await this.drive.permissions.delete({
+                fileId: fileId,
+                permissionId: permissionId
+            });
+        }
+        catch{
+            return;
+        }
     }
 
 
