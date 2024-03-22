@@ -9,6 +9,7 @@ import { GeneralEntityService } from '../generalEntity/generalEntity.service';
 import { OrderService } from '../order/order.service';
 import { CurrentUserType } from '@/decorators/currentUserType';
 import { ObjectLiteral } from 'typeorm';
+import { SocketFileAccessRequest } from './dto/socket.dto';
 //import { RealtimeService } from './realtime.service';
 
 
@@ -37,7 +38,8 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
           const user = await this.authorizeFromJWT(socket.handshake.headers.authorization);
           if(!user){
             socket.emit('error', new UnauthorizedException());
-            return this.disconnect(socket);
+            this.leaveAllRoomsAndCheckAccess(socket);
+            return socket.disconnect();
           }
           else{
             socket.emit('message', 'Welcome: ' + user.firstName + ' ' + user.lastName);
@@ -45,38 +47,38 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
       }
       catch{
         socket.emit('error', new UnauthorizedException());
-        return this.disconnect(socket);
+        this.leaveAllRoomsAndCheckAccess(socket);
+        return socket.disconnect();
       }
-      console.log('On Connect');
+      console.log('On Connect: ' + socket.id);
+
+      socket.on("fileaccess", (arg1, callback) =>{
+        this.handleFileAccessEvent(socket, arg1);
+      });
+
+      socket.on("disconnecting", () => {
+        this.leaveAllRoomsAndCheckAccess(socket);
+      });
   }
-  
+
   handleDisconnect(socket:Socket){
-      socket.emit('message', 'Bye');
-      this.disconnect(socket);
-      console.log('On Disconnect');
+      console.log('On Disconnect: ' + socket.id);
   }
 
-  
-
-  @SubscribeMessage('fileaccess')
-  async handleEvent(socket:Socket, payload:any){
-      let data = JSON.parse(payload);
+  private async handleFileAccessEvent(socket:Socket, payload:any){
+      let data = JSON.parse(payload) as SocketFileAccessRequest;
       if(data.orderId == undefined || data.releaseAccess == undefined){
-        socket.emit('error', 'Incorrect Message Format.');
+        socket.emit('fileaccess', 'Error: Incorrect Message Format.');
         return;
       }
       const user = await this.authorizeFromJWT(socket.handshake.headers.authorization);
       //If user is not authorized
       if(!user){
-        socket.emit('error', new UnauthorizedException());
-        return this.disconnect(socket);
+        socket.emit('fileaccess', new UnauthorizedException());
+        socket.disconnect();
+        return;
       }
-      // const orderRelatedToTheFolder = await this.orderService.getOrderByGoogleDriveFolderId(data.folderId);
-      // //Reject but not disconnect
-      // if(!orderRelatedToTheFolder){
-      //   socket.emit('error', new UnauthorizedException());
-      //   return;
-      // }
+
       var order:ObjectLiteral;
       try{
           order = await this.generalEntityService.get(
@@ -87,26 +89,25 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
         );
       }
       catch (err) {
-        socket.emit('error', new UnauthorizedException());
-        return this.disconnect(socket);
+        socket.emit('fileaccess', new UnauthorizedException());
+        socket.disconnect();
+        return;
       }
 
       //Publish the folder
       if(data.releaseAccess){
         socket.join(order.googleDriveFolderId);
         this.googleDriveService.addGlobalAccess(order.googleDriveFolderId);
-        socket.emit('message', 'success');
+        console.log(order.googleDriveFolderId + ' is opened for global viewing')
+        socket.emit('fileaccess', 'success');
+        return;
       }
       //Restrict the folder
       else{
         this.leaveRoomAndCheckAccess(socket, order.googleDriveFolderId)
-        socket.emit('message', 'success');
+        socket.emit('fileaccess', 'success');
+        return;
       }
-  }
-
-  private disconnect(socket: Socket){
-    this.leaveAllRoomsAndCheckAccess(socket);
-    socket.disconnect();
   }
 
   private leaveRoomAndCheckAccess(socket: Socket, folderId: string){
@@ -124,7 +125,6 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
     socket.rooms.forEach(folderId =>{
       if(folderId != socket.id){
         this.leaveRoomAndCheckAccess(socket, folderId);
-        console.log(folderId);
       }
     });
   }

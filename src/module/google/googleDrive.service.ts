@@ -6,8 +6,6 @@ import { join } from 'path';
 import 'dotenv/config';
 import { envConfigObj } from '@/config';
 import { ReadStream } from 'fs';
-import { Console } from 'console';
-import { NotFoundError } from 'rxjs';
 
 @Injectable()
 export class GoogleDriveService {
