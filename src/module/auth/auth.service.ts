@@ -243,6 +243,15 @@ export class AuthService {
         };
     }
 
+    async getUser(id: number): Promise<User> {
+        return this.userRepo.findOne({
+          where: { id },
+          relations: {
+            userRoles: true,
+          },
+        });
+    }
+    
     private generateOneTimePassword(): string {
         const minm = 100000;
         const maxm = 999999;

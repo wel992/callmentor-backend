@@ -80,6 +80,39 @@ export class GoogleDriveService {
         });
     }
 
+
+    public async addGlobalAccess(
+        fileId
+    ): GaxiosPromise<drive_v3.Schema$Permission> {
+        return await this.drive.permissions.create({
+            requestBody: {
+                role: 'writer',
+                type: 'anyone',
+            },
+            fileId: fileId,
+        });
+    }
+
+    public async removeGlobalAccess(
+        fileId
+    ) {
+        //Need to first get the permission id that allow global access
+        const permissionList = await this.drive.permissions.list({
+            fileId: fileId,
+        })
+        var permissionId:string;
+        permissionList.data.permissions.forEach(permissionObj => {
+            if(permissionObj.type == "anyone"){
+                permissionId = permissionObj.id;
+            }
+        })
+        await this.drive.permissions.delete({
+            fileId: fileId,
+            permissionId: permissionId
+        });
+    }
+
+
     public async listFiles(folderId): GaxiosPromise<drive_v3.Schema$FileList> {
         return await this.drive.files.list({
             q: `'${folderId}' in parents and trashed = false`,

@@ -15,6 +15,7 @@ import { ZoomModule } from './module/zoom/zoom.module';
 import { MeetingModule } from './module/meeting/meeting.module';
 import { StripeModule } from './module/stripe/stripe.module';
 import { ServiceModule } from './module/service/service.module';
+import { RealtimeModule } from './module/realtime/realtime.module';
 
 @Module({
     imports: [
@@ -63,6 +64,7 @@ import { ServiceModule } from './module/service/service.module';
         ZoomModule,
         StripeModule,
         ServiceModule,
+        RealtimeModule,
     ],
     providers: [],
 })

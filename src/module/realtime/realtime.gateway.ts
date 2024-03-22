@@ -1,0 +1,127 @@
+import { WebSocketGateway, OnGatewayConnection, WebSocketServer, SubscribeMessage, OnGatewayDisconnect, MessageBody } from '@nestjs/websockets';
+import { Socket, Server } from 'socket.io';
+import { AuthService } from '../auth/auth.service';
+import { UnauthorizedException } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
+import { User } from '@/entity/user.entity';
+import { GoogleDriveService } from '../google/googleDrive.service';
+import { GeneralEntityService } from '../generalEntity/generalEntity.service';
+import { OrderService } from '../order/order.service';
+//import { RealtimeService } from './realtime.service';
+
+
+@WebSocketGateway()
+export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect{
+
+  @WebSocketServer()
+  server: Server;
+
+  constructor(
+    private authService: AuthService, 
+    private orderService: OrderService,
+    private jwtService: JwtService, 
+    private googleDriveService: GoogleDriveService, 
+    private generalEntityService:GeneralEntityService,
+    ){}
+
+  @SubscribeMessage('message')
+  handleMessage(client: any, payload: any){
+    this.server.emit('message', 'text message');
+  }
+
+
+  async handleConnection(socket: Socket) {
+      try{
+          const user = await this.authorizeFromJWT(socket.handshake.headers.authorization);
+          if(!user){
+            return this.disconnect(socket);
+          }
+          else{
+            this.server.emit('message', 'Welcome: ' + user.firstName);
+          }
+      }
+      catch{
+        return this.disconnect(socket);
+      }
+      console.log('On Connect');
+  }
+  
+  handleDisconnect(socket:Socket){
+      socket.emit('message', 'Bye');
+      this.disconnect(socket);
+      console.log('On Disconnect');
+  }
+
+  
+
+  @SubscribeMessage('fileaccess')
+  async handleEvent(socket:Socket, @MessageBody() data:any){
+      if(!data.folderId || !data.ReleaseAcess){
+        socket.emit('message', 'Incorrect Message Format.');
+        return;
+      }
+      const user = await this.authorizeFromJWT(socket.handshake.headers.authorization);
+      //If user is not authorized
+      if(!user){
+        socket.emit('message', 'Unauthorized');
+        return this.disconnect(socket);
+      }
+      const orderRelatedToTheFolder = await this.orderService.getOrderByGoogleDriveFolderId(data.folderId);
+      const order = await this.generalEntityService.get(
+        user,
+        'Order',
+        orderRelatedToTheFolder.id,
+        true
+      );
+      //If the requested folder is not belong to the users
+      if(!order){
+        socket.emit('message', 'Unauthorized');
+        return this.disconnect(socket);
+      }
+
+      //Publish the folder
+      if(data.ReleaseAcess){
+        socket.join(data.folderId);
+        this.googleDriveService.addGlobalAccess(data.folderId);
+      }
+      //Restrict the folder
+      else{
+        this.leaveRoomAndCheckAccess(socket, data.folderId)
+      }
+  }
+
+
+
+  private disconnect(socket: Socket){
+    socket.emit('Error', new UnauthorizedException());
+    this.leaveAllRoomsAndCheckAccess(socket);
+    socket.disconnect();
+  }
+
+  private leaveRoomAndCheckAccess(socket: Socket, folderId: string){
+    socket.leave(folderId);
+    if(!this.server.sockets.adapter.rooms.get(folderId) || this.server.sockets.adapter.rooms.get(folderId).size == 0){
+      this.googleDriveService.removeGlobalAccess(folderId);
+    }
+  }
+
+  private leaveAllRoomsAndCheckAccess(socket: Socket){
+    socket.rooms.forEach(folderId =>{
+      this.leaveRoomAndCheckAccess(socket, folderId)
+    });
+  }
+ 
+  private async authorizeFromJWT(jwt:string) : Promise<User>{
+    jwt = jwt.slice(7);
+    const payload = this.jwtService.verify(jwt, {
+      secret: process.env.JWT_SECRET,
+    });
+    if(payload && payload.id){
+      return this.authService.getUser(payload.id);
+    }
+    else{
+      return null;
+    }
+  }
+  // Implement other Socket.IO event handlers and message handlers
+}

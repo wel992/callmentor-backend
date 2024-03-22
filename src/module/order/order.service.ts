@@ -245,6 +245,14 @@ export class OrderService {
         };
     }
 
+    getOrderByGoogleDriveFolderId(folderId: string): Promise<Order>{
+        return this.orderRepo.findOne({
+            where: {
+                googleDriveFolderId: folderId,
+            },
+        });
+    }
+
     private getStartEnd(service: Service, timeslot: Timeslot, start: string) {
         const duration = this.getServiceDuration(service);
         const timeslotStart = timeslot.start;
