@@ -19,6 +19,7 @@ import { FileService } from '../file/file.service';
 import { LoggedInGuard } from '@/guards/loggedIn.guard';
 import { StripeService } from '../stripe/stripe.service';
 import { GeneralEntityService } from '../generalEntity/generalEntity.service';
+import { ObjectLiteral } from 'typeorm';
 
 @Controller('order')
 export class OrderController {
@@ -189,13 +190,18 @@ export class OrderController {
         @CurrentUser() user: CurrentUserType,
         @Param('orderId') orderId: number
     ) {
-        const order = await this.generalEntityService.get(
-            user,
-            'Order',
-            orderId,
-            true
-        );
-        if(!order){ throw UnauthorizedException;}
+        var order:ObjectLiteral;
+        try{
+            order = await this.generalEntityService.get(
+                user,
+                'Order',
+                orderId,
+                true
+            );
+        }
+        catch{
+            throw UnauthorizedException;
+        }
         const result = await this.googleDriveService.listFiles(order.googleDriveFolderId);
         return result.data.files;
     }

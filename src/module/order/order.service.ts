@@ -245,6 +245,20 @@ export class OrderService {
         };
     }
 
+    getOrderByGoogleDriveFolderId(folderId: string): Promise<Order>{
+        return this.orderRepo.findOne({
+            where: {
+                googleDriveFolderId: folderId,
+            },
+        });
+    }
+
+    async getAll():Promise<Order[]> {
+        const order = await this.orderRepo.find({select: ['googleDriveFolderId']});
+        return order;
+    }
+
+
     private getStartEnd(service: Service, timeslot: Timeslot, start: string) {
         const duration = this.getServiceDuration(service);
         const timeslotStart = timeslot.start;
