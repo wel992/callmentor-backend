@@ -221,7 +221,8 @@ export class OrderService {
         const config = this.getServiceTypeConfig(service);
         const mentor = service.mentor;
         const checkoutResult = orderRequest.checkoutResult;
-        const resumeEntityId = checkoutResult.find(cr => cr.type === 'resume').data.id;
+        const resumeEntityId =
+            checkoutResult.find(cr => cr.type === 'resume').data?.id || -1;
         const meetingResults = checkoutResult.filter(cr => cr.type === 'meeting');
         const meetings = [];
         for (const m of meetingResults) {
