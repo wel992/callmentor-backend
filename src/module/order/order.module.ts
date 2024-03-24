@@ -13,6 +13,7 @@ import { GoogleModule } from '../google/google.module';
 import { FileModule } from '../file/file.module';
 import { StripeModule } from '../stripe/stripe.module';
 import { OrderStatus } from '@/entity/orderStatus.entity';
+import { GeneralEntityModule } from '../generalEntity/generalEntity.module';
 
 @Module({
     imports: [
@@ -29,8 +30,10 @@ import { OrderStatus } from '@/entity/orderStatus.entity';
         GoogleModule,
         FileModule,
         StripeModule,
+        GeneralEntityModule
     ],
     controllers: [OrderController],
     providers: [OrderService],
+    exports: [OrderService]
 })
 export class OrderModule {}
