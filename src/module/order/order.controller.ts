@@ -151,7 +151,7 @@ export class OrderController {
         );
 
         if (order.orderStatus?.name === 'Unpaid' && session.status === 'complete') {
-            await this.orderService.updateOrderStatusPaid(order);
+            await this.orderService.updateOrderStatus(order, 'Pending Approval');
         }
         return { status: session.status };
     }
@@ -165,10 +165,10 @@ export class OrderController {
     ) {
         const orderMeetingRec = await this.orderService.getOrderDetails(user, orderId);
         const orderRec = orderMeetingRec.order;
-        if(!orderRec){
+        if (!orderRec) {
             throw BadRequestException;
         }
-        if(orderRec.menteeId != user.id && orderRec.mentorId != user.id){
+        if (orderRec.menteeId != user.id && orderRec.mentorId != user.id) {
             throw UnauthorizedException;
         }
         for (const f of body) {
@@ -194,16 +194,10 @@ export class OrderController {
         @CurrentUser() user: CurrentUserType,
         @Param('orderId') orderId: number
     ) {
-        var order:ObjectLiteral;
-        try{
-            order = await this.generalEntityService.get(
-                user,
-                'Order',
-                orderId,
-                true
-            );
-        }
-        catch{
+        let order: ObjectLiteral;
+        try {
+            order = await this.generalEntityService.get(user, 'Order', orderId, true);
+        } catch {
             throw UnauthorizedException;
         }
         const result = await this.googleDriveService.listFiles(order.googleDriveFolderId);

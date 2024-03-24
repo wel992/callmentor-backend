@@ -5,6 +5,7 @@ import {
     Entity,
     JoinColumn,
     ManyToOne,
+    OneToMany,
     PrimaryGeneratedColumn,
     UpdateDateColumn,
 } from 'typeorm';
@@ -12,6 +13,7 @@ import { OrderStatus } from './orderStatus.entity';
 import { Service } from './service.entity';
 import { Mentee } from './mentee.entity';
 import { Mentor } from './mentor.entity';
+import { Meeting } from './meeting.entity';
 
 @Entity()
 export class Order {
@@ -62,6 +64,9 @@ export class Order {
 
     @Column({ nullable: true })
     paymentSession?: string;
+
+    @OneToMany(() => Meeting, (meeting: Meeting) => meeting.order)
+    meeting: Meeting[];
 
     @CreateDateColumn({
         default: () => 'getdate()',

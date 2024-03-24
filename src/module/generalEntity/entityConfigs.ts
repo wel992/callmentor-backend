@@ -279,6 +279,7 @@ export const entityConfigs = {
                 'mentee.user.avatar',
                 'mentee.school',
                 'mentee.degree',
+                'meeting',
             ],
             sortableColumns: ['id'],
             defaultSortBy: [['id', 'ASC']],

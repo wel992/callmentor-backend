@@ -187,10 +187,10 @@ export class OrderService {
         return order;
     }
 
-    async updateOrderStatusPaid(order: Order) {
+    async updateOrderStatus(order: Order, status: string) {
         order.orderStatus = await this.orderStatusRepo.findOne({
             where: {
-                name: 'Paid',
+                name: status,
             },
         });
         return await this.orderRepo.save(order);
