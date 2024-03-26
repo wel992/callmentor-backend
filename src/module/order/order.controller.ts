@@ -20,6 +20,8 @@ import { LoggedInGuard } from '@/guards/loggedIn.guard';
 import { StripeService } from '../stripe/stripe.service';
 import { GeneralEntityService } from '../generalEntity/generalEntity.service';
 import { ObjectLiteral } from 'typeorm';
+import { RealtimeService } from '../realtime/realtime.service';
+import { NotificationService } from '../notification/notification.service';
 
 @Controller('order')
 export class OrderController {
@@ -29,7 +31,9 @@ export class OrderController {
         private readonly googleDriveService: GoogleDriveService,
         private readonly fileService: FileService,
         private readonly stripeService: StripeService,
-        private readonly generalEntityService: GeneralEntityService
+        private readonly generalEntityService: GeneralEntityService,
+        private readonly realtimeService: RealtimeService,
+        private readonly notificationService: NotificationService
     ) {}
 
     @Post('/cart')
@@ -108,7 +112,37 @@ export class OrderController {
             );
         }
 
+        //THE NOTIFICATION CONTENT NEED TO BE UPDATED LATER!!!!
+        const createdOrderNotificationContent = "Aha! " + user.firstName + " " + user.lastName + " has just placed an order with you!";
+        //Send notification from mentee to mentor via socket realtime messaging
+        this.realtimeService.publishNotificationToUserViaSocket(service.mentor.userId, createdOrderNotificationContent);
+        //Keep records of the notification to the database, then send an email to the mentor
+        this.notificationService.writeNotification(user, service.mentor.user.email, createdOrderNotificationContent);
+
         return { payment_session_id: payment_session.id };
+    }
+
+    /**
+     * TEST PURPOSE ONLY. REMOVE IT AFTER DEPLOYMENT
+     * @param mentorUserId 
+     * @param createdOrderNotificationContent 
+     */
+    @UseGuards(AuthGuard('jwt'))
+    @Post('/pushNotification')
+    async pushNotification(@Body() req){
+        this.realtimeService.publishNotificationToUserViaSocket(req.mentorUserId, req.createdOrderNotificationContent);
+    }
+
+    /**
+     * TEST PURPOSE ONLY. REMOVE IT AFTER DEPLOYMENT
+     * @param user 
+     * @param targetUserEmail 
+     * @param createdOrderNotificationContent 
+     */
+    @UseGuards(AuthGuard('jwt'))
+    @Post('/writeNotification')
+    async writeNotification(@CurrentUser() user:CurrentUserType, @Body() req){
+        this.notificationService.writeNotification(user, req.targetUserEmail, req.createdOrderNotificationContent);
     }
 
     @UseGuards(AuthGuard('jwt'))

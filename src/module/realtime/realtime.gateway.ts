@@ -1,7 +1,7 @@
 import { WebSocketGateway, OnGatewayConnection, WebSocketServer, SubscribeMessage, OnGatewayDisconnect, MessageBody } from '@nestjs/websockets';
 import { Socket, Server } from 'socket.io';
 import { AuthService } from '../auth/auth.service';
-import { UnauthorizedException } from '@nestjs/common';
+import { Inject, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { User } from '@/entity/user.entity';
 import { GoogleDriveService } from '../google/googleDrive.service';
@@ -17,21 +17,19 @@ import { SocketFileAccessRequest } from './dto/socket.dto';
 export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect{
 
   @WebSocketServer()
-  server: Server;
+  public server: Server;
 
   constructor(
     private authService: AuthService, 
-    private orderService: OrderService,
     private jwtService: JwtService, 
     private googleDriveService: GoogleDriveService, 
     private generalEntityService:GeneralEntityService,
-    ){}
+  ){}
 
   @SubscribeMessage('message')
   handleMessage(socket: Socket){
     socket.emit('message', 'test message from server');
   }
-
 
   async handleConnection(socket: Socket) {
       try{
@@ -42,6 +40,8 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
             return socket.disconnect();
           }
           else{
+            //Write userid to the socket data property, to be searchable by user id.
+            socket.data.userId = user.id;
             socket.emit('message', 'Welcome: ' + user.firstName + ' ' + user.lastName);
           }
       }
