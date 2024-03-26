@@ -21,18 +21,18 @@ import { OrderService } from './module/order/order.service';
 
 @Injectable()
 export class StartupService implements OnApplicationBootstrap {
-    constructor(private googleDriveService:GoogleDriveService, private orderService: OrderService){
-    }
+    constructor(
+        private googleDriveService: GoogleDriveService,
+        private orderService: OrderService
+    ) {}
     async onApplicationBootstrap() {
         const orderList = await this.orderService.getAll();
         orderList.forEach(order => {
-            this.googleDriveService.removeGlobalAccess(order.googleDriveFolderId)
-            console.log("Remove public access for " + order.googleDriveFolderId);
+            this.googleDriveService.removeGlobalAccess(order.googleDriveFolderId);
+            console.log('Remove public access for ' + order.googleDriveFolderId);
         });
-        
     }
 }
-
 
 @Module({
     imports: [
@@ -86,5 +86,3 @@ export class StartupService implements OnApplicationBootstrap {
     providers: [StartupService],
 })
 export class AppModule {}
-
-

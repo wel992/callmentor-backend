@@ -80,10 +80,7 @@ export class GoogleDriveService {
         });
     }
 
-
-    public async addGlobalAccess(
-        fileId
-    ): GaxiosPromise<drive_v3.Schema$Permission> {
+    public async addGlobalAccess(fileId): GaxiosPromise<drive_v3.Schema$Permission> {
         return await this.drive.permissions.create({
             requestBody: {
                 role: 'writer',
@@ -93,34 +90,37 @@ export class GoogleDriveService {
         });
     }
 
-    public async removeGlobalAccess(
-        fileId
-    ) {
+    public async removeGlobalAccess(fileId) {
         //Need to first get the permission id that allow global access
-        try{
+        try {
             const permissionList = await this.drive.permissions.list({
                 fileId: fileId,
-            })
-            var permissionId:string;
+            });
+            let permissionId: string;
             permissionList.data.permissions.forEach(permissionObj => {
-                if(permissionObj.type == "anyone"){
+                if (permissionObj.type == 'anyone') {
                     permissionId = permissionObj.id;
                 }
-            })
+            });
             await this.drive.permissions.delete({
                 fileId: fileId,
-                permissionId: permissionId
+                permissionId: permissionId,
             });
-        }
-        catch{
+        } catch {
             return;
         }
     }
 
-
-    public async listFiles(folderId): GaxiosPromise<drive_v3.Schema$FileList> {
-        return await this.drive.files.list({
+    public async listFiles(folderId) {
+        const result = await this.drive.files.list({
             q: `'${folderId}' in parents and trashed = false`,
         });
+        const files = result.data.files as any[];
+        for (const file of files) {
+            if (file.mimeType == 'application/vnd.google-apps.folder') {
+                file.children = await this.listFiles(file.id);
+            }
+        }
+        return files;
     }
 }

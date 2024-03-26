@@ -200,7 +200,6 @@ export class OrderController {
         } catch {
             throw UnauthorizedException;
         }
-        const result = await this.googleDriveService.listFiles(order.googleDriveFolderId);
-        return result.data.files;
+        return await this.googleDriveService.listFiles(order.googleDriveFolderId);
     }
 }
