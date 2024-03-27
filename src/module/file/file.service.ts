@@ -40,6 +40,9 @@ export class FileService {
     }
 
     async getAzureFileReadStream(fileEntity: File) {
+        if (!fileEntity) {
+            return null;
+        }
         const response = await axios.get(
             `${fileEntity.location}${envConfigObj().azureStorage.sasKey}`,
             {

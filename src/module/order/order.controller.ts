@@ -51,18 +51,20 @@ export class OrderController {
     async createOrder(@Body() orderRequest: any, @CurrentUser() user: CurrentUserType) {
         const { service, mentor, meetings, resumeEntityId } =
             await this.orderService.generateOrderRequest(orderRequest);
-        const resume = await this.fileService.getAzureFileById(resumeEntityId);
+        const resume =
+            resumeEntityId > 0
+                ? await this.fileService.getAzureFileById(resumeEntityId)
+                : null;
         const price = await this.orderService.getServicePrice(
             service,
-            mentor,
-            resume.fileEntity
+            resume?.fileEntity
         );
 
         // create payment session
         const payment_items = [
             {
                 product_name: `${service.serviceType.name} from ${service.mentor.user.firstName} ${service.mentor.user.lastName}`,
-                amount: price * 100,
+                amount: parseInt((price * 100).toFixed(0)),
             },
         ];
         const payment_session = await this.stripeService.createSession(payment_items);
@@ -74,12 +76,14 @@ export class OrderController {
         const googleDriveFolderId = folder.data.id;
 
         // upload resume
-        const resumeGdFile = await this.googleDriveService.uploadSingleFile(
-            resume.fileEntity.name,
-            resume.stream,
-            resume.fileEntity.type,
-            googleDriveFolderId
-        );
+        if (resumeEntityId > 0) {
+            const resumeGdFile = await this.googleDriveService.uploadSingleFile(
+                resume.fileEntity.name,
+                resume.stream,
+                resume.fileEntity.type,
+                googleDriveFolderId
+            );
+        }
 
         // upload files
         for (const fileEntity of service.files) {
