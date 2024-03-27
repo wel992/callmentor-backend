@@ -1,4 +1,4 @@
-import { Injectable, Module, OnApplicationBootstrap } from '@nestjs/common';
+import { Injectable, Logger, Module, OnApplicationBootstrap } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from '@/module/auth/auth.module';
@@ -18,21 +18,23 @@ import { ServiceModule } from './module/service/service.module';
 import { RealtimeModule } from './module/realtime/realtime.module';
 import { GoogleDriveService } from './module/google/googleDrive.service';
 import { OrderService } from './module/order/order.service';
+import { ScheduleModule } from '@nestjs/schedule';
+import { SchedulerModule } from './module/scheduler/scheduler.module';
 
 @Injectable()
 export class StartupService implements OnApplicationBootstrap {
+    private readonly logger = new Logger(StartupService.name);
     constructor(private googleDriveService:GoogleDriveService, private orderService: OrderService){
     }
     async onApplicationBootstrap() {
         const orderList = await this.orderService.getAll();
         orderList.forEach(order => {
             this.googleDriveService.removeGlobalAccess(order.googleDriveFolderId)
-            console.log("Remove public access for " + order.googleDriveFolderId);
+            this.logger.log("Remove public access for " + order.googleDriveFolderId);
         });
         
     }
 }
-
 
 @Module({
     imports: [
@@ -82,6 +84,8 @@ export class StartupService implements OnApplicationBootstrap {
         StripeModule,
         ServiceModule,
         RealtimeModule,
+        ScheduleModule.forRoot(),
+        SchedulerModule,
     ],
     providers: [StartupService],
 })

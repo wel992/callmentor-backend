@@ -2,11 +2,13 @@ import { Body, Controller, Post, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { ZoomMeetingService } from '../zoom/zoomMeeting.service';
 import { LoggedInGuard } from '@/guards/loggedIn.guard';
+import { MeetingService } from './meeting.service';
 
 @Controller('meeting')
 export class MeetingControllerPublic {
     constructor(
         private readonly zoomMeetingService: ZoomMeetingService,
+        private readonly meetingService: MeetingService
     ) {}
 
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
@@ -19,5 +21,11 @@ export class MeetingControllerPublic {
             ),
             zak: await this.zoomMeetingService.getZakToken(),
         };
+    }
+
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
+    @Post('/getAllMeetingsToBeReminded')
+    async getAllMeetingsToBeReminded(){
+        return this.meetingService.getAllMeetingsToBeReminded();
     }
 }

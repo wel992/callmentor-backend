@@ -66,7 +66,7 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
   }
 
   private async handleFileAccessEvent(socket:Socket, payload:any){
-      let data = JSON.parse(payload) as SocketFileAccessRequest;
+      let data = payload as SocketFileAccessRequest;
       if(data.orderId == undefined || data.releaseAccess == undefined){
         socket.emit('fileaccess', 'Error: Incorrect Message Format.');
         return;

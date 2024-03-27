@@ -29,13 +29,13 @@ export class NotificationService {
 
     /**
      * Save a new notification record to the database, then send an email.
-     * @param currentUser 
+     * @param userId 
      * @param targetUserEmail 
      * @param notificationContent 
      */
-    async writeNotification(currentUser: CurrentUserType, targetUserEmail: string, notificationContent: string){
+    async writeNotification(userId: number, targetUserEmail: string, notificationContent: string){
         let notification = new Notification();
-        notification.sendFromUserId = currentUser.id;
+        notification.sendFromUserId = userId;
         notification.sendToUserId = (await this.userRepo.findOneOrFail({where:{email : targetUserEmail}})).id;
         notification.notificationContent = notificationContent; 
         this.notificationRepo.save(notification);
