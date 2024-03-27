@@ -12,6 +12,7 @@ export class AddOrderStatus1708885083388 implements MigrationInterface {
         await queryRunner.query(`insert into order_status (name) values ('Completed')`);
         await queryRunner.query(`insert into order_status (name) values ('Cancelled')`);
         await queryRunner.query(`insert into order_status (name) values ('Pending Approval')`);
+        await queryRunner.query(`insert into order_status (name) values ('Rejected')`);
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {

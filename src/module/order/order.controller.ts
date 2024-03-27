@@ -179,13 +179,8 @@ export class OrderController {
                 fileEntity.type,
                 orderRec.googleDriveFolderId
             );
-            await this.googleDriveService.addPermission(
-                gdFile.data.id,
-                'writer',
-                user.email
-            );
         }
-        return 'Done!';
+        return { status: 'Done' };
     }
 
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
