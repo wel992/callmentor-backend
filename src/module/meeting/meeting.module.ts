@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { MeetingControllerPublic } from './meeting.controller';
 import { ZoomModule } from '../zoom/zoom.module';
+import { MeetingService } from './meeting.service';
 
 @Module({
     imports: [
@@ -10,7 +11,7 @@ import { ZoomModule } from '../zoom/zoom.module';
         ZoomModule,
     ],
     controllers: [MeetingControllerPublic],
-    providers: [],
-    // exports: [],
+    providers: [MeetingService],
+    exports: [MeetingService],
 })
 export class MeetingModule {}

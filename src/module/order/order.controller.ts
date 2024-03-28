@@ -22,6 +22,11 @@ import { StripeService } from '../stripe/stripe.service';
 import { GeneralEntityService } from '../generalEntity/generalEntity.service';
 import { ObjectLiteral } from 'typeorm';
 import { OrderStatus } from '@/entity/orderStatus.entity';
+import { RealtimeService } from '../realtime/realtime.service';
+import { NotificationService } from '../notification/notification.service';
+import { SchedulerRegistry, Cron } from '@nestjs/schedule';
+import { CronJob } from 'cron'
+import { SchedulerService } from '../scheduler/scheduler.service';
 
 @Controller('order')
 export class OrderController {
@@ -31,7 +36,11 @@ export class OrderController {
         private readonly googleDriveService: GoogleDriveService,
         private readonly fileService: FileService,
         private readonly stripeService: StripeService,
-        private readonly generalEntityService: GeneralEntityService
+        private readonly generalEntityService: GeneralEntityService,
+        private readonly realtimeService: RealtimeService,
+        private readonly notificationService: NotificationService,
+        private readonly schedulerRegistry:SchedulerRegistry,
+        private readonly schedulerService: SchedulerService,
     ) {}
 
     @Post('/cart')
@@ -112,7 +121,30 @@ export class OrderController {
                 m.start,
                 m.end
             );
+
+            //NOT IN USE
+            //Create a scheduled reminder to notify mentor && mentee half hour before the meeting.
+            //THE NOTIFICATION CONTENT NEED TO BE UPDATED LATER!!!!
+            // const halfHourBeforeMeetingReminderContent = "There is a meeting comming in 30 minutes!"
+            // const halfHourReminderJob = this.schedulerService.createHalfHourNotificationJobToBoth(
+            //     new Date(m.start), 
+            //     service.mentor.userId, 
+            //     service.mentor.user.email, 
+            //     user.id, 
+            //     user.email,
+            //     halfHourBeforeMeetingReminderContent
+            //     );
+            // this.schedulerRegistry.addCronJob('MeetingReminder_' + zoomMeeting.id, halfHourReminderJob);
+            // halfHourReminderJob.start();
         }
+
+        //THE NOTIFICATION CONTENT NEED TO BE UPDATED LATER!!!!
+        const createdOrderNotificationContent = "Aha! " + user.firstName + " " + user.lastName + " has just placed an order with you!";
+        //Send notification from mentee to mentor via socket realtime messaging
+        this.realtimeService.publishNotificationToUserViaSocket(mentor.userId, createdOrderNotificationContent);
+        //Keep records of the notification to the database, then send an email to the mentor
+        this.notificationService.writeNotification(user.id, mentor.user.email, createdOrderNotificationContent);
+        
 
         return { payment_session_id: payment_session.id };
     }
@@ -249,6 +281,6 @@ export class OrderController {
             throw UnauthorizedException
         }
         this.orderService.cancelOrder(orderDetail.order, orderDetail.meetings);
-        
+
     }
 }
