@@ -27,6 +27,7 @@ import { NotificationService } from '../notification/notification.service';
 import { SchedulerRegistry, Cron } from '@nestjs/schedule';
 import { CronJob } from 'cron'
 import { SchedulerService } from '../scheduler/scheduler.service';
+import { start } from 'repl';
 
 @Controller('order')
 export class OrderController {
@@ -327,27 +328,39 @@ export class OrderController {
     }
 
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
-    @Post('/rescheduleMeeting/:meetingId')
+    @Post('/rescheduleMeeting')
     public async rescheduleMeeting(
         @CurrentUser() user: CurrentUserType,
-        @Param('meetingId', ParseIntPipe) meetingId: number,
-        @Body() body)
+        @Body() meetingPayload: any)
     {
-        if(!body.start || !body.service || !body.timeslot){
-            throw BadRequestException
+        if(!meetingPayload.meetingId || !meetingPayload.timeslot || !meetingPayload.start ){
+            throw BadRequestException;
         }
+
         //Check if the user is the mentor or mentee of this order
-        const meetingDetail = await this.orderService.getMeetingDetails(meetingId);
+        const meetingDetail = await this.orderService.getMeetingDetails(meetingPayload.meetingId);
         if(!meetingDetail.order || (meetingDetail.order.mentor.userId != user.id && meetingDetail.order.mentee.userId != user.id) ){
             throw UnauthorizedException
         }
+
+        this.orderService.rescheduleMeeting(meetingDetail, meetingPayload.timeslot, meetingPayload.start);
         
-        // this.orderService.rescheduleMeeting(orderDetail.order, orderDetail.meetings);
-        // //Notify the mentee about this bad news via websocket and email.
-        // //Need to rephrase here.
-        // const notificationContentToMentee = "Your mentor has just rejected your order!"
-        // const notificationContentToMentor = "Your mentor has just rejected your order!"
-        // this.realtimeService.publishNotificationToUserViaSocket(orderDetail.order.mentee.userId, notificationContentToMentee);
-        // this.notificationService.writeNotification(user.id, orderDetail.order.mentee.user.email, notificationContentToMentee);
+        //Update ZOOM session?
+        
+
+        //Notify the mentee about this bad news via websocket and email.
+        //Need to rephrase here.
+        //Mentor reschedule the meeting
+        if(meetingDetail.order.mentor.userId == user.id){
+            const notificationContentToMentee = "Your mentor has just reschedule a meeting with you!"
+            this.realtimeService.publishNotificationToUserViaSocket(meetingDetail.order.mentee.userId, notificationContentToMentee);
+            this.notificationService.writeNotification(user.id, meetingDetail.order.mentee.user.email, notificationContentToMentee);
+        }
+        else{
+            const notificationContentToMentor = "Your mentee has just reschedule a meeting with you!"
+            this.realtimeService.publishNotificationToUserViaSocket(meetingDetail.order.mentor.userId, notificationContentToMentor);
+            this.notificationService.writeNotification(user.id, meetingDetail.order.mentor.user.email, notificationContentToMentor);
+        }
+        
     }
 }

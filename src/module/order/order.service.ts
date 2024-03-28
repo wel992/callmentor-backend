@@ -300,6 +300,14 @@ export class OrderService {
         this.meetingRepo.save(meetings);
     }
 
+    async rescheduleMeeting(meeting: Meeting, newTimeslot:Timeslot, newStart:Date){
+        const millDuration = (meeting.end.getTime() - meeting.start.getTime());
+        meeting.start = newStart
+        meeting.end = new Date(newStart.getTime() + millDuration);
+        meeting = await this.meetingRepo.save(meeting);
+        await this.timeslotSplit(newTimeslot, meeting.start, meeting.end);
+    }
+
     private getStartEnd(duration, start: string) {
         const actualStart = new Date(start);
         const actualEnd = moment(actualStart).add(duration, 'minutes').toDate();
