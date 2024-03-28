@@ -22,10 +22,4 @@ export class MeetingControllerPublic {
             zak: await this.zoomMeetingService.getZakToken(),
         };
     }
-
-    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
-    @Post('/getAllMeetingsToBeReminded')
-    async getAllMeetingsToBeReminded(){
-        return this.meetingService.getAllMeetingsToBeReminded();
-    }
 }

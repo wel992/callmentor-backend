@@ -175,6 +175,16 @@ export class OrderService {
         };
     }
 
+    async getMeetingDetails(meetingId: number) {
+        const meeting = await this.meetingRepo.findOne({
+            where: { id: meetingId },
+            relations: {
+                order:{mentee: { user: true },mentor: { user: true }},
+            },
+        });
+        return meeting;
+    }
+
     async getOrderByPaymentSessionId(
         currentUser: CurrentUserType,
         paymentSessionId: string
@@ -266,7 +276,25 @@ export class OrderService {
     async cancelOrder(order:Order, meetings:Meeting[]){
         order.orderStatusId = 4; //Cancelled
         meetings.forEach(meeting => {
-            meeting.meetingStatusId = 3 // Cancelled
+            meeting.meetingStatusId = 3; //Cancelled
+        });
+        this.orderRepo.save(order);
+        this.meetingRepo.save(meetings);
+    }
+
+    async approveOrder(order:Order, meetings:Meeting[]){
+        order.orderStatusId = 2; //Upcoming
+        meetings.forEach(meeting => {
+            meeting.meetingStatusId = 1; // Upcoming. Probably unchanged
+        });
+        this.orderRepo.save(order);
+        this.meetingRepo.save(meetings);
+    }
+
+    async rejectOrder(order:Order, meetings:Meeting[]){
+        order.orderStatusId = 6; //Rejected
+        meetings.forEach(meeting => {
+            meeting.meetingStatusId = 3; //Cancelled
         });
         this.orderRepo.save(order);
         this.meetingRepo.save(meetings);

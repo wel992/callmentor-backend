@@ -277,10 +277,77 @@ export class OrderController {
     {
         //First check if the user is the mentee of this order
         const orderDetail = await this.orderService.getOrderDetails(user, orderId);
-        if(orderDetail.order.mentee.userId != user.id){
+        if(!orderDetail.order || orderDetail.order.mentee.userId != user.id){
             throw UnauthorizedException
         }
         this.orderService.cancelOrder(orderDetail.order, orderDetail.meetings);
+        //Notify the mentor about this bad news via websocket and email.
+        //Need to rephrase here.
+        const notificationContentToMentor = "One of your mentees has just cancelled an order with you."
+        this.realtimeService.publishNotificationToUserViaSocket(orderDetail.order.mentor.userId, notificationContentToMentor);
+        this.notificationService.writeNotification(user.id, orderDetail.order.mentor.user.email, notificationContentToMentor);
+    }
 
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
+    @Post('/approve/:orderId')
+    public async approveOrder(
+        @CurrentUser() user: CurrentUserType,
+        @Param('orderId', ParseIntPipe) orderId: number)
+    {
+        //First check if the user is the mentor of this order
+        const orderDetail = await this.orderService.getOrderDetails(user, orderId);
+        if(!orderDetail.order || orderDetail.order.mentor.userId != user.id){
+            throw UnauthorizedException
+        }
+        this.orderService.approveOrder(orderDetail.order, orderDetail.meetings);
+        //Notify the mentee about this good news via websocket and email.
+        //Need to rephrase here.
+        const notificationContentToMentee = "Your mentor has just approved your order!"
+        this.realtimeService.publishNotificationToUserViaSocket(orderDetail.order.mentee.userId, notificationContentToMentee);
+        this.notificationService.writeNotification(user.id, orderDetail.order.mentee.user.email, notificationContentToMentee);
+    }
+
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
+    @Post('/reject/:orderId')
+    public async rejectOrder(
+        @CurrentUser() user: CurrentUserType,
+        @Param('orderId', ParseIntPipe) orderId: number)
+    {
+        //First check if the user is the mentor of this order
+        const orderDetail = await this.orderService.getOrderDetails(user, orderId);
+        if(!orderDetail.order || orderDetail.order.mentor.userId != user.id){
+            throw UnauthorizedException
+        }
+        this.orderService.rejectOrder(orderDetail.order, orderDetail.meetings);
+        //Notify the mentee about this bad news via websocket and email.
+        //Need to rephrase here.
+        const notificationContentToMentee = "Your mentor has just rejected your order!"
+        this.realtimeService.publishNotificationToUserViaSocket(orderDetail.order.mentee.userId, notificationContentToMentee);
+        this.notificationService.writeNotification(user.id, orderDetail.order.mentee.user.email, notificationContentToMentee);
+    }
+
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
+    @Post('/rescheduleMeeting/:meetingId')
+    public async rescheduleMeeting(
+        @CurrentUser() user: CurrentUserType,
+        @Param('meetingId', ParseIntPipe) meetingId: number,
+        @Body() body)
+    {
+        if(!body.start || !body.service || !body.timeslot){
+            throw BadRequestException
+        }
+        //Check if the user is the mentor or mentee of this order
+        const meetingDetail = await this.orderService.getMeetingDetails(meetingId);
+        if(!meetingDetail.order || (meetingDetail.order.mentor.userId != user.id && meetingDetail.order.mentee.userId != user.id) ){
+            throw UnauthorizedException
+        }
+        
+        // this.orderService.rescheduleMeeting(orderDetail.order, orderDetail.meetings);
+        // //Notify the mentee about this bad news via websocket and email.
+        // //Need to rephrase here.
+        // const notificationContentToMentee = "Your mentor has just rejected your order!"
+        // const notificationContentToMentor = "Your mentor has just rejected your order!"
+        // this.realtimeService.publishNotificationToUserViaSocket(orderDetail.order.mentee.userId, notificationContentToMentee);
+        // this.notificationService.writeNotification(user.id, orderDetail.order.mentee.user.email, notificationContentToMentee);
     }
 }
