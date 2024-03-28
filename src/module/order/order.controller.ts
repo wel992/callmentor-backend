@@ -8,6 +8,7 @@ import {
     Param,
     UnauthorizedException,
     BadRequestException,
+    Delete,
 } from '@nestjs/common';
 import { OrderService } from './order.service';
 import { CurrentUser } from '@/decorators/currentUser.decorator';
@@ -20,6 +21,7 @@ import { LoggedInGuard } from '@/guards/loggedIn.guard';
 import { StripeService } from '../stripe/stripe.service';
 import { GeneralEntityService } from '../generalEntity/generalEntity.service';
 import { ObjectLiteral } from 'typeorm';
+import { OrderStatus } from '@/entity/orderStatus.entity';
 
 @Controller('order')
 export class OrderController {
@@ -184,6 +186,43 @@ export class OrderController {
     }
 
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
+    @Post('googleDriveFolder/:orderId/:subFolderId')
+    public async uploadFilesToGoogleDriveFolderWithSubFolderId(
+        @CurrentUser() user: CurrentUserType,
+        @Param('orderId') orderId: number,
+        @Param('subFolderId') subFolderId:string,
+        @Body() body: Array<{ id: number }>
+    ) {
+        const orderMeetingRec = await this.orderService.getOrderDetails(user, orderId);
+        const orderRec = orderMeetingRec.order;
+        if (!orderRec) {
+            throw BadRequestException;
+        }
+        if (orderRec.menteeId != user.id && orderRec.mentorId != user.id) {
+            throw UnauthorizedException;
+        }
+
+        var targetFolderId = orderRec.googleDriveFolderId;
+        //Check if subFolderId is a sub folder of order's folder
+        //Silently not throw error if the requested subfolder is not order folder's subfolder,
+        //Use order's root folder instead.
+        if(subFolderId && this.googleDriveService.ifIsChildren(orderRec.googleDriveFolderId, subFolderId)){
+            targetFolderId = subFolderId;
+        }
+
+        for (const f of body) {
+            const { fileEntity, stream } = await this.fileService.getAzureFileById(f.id);
+            const gdFile = await this.googleDriveService.uploadSingleFile(
+                fileEntity.name,
+                stream,
+                fileEntity.type,
+                targetFolderId
+            );
+        }
+        return { status: 'Done' };
+    }
+
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
     @Get('googleDriveFolder/:orderId')
     public async listFilesInGoogleDriveFolder(
         @CurrentUser() user: CurrentUserType,
@@ -196,5 +235,20 @@ export class OrderController {
             throw UnauthorizedException;
         }
         return await this.googleDriveService.listFiles(order.googleDriveFolderId);
+    }
+
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
+    @Delete('/:orderId')
+    public async cancelOrder(
+        @CurrentUser() user: CurrentUserType,
+        @Param('orderId', ParseIntPipe) orderId: number)
+    {
+        //First check if the user is the mentee of this order
+        const orderDetail = await this.orderService.getOrderDetails(user, orderId);
+        if(orderDetail.order.mentee.userId != user.id){
+            throw UnauthorizedException
+        }
+        this.orderService.cancelOrder(orderDetail.order, orderDetail.meetings);
+        
     }
 }

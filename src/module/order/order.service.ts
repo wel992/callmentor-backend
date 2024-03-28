@@ -151,6 +151,10 @@ export class OrderService {
     async getOrderDetails(currentUser: CurrentUserType, orderId: number) {
         const order = await this.orderRepo.findOne({
             where: { id: orderId },
+            relations: {
+                mentee: { user: true },
+                mentor: { user: true },
+            },
         });
         // if (order.userId !== currentUser.id) {
         //     throw new ForbiddenException('You do not have access!');
@@ -257,6 +261,15 @@ export class OrderService {
     async getAll(): Promise<Order[]> {
         const order = await this.orderRepo.find({ select: ['googleDriveFolderId'] });
         return order;
+    }
+
+    async cancelOrder(order:Order, meetings:Meeting[]){
+        order.orderStatusId = 4; //Cancelled
+        meetings.forEach(meeting => {
+            meeting.meetingStatusId = 3 // Cancelled
+        });
+        this.orderRepo.save(order);
+        this.meetingRepo.save(meetings);
     }
 
     private getStartEnd(duration, start: string) {
