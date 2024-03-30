@@ -24,13 +24,15 @@ import { SchedulerModule } from './module/scheduler/scheduler.module';
 @Injectable()
 export class StartupService implements OnApplicationBootstrap {
     private readonly logger = new Logger(StartupService.name);
-    constructor(private googleDriveService:GoogleDriveService, private orderService: OrderService){
-    }
+    constructor(
+        private googleDriveService: GoogleDriveService,
+        private orderService: OrderService
+    ) {}
     async onApplicationBootstrap() {
         const orderList = await this.orderService.getAll();
         orderList.forEach(order => {
-            this.googleDriveService.removeGlobalAccess(order.googleDriveFolderId)
-            this.logger.log("Remove public access for " + order.googleDriveFolderId);
+            this.googleDriveService.removeGlobalAccess(order.googleDriveFolderId);
+            this.logger.log('Remove public access for ' + order.googleDriveFolderId);
         });
     }
 }

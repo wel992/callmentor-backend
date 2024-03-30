@@ -6,14 +6,13 @@ import { NotificationModule } from '../notification/notification.module';
 import { MeetingModule } from '../meeting/meeting.module';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([
-    ]),
-    RealtimeModule,
-    NotificationModule,
-    MeetingModule
-  ],
-  providers: [SchedulerService],
-  exports: [SchedulerService]
+    imports: [
+        TypeOrmModule.forFeature([]),
+        RealtimeModule,
+        NotificationModule,
+        MeetingModule,
+    ],
+    providers: [SchedulerService],
+    exports: [SchedulerService],
 })
 export class SchedulerModule {}
