@@ -126,24 +126,22 @@ export class GoogleDriveService {
 
     /**
      * Used in Google Drive. Check if the folder identified with childId is indeed the subfolder of the folder identified with parentId
-     * @param parentId 
-     * @param childId 
-     * @returns 
+     * @param parentId
+     * @param childId
+     * @returns
      */
-    public async ifIsChildren(parentId: string, childId:string):Promise<boolean>{
+    public async ifIsChildren(parentId: string, childId: string): Promise<boolean> {
         const result = await this.drive.files.get({
             fileId: childId,
-        })
-        if(!result){
+            fields: 'parents',
+        });
+        if (!result) {
             return false;
         }
-        if(result.data.parents.includes(parentId)){
+        if (result.data.parents.includes(parentId)) {
             return true;
-        }
-        else{
+        } else {
             return false;
         }
-
     }
-
 }

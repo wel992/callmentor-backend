@@ -281,8 +281,8 @@ export const entityConfigs = {
                 'mentee.degree',
                 'meeting',
             ],
-            sortableColumns: ['id'],
-            defaultSortBy: [['id', 'ASC']],
+            sortableColumns: ['meeting.start'],
+            defaultSortBy: [['meeting.start', 'ASC']],
             searchableColumns: [],
             filterableColumns: {
                 mentorId: [FilterOperator.EQ],

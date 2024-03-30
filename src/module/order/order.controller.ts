@@ -203,39 +203,12 @@ export class OrderController {
     }
 
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
-    @Post('googleDriveFolder/:orderId')
-    public async uploadFilesToGoogleDriveFolder(
-        @CurrentUser() user: CurrentUserType,
-        @Param('orderId') orderId: number,
-        @Body() body: Array<{ id: number }>
-    ) {
-        const orderMeetingRec = await this.orderService.getOrderDetails(user, orderId);
-        const orderRec = orderMeetingRec.order;
-        if (!orderRec) {
-            throw BadRequestException;
-        }
-        if (orderRec.menteeId != user.id && orderRec.mentorId != user.id) {
-            throw UnauthorizedException;
-        }
-        for (const f of body) {
-            const { fileEntity, stream } = await this.fileService.getAzureFileById(f.id);
-            const gdFile = await this.googleDriveService.uploadSingleFile(
-                fileEntity.name,
-                stream,
-                fileEntity.type,
-                orderRec.googleDriveFolderId
-            );
-        }
-        return { status: 'Done' };
-    }
-
-    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
-    @Post('googleDriveFolder/:orderId/:subFolderId')
+    @Post('googleDriveFoldeFiles/:orderId/:subFolderId?')
     public async uploadFilesToGoogleDriveFolderWithSubFolderId(
         @CurrentUser() user: CurrentUserType,
         @Param('orderId') orderId: number,
-        @Param('subFolderId') subFolderId: string,
-        @Body() body: Array<{ id: number }>
+        @Body() body: Array<{ id: number }>,
+        @Param('subFolderId') subFolderId?: string
     ) {
         const orderMeetingRec = await this.orderService.getOrderDetails(user, orderId);
         const orderRec = orderMeetingRec.order;
@@ -273,7 +246,46 @@ export class OrderController {
     }
 
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
-    @Get('googleDriveFolder/:orderId')
+    @Post('googleDriveFolder/:orderId/:subFolderId?')
+    public async createGoogleDriveFolder(
+        @CurrentUser() user: CurrentUserType,
+        @Param('orderId') orderId: number,
+        @Body() body: { name: string },
+        @Param('subFolderId') subFolderId?: string
+    ) {
+        const orderMeetingRec = await this.orderService.getOrderDetails(user, orderId);
+        const orderRec = orderMeetingRec.order;
+        if (!orderRec) {
+            throw BadRequestException;
+        }
+        if (orderRec.menteeId != user.id && orderRec.mentorId != user.id) {
+            throw UnauthorizedException;
+        }
+
+        let targetFolderId = orderRec.googleDriveFolderId;
+        //Check if subFolderId is a sub folder of order's folder
+        //Silently not throw error if the requested subfolder is not order folder's subfolder,
+        //Use order's root folder instead.
+        if (
+            subFolderId &&
+            this.googleDriveService.ifIsChildren(
+                orderRec.googleDriveFolderId,
+                subFolderId
+            )
+        ) {
+            targetFolderId = subFolderId;
+        }
+
+        const folder = await this.googleDriveService.createFolder(
+            body.name,
+            targetFolderId
+        );
+
+        return { status: 'Done' };
+    }
+
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
+    @Get('googleDriveFoldeFiles/:orderId')
     public async listFilesInGoogleDriveFolder(
         @CurrentUser() user: CurrentUserType,
         @Param('orderId') orderId: number
