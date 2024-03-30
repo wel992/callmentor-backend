@@ -14,6 +14,10 @@ import { FileModule } from '../file/file.module';
 import { StripeModule } from '../stripe/stripe.module';
 import { OrderStatus } from '@/entity/orderStatus.entity';
 import { GeneralEntityModule } from '../generalEntity/generalEntity.module';
+import { RealtimeModule } from '../realtime/realtime.module';
+import { NotificationModule } from '../notification/notification.module';
+import { SchedulerModule } from '../scheduler/scheduler.module';
+import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
     imports: [
@@ -30,7 +34,11 @@ import { GeneralEntityModule } from '../generalEntity/generalEntity.module';
         GoogleModule,
         FileModule,
         StripeModule,
-        GeneralEntityModule
+        GeneralEntityModule,
+        RealtimeModule,
+        NotificationModule,
+        SchedulerModule,
+        ScheduleModule
     ],
     controllers: [OrderController],
     providers: [OrderService],

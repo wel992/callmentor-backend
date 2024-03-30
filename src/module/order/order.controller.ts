@@ -8,6 +8,7 @@ import {
     Param,
     UnauthorizedException,
     BadRequestException,
+    Delete,
 } from '@nestjs/common';
 import { OrderService } from './order.service';
 import { CurrentUser } from '@/decorators/currentUser.decorator';
@@ -20,6 +21,13 @@ import { LoggedInGuard } from '@/guards/loggedIn.guard';
 import { StripeService } from '../stripe/stripe.service';
 import { GeneralEntityService } from '../generalEntity/generalEntity.service';
 import { ObjectLiteral } from 'typeorm';
+import { OrderStatus } from '@/entity/orderStatus.entity';
+import { RealtimeService } from '../realtime/realtime.service';
+import { NotificationService } from '../notification/notification.service';
+import { SchedulerRegistry, Cron } from '@nestjs/schedule';
+import { CronJob } from 'cron'
+import { SchedulerService } from '../scheduler/scheduler.service';
+import { start } from 'repl';
 
 @Controller('order')
 export class OrderController {
@@ -29,7 +37,11 @@ export class OrderController {
         private readonly googleDriveService: GoogleDriveService,
         private readonly fileService: FileService,
         private readonly stripeService: StripeService,
-        private readonly generalEntityService: GeneralEntityService
+        private readonly generalEntityService: GeneralEntityService,
+        private readonly realtimeService: RealtimeService,
+        private readonly notificationService: NotificationService,
+        private readonly schedulerRegistry:SchedulerRegistry,
+        private readonly schedulerService: SchedulerService,
     ) {}
 
     @Post('/cart')
@@ -110,7 +122,30 @@ export class OrderController {
                 m.start,
                 m.end
             );
+
+            //NOT IN USE
+            //Create a scheduled reminder to notify mentor && mentee half hour before the meeting.
+            //THE NOTIFICATION CONTENT NEED TO BE UPDATED LATER!!!!
+            // const halfHourBeforeMeetingReminderContent = "There is a meeting comming in 30 minutes!"
+            // const halfHourReminderJob = this.schedulerService.createHalfHourNotificationJobToBoth(
+            //     new Date(m.start), 
+            //     service.mentor.userId, 
+            //     service.mentor.user.email, 
+            //     user.id, 
+            //     user.email,
+            //     halfHourBeforeMeetingReminderContent
+            //     );
+            // this.schedulerRegistry.addCronJob('MeetingReminder_' + zoomMeeting.id, halfHourReminderJob);
+            // halfHourReminderJob.start();
         }
+
+        //THE NOTIFICATION CONTENT NEED TO BE UPDATED LATER!!!!
+        const createdOrderNotificationContent = "Aha! " + user.firstName + " " + user.lastName + " has just placed an order with you!";
+        //Send notification from mentee to mentor via socket realtime messaging
+        this.realtimeService.publishNotificationToUserViaSocket(mentor.userId, createdOrderNotificationContent);
+        //Keep records of the notification to the database, then send an email to the mentor
+        this.notificationService.writeNotification(user.id, mentor.user.email, createdOrderNotificationContent);
+        
 
         return { payment_session_id: payment_session.id };
     }
@@ -184,6 +219,43 @@ export class OrderController {
     }
 
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
+    @Post('googleDriveFolder/:orderId/:subFolderId')
+    public async uploadFilesToGoogleDriveFolderWithSubFolderId(
+        @CurrentUser() user: CurrentUserType,
+        @Param('orderId') orderId: number,
+        @Param('subFolderId') subFolderId:string,
+        @Body() body: Array<{ id: number }>
+    ) {
+        const orderMeetingRec = await this.orderService.getOrderDetails(user, orderId);
+        const orderRec = orderMeetingRec.order;
+        if (!orderRec) {
+            throw BadRequestException;
+        }
+        if (orderRec.menteeId != user.id && orderRec.mentorId != user.id) {
+            throw UnauthorizedException;
+        }
+
+        var targetFolderId = orderRec.googleDriveFolderId;
+        //Check if subFolderId is a sub folder of order's folder
+        //Silently not throw error if the requested subfolder is not order folder's subfolder,
+        //Use order's root folder instead.
+        if(subFolderId && this.googleDriveService.ifIsChildren(orderRec.googleDriveFolderId, subFolderId)){
+            targetFolderId = subFolderId;
+        }
+
+        for (const f of body) {
+            const { fileEntity, stream } = await this.fileService.getAzureFileById(f.id);
+            const gdFile = await this.googleDriveService.uploadSingleFile(
+                fileEntity.name,
+                stream,
+                fileEntity.type,
+                targetFolderId
+            );
+        }
+        return { status: 'Done' };
+    }
+
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
     @Get('googleDriveFolder/:orderId')
     public async listFilesInGoogleDriveFolder(
         @CurrentUser() user: CurrentUserType,
@@ -196,5 +268,99 @@ export class OrderController {
             throw UnauthorizedException;
         }
         return await this.googleDriveService.listFiles(order.googleDriveFolderId);
+    }
+
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
+    @Delete('/:orderId')
+    public async cancelOrder(
+        @CurrentUser() user: CurrentUserType,
+        @Param('orderId', ParseIntPipe) orderId: number)
+    {
+        //First check if the user is the mentee of this order
+        const orderDetail = await this.orderService.getOrderDetails(user, orderId);
+        if(!orderDetail.order || orderDetail.order.mentee.userId != user.id){
+            throw UnauthorizedException
+        }
+        this.orderService.cancelOrder(orderDetail.order, orderDetail.meetings);
+        //Notify the mentor about this bad news via websocket and email.
+        //Need to rephrase here.
+        const notificationContentToMentor = "One of your mentees has just cancelled an order with you."
+        this.realtimeService.publishNotificationToUserViaSocket(orderDetail.order.mentor.userId, notificationContentToMentor);
+        this.notificationService.writeNotification(user.id, orderDetail.order.mentor.user.email, notificationContentToMentor);
+    }
+
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
+    @Post('/approve/:orderId')
+    public async approveOrder(
+        @CurrentUser() user: CurrentUserType,
+        @Param('orderId', ParseIntPipe) orderId: number)
+    {
+        //First check if the user is the mentor of this order
+        const orderDetail = await this.orderService.getOrderDetails(user, orderId);
+        if(!orderDetail.order || orderDetail.order.mentor.userId != user.id){
+            throw UnauthorizedException
+        }
+        this.orderService.approveOrder(orderDetail.order, orderDetail.meetings);
+        //Notify the mentee about this good news via websocket and email.
+        //Need to rephrase here.
+        const notificationContentToMentee = "Your mentor has just approved your order!"
+        this.realtimeService.publishNotificationToUserViaSocket(orderDetail.order.mentee.userId, notificationContentToMentee);
+        this.notificationService.writeNotification(user.id, orderDetail.order.mentee.user.email, notificationContentToMentee);
+    }
+
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
+    @Post('/reject/:orderId')
+    public async rejectOrder(
+        @CurrentUser() user: CurrentUserType,
+        @Param('orderId', ParseIntPipe) orderId: number)
+    {
+        //First check if the user is the mentor of this order
+        const orderDetail = await this.orderService.getOrderDetails(user, orderId);
+        if(!orderDetail.order || orderDetail.order.mentor.userId != user.id){
+            throw UnauthorizedException
+        }
+        this.orderService.rejectOrder(orderDetail.order, orderDetail.meetings);
+        //Notify the mentee about this bad news via websocket and email.
+        //Need to rephrase here.
+        const notificationContentToMentee = "Your mentor has just rejected your order!"
+        this.realtimeService.publishNotificationToUserViaSocket(orderDetail.order.mentee.userId, notificationContentToMentee);
+        this.notificationService.writeNotification(user.id, orderDetail.order.mentee.user.email, notificationContentToMentee);
+    }
+
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
+    @Post('/rescheduleMeeting')
+    public async rescheduleMeeting(
+        @CurrentUser() user: CurrentUserType,
+        @Body() meetingPayload: any)
+    {
+        if(!meetingPayload.meetingId || !meetingPayload.timeslot || !meetingPayload.start ){
+            throw BadRequestException;
+        }
+
+        //Check if the user is the mentor or mentee of this order
+        const meetingDetail = await this.orderService.getMeetingDetails(meetingPayload.meetingId);
+        if(!meetingDetail.order || (meetingDetail.order.mentor.userId != user.id && meetingDetail.order.mentee.userId != user.id) ){
+            throw UnauthorizedException
+        }
+
+        this.orderService.rescheduleMeeting(meetingDetail, meetingPayload.timeslot, meetingPayload.start);
+        
+        //Update ZOOM session?
+        
+
+        //Notify the mentee about this bad news via websocket and email.
+        //Need to rephrase here.
+        //Mentor reschedule the meeting
+        if(meetingDetail.order.mentor.userId == user.id){
+            const notificationContentToMentee = "Your mentor has just reschedule a meeting with you!"
+            this.realtimeService.publishNotificationToUserViaSocket(meetingDetail.order.mentee.userId, notificationContentToMentee);
+            this.notificationService.writeNotification(user.id, meetingDetail.order.mentee.user.email, notificationContentToMentee);
+        }
+        else{
+            const notificationContentToMentor = "Your mentee has just reschedule a meeting with you!"
+            this.realtimeService.publishNotificationToUserViaSocket(meetingDetail.order.mentor.userId, notificationContentToMentor);
+            this.notificationService.writeNotification(user.id, meetingDetail.order.mentor.user.email, notificationContentToMentor);
+        }
+        
     }
 }

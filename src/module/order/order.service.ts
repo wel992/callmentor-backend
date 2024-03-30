@@ -151,6 +151,10 @@ export class OrderService {
     async getOrderDetails(currentUser: CurrentUserType, orderId: number) {
         const order = await this.orderRepo.findOne({
             where: { id: orderId },
+            relations: {
+                mentee: { user: true },
+                mentor: { user: true },
+            },
         });
         // if (order.userId !== currentUser.id) {
         //     throw new ForbiddenException('You do not have access!');
@@ -169,6 +173,16 @@ export class OrderService {
             order,
             meetings,
         };
+    }
+
+    async getMeetingDetails(meetingId: number) {
+        const meeting = await this.meetingRepo.findOne({
+            where: { id: meetingId },
+            relations: {
+                order:{mentee: { user: true },mentor: { user: true }},
+            },
+        });
+        return meeting;
     }
 
     async getOrderByPaymentSessionId(
@@ -257,6 +271,41 @@ export class OrderService {
     async getAll(): Promise<Order[]> {
         const order = await this.orderRepo.find({ select: ['googleDriveFolderId'] });
         return order;
+    }
+
+    async cancelOrder(order:Order, meetings:Meeting[]){
+        order.orderStatusId = 4; //Cancelled
+        meetings.forEach(meeting => {
+            meeting.meetingStatusId = 3; //Cancelled
+        });
+        this.orderRepo.save(order);
+        this.meetingRepo.save(meetings);
+    }
+
+    async approveOrder(order:Order, meetings:Meeting[]){
+        order.orderStatusId = 2; //Upcoming
+        meetings.forEach(meeting => {
+            meeting.meetingStatusId = 1; // Upcoming. Probably unchanged
+        });
+        this.orderRepo.save(order);
+        this.meetingRepo.save(meetings);
+    }
+
+    async rejectOrder(order:Order, meetings:Meeting[]){
+        order.orderStatusId = 6; //Rejected
+        meetings.forEach(meeting => {
+            meeting.meetingStatusId = 3; //Cancelled
+        });
+        this.orderRepo.save(order);
+        this.meetingRepo.save(meetings);
+    }
+
+    async rescheduleMeeting(meeting: Meeting, newTimeslot:Timeslot, newStart:Date){
+        const millDuration = (meeting.end.getTime() - meeting.start.getTime());
+        meeting.start = newStart
+        meeting.end = new Date(newStart.getTime() + millDuration);
+        meeting = await this.meetingRepo.save(meeting);
+        await this.timeslotSplit(newTimeslot, meeting.start, meeting.end);
     }
 
     private getStartEnd(duration, start: string) {
