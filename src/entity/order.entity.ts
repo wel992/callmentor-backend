@@ -81,4 +81,7 @@ export class Order {
 
     @DeleteDateColumn({ default: null })
     deletedAt?: Date;
+
+    @Column('decimal', { precision: 10, scale: 2, default: () => '0' })
+    totalPrice: number;
 }

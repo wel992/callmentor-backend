@@ -104,7 +104,8 @@ export class OrderController {
             user,
             service,
             googleDriveFolderId,
-            payment_session.id
+            payment_session.id,
+            price
         );
 
         // create meeting(s)
