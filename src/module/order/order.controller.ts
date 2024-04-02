@@ -381,9 +381,9 @@ export class OrderController {
             throw UnauthorizedException;
         }
 
-        this.orderService.rescheduleMeeting(
+        const meeting = await this.orderService.rescheduleMeeting(
             meetingDetail,
-            meetingPayload.timeslot,
+            meetingPayload.timeslot.id,
             meetingPayload.start
         );
 
@@ -418,6 +418,6 @@ export class OrderController {
             );
         }
 
-        return { status: 'Done' };
+        return meeting;
     }
 }
