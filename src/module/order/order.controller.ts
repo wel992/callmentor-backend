@@ -297,6 +297,8 @@ export class OrderController {
             orderDetail.order.mentor.user.email,
             notificationContentToMentor
         );
+
+        return { status: 'Done' };
     }
 
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
