@@ -181,7 +181,7 @@ export class OrderService {
         const meeting = await this.meetingRepo.findOne({
             where: { id: meetingId },
             relations: {
-                order:{mentee: { user: true },mentor: { user: true }},
+                order: { mentee: { user: true }, mentor: { user: true } },
             },
         });
         return meeting;
@@ -275,7 +275,7 @@ export class OrderService {
         return order;
     }
 
-    async cancelOrder(order:Order, meetings:Meeting[]){
+    async cancelOrder(order: Order, meetings: Meeting[]) {
         order.orderStatusId = 4; //Cancelled
         meetings.forEach(meeting => {
             meeting.meetingStatusId = 3; //Cancelled
@@ -284,7 +284,7 @@ export class OrderService {
         this.meetingRepo.save(meetings);
     }
 
-    async approveOrder(order:Order, meetings:Meeting[]){
+    async approveOrder(order: Order, meetings: Meeting[]) {
         order.orderStatusId = 2; //Upcoming
         meetings.forEach(meeting => {
             meeting.meetingStatusId = 1; // Upcoming. Probably unchanged
@@ -293,7 +293,7 @@ export class OrderService {
         this.meetingRepo.save(meetings);
     }
 
-    async rejectOrder(order:Order, meetings:Meeting[]){
+    async rejectOrder(order: Order, meetings: Meeting[]) {
         order.orderStatusId = 6; //Rejected
         meetings.forEach(meeting => {
             meeting.meetingStatusId = 3; //Cancelled
@@ -302,9 +302,9 @@ export class OrderService {
         this.meetingRepo.save(meetings);
     }
 
-    async rescheduleMeeting(meeting: Meeting, newTimeslot:Timeslot, newStart:Date){
-        const millDuration = (meeting.end.getTime() - meeting.start.getTime());
-        meeting.start = newStart
+    async rescheduleMeeting(meeting: Meeting, newTimeslot: Timeslot, newStart: Date) {
+        const millDuration = meeting.end.getTime() - meeting.start.getTime();
+        meeting.start = newStart;
         meeting.end = new Date(newStart.getTime() + millDuration);
         meeting = await this.meetingRepo.save(meeting);
         await this.timeslotSplit(newTimeslot, meeting.start, meeting.end);

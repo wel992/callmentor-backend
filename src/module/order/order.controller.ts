@@ -21,13 +21,10 @@ import { LoggedInGuard } from '@/guards/loggedIn.guard';
 import { StripeService } from '../stripe/stripe.service';
 import { GeneralEntityService } from '../generalEntity/generalEntity.service';
 import { ObjectLiteral } from 'typeorm';
-import { OrderStatus } from '@/entity/orderStatus.entity';
 import { RealtimeService } from '../realtime/realtime.service';
 import { NotificationService } from '../notification/notification.service';
 import { SchedulerRegistry, Cron } from '@nestjs/schedule';
-import { CronJob } from 'cron';
 import { SchedulerService } from '../scheduler/scheduler.service';
-import { start } from 'repl';
 
 @Controller('order')
 export class OrderController {
@@ -211,25 +208,15 @@ export class OrderController {
         @Body() body: Array<{ id: number }>,
         @Param('subFolderId') subFolderId?: string
     ) {
-        const orderMeetingRec = await this.orderService.getOrderDetails(user, orderId);
-        const orderRec = orderMeetingRec.order;
-        if (!orderRec) {
-            throw BadRequestException;
-        }
-        if (orderRec.menteeId != user.id && orderRec.mentorId != user.id) {
-            throw UnauthorizedException;
-        }
+        const order = await this.generalEntityService.get(user, 'Order', orderId, true);
 
-        let targetFolderId = orderRec.googleDriveFolderId;
+        let targetFolderId = order.googleDriveFolderId;
         //Check if subFolderId is a sub folder of order's folder
         //Silently not throw error if the requested subfolder is not order folder's subfolder,
         //Use order's root folder instead.
         if (
             subFolderId &&
-            this.googleDriveService.ifIsChildren(
-                orderRec.googleDriveFolderId,
-                subFolderId
-            )
+            this.googleDriveService.ifIsChildren(order.googleDriveFolderId, subFolderId)
         ) {
             targetFolderId = subFolderId;
         }
@@ -254,25 +241,15 @@ export class OrderController {
         @Body() body: { name: string },
         @Param('subFolderId') subFolderId?: string
     ) {
-        const orderMeetingRec = await this.orderService.getOrderDetails(user, orderId);
-        const orderRec = orderMeetingRec.order;
-        if (!orderRec) {
-            throw BadRequestException;
-        }
-        if (orderRec.menteeId != user.id && orderRec.mentorId != user.id) {
-            throw UnauthorizedException;
-        }
+        const order = await this.generalEntityService.get(user, 'Order', orderId, true);
 
-        let targetFolderId = orderRec.googleDriveFolderId;
+        let targetFolderId = order.googleDriveFolderId;
         //Check if subFolderId is a sub folder of order's folder
         //Silently not throw error if the requested subfolder is not order folder's subfolder,
         //Use order's root folder instead.
         if (
             subFolderId &&
-            this.googleDriveService.ifIsChildren(
-                orderRec.googleDriveFolderId,
-                subFolderId
-            )
+            this.googleDriveService.ifIsChildren(order.googleDriveFolderId, subFolderId)
         ) {
             targetFolderId = subFolderId;
         }
@@ -291,12 +268,7 @@ export class OrderController {
         @CurrentUser() user: CurrentUserType,
         @Param('orderId') orderId: number
     ) {
-        let order: ObjectLiteral;
-        try {
-            order = await this.generalEntityService.get(user, 'Order', orderId, true);
-        } catch {
-            throw UnauthorizedException;
-        }
+        const order = await this.generalEntityService.get(user, 'Order', orderId, true);
         return await this.googleDriveService.listFiles(order.googleDriveFolderId);
     }
 
@@ -351,6 +323,8 @@ export class OrderController {
             orderDetail.order.mentee.user.email,
             notificationContentToMentee
         );
+
+        return { status: 'Done' };
     }
 
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
@@ -377,6 +351,8 @@ export class OrderController {
             orderDetail.order.mentee.user.email,
             notificationContentToMentee
         );
+
+        return { status: 'Done' };
     }
 
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
@@ -441,5 +417,7 @@ export class OrderController {
                 notificationContentToMentor
             );
         }
+
+        return { status: 'Done' };
     }
 }

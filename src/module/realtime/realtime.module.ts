@@ -9,16 +9,15 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { Server } from 'socket.io';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([
-    ]),
-    AuthModule, 
-    GoogleModule, 
-    GeneralEntityModule, 
-    JwtModule,
-    Server
-  ],
-  providers: [RealtimeGateway, RealtimeService, Server],
-  exports: [RealtimeService, Server]
+    imports: [
+        TypeOrmModule.forFeature([]),
+        AuthModule,
+        GoogleModule,
+        GeneralEntityModule,
+        JwtModule,
+        Server,
+    ],
+    providers: [RealtimeGateway, RealtimeService, Server],
+    exports: [RealtimeService, Server],
 })
 export class RealtimeModule {}
