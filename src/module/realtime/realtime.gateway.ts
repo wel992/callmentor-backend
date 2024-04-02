@@ -14,9 +14,10 @@ import { GeneralEntityService } from '../generalEntity/generalEntity.service';
 import { CurrentUserType } from '@/decorators/currentUserType';
 import { ObjectLiteral } from 'typeorm';
 import { SocketFileAccessRequest } from './dto/socket.dto';
+import { envConfigObj } from '@/config';
 //import { RealtimeService } from './realtime.service';
 
-@WebSocketGateway({ cors: true })
+@WebSocketGateway({ cors: { origin: envConfigObj().general.frontendHost } })
 export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect {
     @WebSocketServer()
     server: Server;
