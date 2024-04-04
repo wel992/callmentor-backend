@@ -302,12 +302,18 @@ export class OrderService {
         this.meetingRepo.save(meetings);
     }
 
-    async rescheduleMeeting(meeting: Meeting, newTimeslot: Timeslot, newStart: Date) {
+    async rescheduleMeeting(meeting: Meeting, newTimeslotId: number, newStart: string) {
+        const newTimeslot = await this.timeslotRepo.findOne({
+            where: { id: newTimeslotId },
+            relations: { servicesAccepted: true },
+        });
+        const startDate = new Date(newStart);
         const millDuration = meeting.end.getTime() - meeting.start.getTime();
-        meeting.start = newStart;
-        meeting.end = new Date(newStart.getTime() + millDuration);
+        meeting.start = startDate;
+        meeting.end = new Date(startDate.getTime() + millDuration);
         meeting = await this.meetingRepo.save(meeting);
         await this.timeslotSplit(newTimeslot, meeting.start, meeting.end);
+        return meeting;
     }
 
     private getStartEnd(duration, start: string) {

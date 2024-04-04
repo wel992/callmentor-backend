@@ -306,7 +306,8 @@ export const entityConfigs = {
             defaultSortBy: [['start', 'ASC']],
             searchableColumns: [],
             filterableColumns: {
-                start: [FilterOperator.BTW],
+                orderId: [FilterOperator.EQ],
+                start: [FilterOperator.BTW, FilterOperator.GTE],
                 'meetingStatus.name': [FilterOperator.EQ, FilterOperator.IN],
             },
         },

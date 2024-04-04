@@ -297,6 +297,8 @@ export class OrderController {
             orderDetail.order.mentor.user.email,
             notificationContentToMentor
         );
+
+        return { status: 'Done' };
     }
 
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
@@ -381,9 +383,9 @@ export class OrderController {
             throw UnauthorizedException;
         }
 
-        this.orderService.rescheduleMeeting(
+        const meeting = await this.orderService.rescheduleMeeting(
             meetingDetail,
-            meetingPayload.timeslot,
+            meetingPayload.timeslot.id,
             meetingPayload.start
         );
 
@@ -418,6 +420,6 @@ export class OrderController {
             );
         }
 
-        return { status: 'Done' };
+        return meeting;
     }
 }
