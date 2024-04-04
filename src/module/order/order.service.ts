@@ -305,6 +305,7 @@ export class OrderService {
     async rescheduleMeeting(meeting: Meeting, newTimeslotId: number, newStart: string) {
         const newTimeslot = await this.timeslotRepo.findOne({
             where: { id: newTimeslotId },
+            relations: { servicesAccepted: true },
         });
         const startDate = new Date(newStart);
         const millDuration = meeting.end.getTime() - meeting.start.getTime();
