@@ -2,8 +2,6 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { RealtimeService } from '../realtime/realtime.service';
 import { NotificationService } from '../notification/notification.service';
-import { CronJob } from 'cron';
-import { CurrentUserType } from '@/decorators/currentUserType';
 import { MeetingService } from '../meeting/meeting.service';
 
 @Injectable()
@@ -17,10 +15,10 @@ export class SchedulerService {
     ) {}
 
     //For testing only.
-    @Cron('0 * * * * *')
-    runEverySecondJob() {
-        this.logger.log('One minute passed...');
-    }
+    // @Cron('0 * * * * *')
+    // runEverySecondJob() {
+    //     this.logger.log('One minute passed...');
+    // }
 
     //NOT IN USED. KEEP FOR REFERENCE.
     // createHalfHourNotificationJobToBoth(meetingTime:Date, mentorUserId:number, mentorEmail:string, menteeUserId:number, menteeEmail:string, halfHoursToStartReminderContent: string):CronJob{
