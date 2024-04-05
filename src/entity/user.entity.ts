@@ -8,9 +8,12 @@ import {
     JoinTable,
     ManyToMany,
     ManyToOne,
+    OneToMany,
 } from 'typeorm';
 import { UserRole } from './userRole.entity';
 import { File } from './file.entity';
+import { Education } from './education.entity';
+import { Experience } from './experience.entity';
 
 @Entity()
 export class User {
@@ -67,4 +70,10 @@ export class User {
 
     @DeleteDateColumn({ default: null })
     deletedAt?: Date;
+
+    @OneToMany(() => Education, (education: Education) => education.user)
+    education: Education[];
+
+    @OneToMany(() => Experience, (experience: Experience) => experience.user)
+    experience: Experience[];
 }
