@@ -8,7 +8,7 @@ import {
 } from 'typeorm';
 
 @Entity()
-export class Major {
+export class Majors {
     @PrimaryGeneratedColumn()
     id: number;
 

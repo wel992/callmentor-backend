@@ -18,8 +18,8 @@ import { Service } from './service.entity';
 import Timeslot from './timeslot.entity';
 import { JobTitle } from './job-title.entity';
 import { MentorStatus } from './mentorStatus.entity';
-import { Expertise } from './expertise.entity';
-import { Language } from './language.entity';
+import { Expertises } from './expertise.entity';
+import { Languages } from './language.entity';
 import { JobType } from './job-type.entity';
 import { Experience } from './experience.entity';
 
@@ -120,17 +120,17 @@ export class Mentor {
     @DeleteDateColumn({ default: null })
     deletedAt?: Date;
 
-    @ManyToMany(() => Expertise, {
+    @ManyToMany(() => Expertises, {
         createForeignKeyConstraints: false,
         nullable: true,
     })
-    expertise?: Expertise[];
+    expertises?: Expertises[];
 
-    @ManyToMany(() => Language, {
+    @ManyToMany(() => Languages, {
         createForeignKeyConstraints: false,
         nullable: true,
     })
-    language?: Language[];
+    languages?: Languages[];
 
 
     @ManyToOne(() => JobType, {

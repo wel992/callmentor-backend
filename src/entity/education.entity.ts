@@ -16,7 +16,7 @@ import { JobTitle } from './job-title.entity';
 import { JobType } from './job-type.entity';
 import { School } from './school.entity';
 import { Degree } from './degree.entity';
-import { Major } from './major.entity';
+import { Majors } from './major.entity';
 import { User } from './user.entity';
 
 @Entity()
@@ -50,11 +50,11 @@ export class Education {
     @Column({ nullable: true })
     degreeId?: number;
 
-    @ManyToOne(() => Major, {
+    @ManyToOne(() => Majors, {
         createForeignKeyConstraints: false,
         nullable: true,
     })
-    major?: Major[];
+    majors?: Majors[];
 
     @Column({ nullable: false })
     startDate?: Date;

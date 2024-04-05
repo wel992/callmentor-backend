@@ -8,7 +8,7 @@ import {
 } from 'typeorm';
 
 @Entity()
-export class Language {
+export class Languages {
     @PrimaryGeneratedColumn()
     id: number;
 
