@@ -84,4 +84,11 @@ export class Order {
 
     @Column('decimal', { precision: 10, scale: 2, default: () => '0' })
     totalPrice: number;
+
+    @Column({
+        type: 'varchar',
+        length: 5000,
+        nullable: true,
+    })
+    review: string;
 }
