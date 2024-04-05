@@ -97,7 +97,7 @@ export const entityConfigs = {
             filterableColumns: {
                 'serviceForSearch.serviceTypeId': [FilterOperator.IN],
                 locationId: [FilterOperator.IN],
-                company: [FilterOperator.ILIKE],
+                company: [FilterOperator.IN],
                 jobTitleId: [FilterOperator.IN],
                 fieldId: [FilterOperator.IN],
                 'timeslot.start': [FilterOperator.BTW, FilterOperator.GTE],
