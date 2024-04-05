@@ -124,19 +124,14 @@ export class Mentor {
         createForeignKeyConstraints: false,
         nullable: true,
     })
-    expertise?: Expertise;
-
-    @Column({ nullable: true })
-    expertiseId?: number;
+    expertise?: Expertise[];
 
     @ManyToMany(() => Language, {
         createForeignKeyConstraints: false,
         nullable: true,
     })
-    language?: Language;
+    language?: Language[];
 
-    @Column({ nullable: true })
-    languageId?: number;
 
     @ManyToOne(() => JobType, {
         createForeignKeyConstraints: false,

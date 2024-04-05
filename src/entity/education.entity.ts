@@ -54,11 +54,7 @@ export class Education {
         createForeignKeyConstraints: false,
         nullable: true,
     })
-    major?: Major;
-
-    @Column({ nullable: true })
-    majorId?: number;
-
+    major?: Major[];
 
     @Column({ nullable: false })
     startDate?: Date;
