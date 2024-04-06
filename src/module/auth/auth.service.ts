@@ -180,6 +180,8 @@ export class AuthService {
                 createdAt: new Date(),
                 updatedAt: new Date(),
                 userRoles: [baseRole],
+                education: [],
+                experience: [],
             };
         }
 
