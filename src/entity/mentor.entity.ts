@@ -4,6 +4,7 @@ import {
     DeleteDateColumn,
     Entity,
     JoinColumn,
+    JoinTable,
     ManyToMany,
     ManyToOne,
     OneToMany,
@@ -18,10 +19,9 @@ import { Service } from './service.entity';
 import Timeslot from './timeslot.entity';
 import { JobTitle } from './job-title.entity';
 import { MentorStatus } from './mentorStatus.entity';
-import { Expertises } from './expertise.entity';
-import { Languages } from './language.entity';
+import { Expertise } from './expertise.entity';
+import { Language } from './language.entity';
 import { JobType } from './job-type.entity';
-import { Experience } from './experience.entity';
 
 /**
  * 从业者(导师)
@@ -120,17 +120,19 @@ export class Mentor {
     @DeleteDateColumn({ default: null })
     deletedAt?: Date;
 
-    @ManyToMany(() => Expertises, {
+    @ManyToMany(() => Expertise, {
         createForeignKeyConstraints: false,
         nullable: true,
     })
-    expertises?: Expertises[];
+    @JoinTable()
+    expertise: Expertise[];
 
-    @ManyToMany(() => Languages, {
+    @ManyToMany(() => Language, {
         createForeignKeyConstraints: false,
         nullable: true,
     })
-    languages?: Languages[];
+    @JoinTable()
+    language: Language[];
 
 
     @ManyToOne(() => JobType, {
