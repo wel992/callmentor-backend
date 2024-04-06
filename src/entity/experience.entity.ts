@@ -4,6 +4,7 @@ import {
     DeleteDateColumn,
     Entity,
     JoinColumn,
+    JoinTable,
     ManyToMany,
     ManyToOne,
     OneToMany,
@@ -49,7 +50,8 @@ export class Experience {
         createForeignKeyConstraints: false,
         nullable: true,
     })
-    jobTitle?: JobTitle;
+    @JoinTable()
+    jobTitle: JobTitle[];
 
     @ManyToOne(() => JobType, {
         createForeignKeyConstraints: false,
