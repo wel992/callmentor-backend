@@ -24,6 +24,8 @@ import { UserRole } from '@/entity/userRole.entity';
 import { CurrentUserType } from '@/decorators/currentUserType';
 import { MentorReview } from '@/entity/mentorReview.entity';
 import { School } from '@/entity/school.entity';
+import { Education } from '@/entity/education.entity';
+import { Experience } from '@/entity/experience.entity';
 
 @Injectable()
 export class AuthService {
@@ -180,6 +182,8 @@ export class AuthService {
                 createdAt: new Date(),
                 updatedAt: new Date(),
                 userRoles: [baseRole],
+                education: new Array<Education>(),
+                experience: new Array<Experience>(),
             };
         }
 
