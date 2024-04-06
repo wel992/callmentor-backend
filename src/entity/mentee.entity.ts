@@ -90,12 +90,10 @@ export class Mentee {
     @DeleteDateColumn({ default: null })
     deletedAt?: Date;
 
-    @ManyToOne(() => Major, {
+    @ManyToMany(() => Major, {
         createForeignKeyConstraints: false,
         nullable: true,
     })
-    major?: Major;
-
-    @Column({ nullable: true })
-    majorId?: number;
+    @JoinTable()
+    major: Major[];
 }

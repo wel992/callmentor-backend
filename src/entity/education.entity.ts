@@ -4,6 +4,7 @@ import {
     DeleteDateColumn,
     Entity,
     JoinColumn,
+    JoinTable,
     ManyToMany,
     ManyToOne,
     OneToMany,
@@ -50,15 +51,12 @@ export class Education {
     @Column({ nullable: true })
     degreeId?: number;
 
-    @ManyToOne(() => Major, {
+    @ManyToMany(() => Major, {
         createForeignKeyConstraints: false,
         nullable: true,
     })
-    major?: Major;
-
-    @Column({ nullable: true })
-    majorId?: number;
-
+    @JoinTable()
+    major: Major[];
 
     @Column({ nullable: false })
     startDate?: Date;
