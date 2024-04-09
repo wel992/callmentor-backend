@@ -65,9 +65,6 @@ export class Mentor {
     field: Field[];
 
     @Column({ nullable: true })
-    fieldId?: number;
-
-    @Column({ nullable: true })
     company?: string;
 
     @ManyToOne(() => Location, {
