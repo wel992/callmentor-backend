@@ -75,12 +75,14 @@ export const entityConfigs = {
                 'user.avatar',
                 'jobTitle',
                 'field',
+                'expertise',
                 'location',
                 'service',
                 'service.serviceType',
                 'serviceForSearch',
                 'serviceForSearch.serviceType',
                 'timeslot',
+                'language',
             ],
             sortableColumns: ['id', 'user.email', 'user.firstName', 'user.lastName'],
             defaultSortBy: [['id', 'DESC']],
@@ -98,7 +100,7 @@ export const entityConfigs = {
                 'serviceForSearch.serviceTypeId': [FilterOperator.IN],
                 locationId: [FilterOperator.IN],
                 company: [FilterOperator.IN],
-                jobTitleId: [FilterOperator.IN],
+                'jobTitle.id': [FilterOperator.CONTAINS],
                 fieldId: [FilterOperator.IN],
                 'timeslot.start': [FilterOperator.BTW, FilterOperator.GTE],
                 'timeslot.end': [FilterOperator.BTW],
@@ -314,6 +316,24 @@ export const entityConfigs = {
         reportableColumns: ['meetingStatusId'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
         relations: ['meetingStatus', 'zoomMeeting'],
+    },
+    Expertise: {
+        paginateConfig: {
+            sortableColumns: ['id', 'name'],
+            defaultSortBy: [['id', 'ASC']],
+            searchableColumns: ['name'],
+        },
+        reportableColumns: ['name'],
+        noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
+    },
+    Language: {
+        paginateConfig: {
+            sortableColumns: ['id', 'name'],
+            defaultSortBy: [['id', 'ASC']],
+            searchableColumns: ['name'],
+        },
+        reportableColumns: ['name'],
+        noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
     },
     // Notification: {
     //     paginateConfig: {
