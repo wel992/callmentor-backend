@@ -7,6 +7,8 @@ import {
     Get,
     Param,
     ParseIntPipe,
+    UnauthorizedException,
+    Req,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
@@ -20,6 +22,7 @@ import { TokenInfoDto } from './dto/tokenInfo.dto';
 import { Permission } from '@/entity/permission.entity';
 import { RolesGuard } from '@/guards/roles.guard';
 import { CurrentUserType } from '@/decorators/currentUserType';
+
 
 /**
  * auth controller
@@ -56,7 +59,6 @@ export class AuthController {
         }
         return retVal;
     }
-
     /**
      * login
      * @param LoginDto
@@ -125,5 +127,22 @@ export class AuthController {
         @Body() permissions: Permission[]
     ): Promise<Permission[]> {
         return this.authService.savePermissions(permissions);
+    }
+
+
+    @Get('/google')
+    @UseGuards(AuthGuard('google'))
+    async googleAuth(@Req() req) {}
+
+    @Get('/google/callback')
+    @UseGuards(AuthGuard('google'))
+    async googleAuthRedirect(@Req() req) {
+        if(req.user){
+            console.log(req.user)
+            return {token: await this.jwtService.signAsync(req.user.email),}
+        }
+        else{
+            throw UnauthorizedException;
+        }
     }
 }
