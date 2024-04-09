@@ -100,7 +100,7 @@ export const entityConfigs = {
                 'serviceForSearch.serviceTypeId': [FilterOperator.IN],
                 locationId: [FilterOperator.IN],
                 company: [FilterOperator.IN],
-                'jobTitle.id': [FilterOperator.CONTAINS],
+                'jobTitle.id': [FilterOperator.IN],
                 fieldId: [FilterOperator.IN],
                 'timeslot.start': [FilterOperator.BTW, FilterOperator.GTE],
                 'timeslot.end': [FilterOperator.BTW],
@@ -122,7 +122,15 @@ export const entityConfigs = {
             field: 'userId',
             currentUserValue: 'id',
         },
-        relations: ['user', 'user.avatar', 'jobTitle', 'field', 'location'],
+        relations: [
+            'user',
+            'user.avatar',
+            'jobTitle',
+            'field',
+            'location',
+            'expertise',
+            'language',
+        ],
     },
     UserRole: {
         paginateConfig: {
