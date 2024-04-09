@@ -54,16 +54,15 @@ export class Mentor {
         createForeignKeyConstraints: false,
         nullable: true,
     })
-    jobTitle?: JobTitle;
-
-    @Column({ nullable: true })
-    jobTitleId?: number;
+    @JoinTable()
+    jobTitle: JobTitle[];
 
     @ManyToMany(() => Field, {
         createForeignKeyConstraints: false,
         nullable: true,
     })
-    field?: Field;
+    @JoinTable()
+    field: Field[];
 
     @Column({ nullable: true })
     fieldId?: number;
