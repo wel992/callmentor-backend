@@ -27,6 +27,7 @@ import { School } from '@/entity/school.entity';
 import { Education } from '@/entity/education.entity';
 import { Experience } from '@/entity/experience.entity';
 import { ExternalLogin } from '@/entity/externalLogin.entity';
+import e from 'express';
 
 @Injectable()
 export class AuthService {
@@ -148,12 +149,14 @@ export class AuthService {
             throw new BadRequestException('Invalid identity provider.');
         }
 
-
         // check if edu email if mentee
         let school = null;
         if (!isMentor) {
             school = await this.getSchoolByPostfix(email);
         }
+
+        var userExist:boolean = false;
+
         // check if email is already registered
         const tryGetUser = await this.userRepo.findOne({
             where: { email },
@@ -169,6 +172,10 @@ export class AuthService {
             if(externalLogins){
                 throw new BadRequestException('You have already signed up with ' + identityProvider + '.');
             }
+            else{
+                //User exists, just need to create a new external login method.
+                userExist = true;
+            }
         }
         const oneTimePasswords = await this.oneTimePasswordRepo.find({
             where: {
@@ -178,30 +185,33 @@ export class AuthService {
         });
         for (const otp of oneTimePasswords) {
             if (compareSync(oneTimePassword, otp.passwordHash)) {
-                let user = new User();
-                user.email = email;
-                user.passwordHashed = null;
-                const userRoles = await this.userRoleRepo.find({
-                    where: {
-                        name: In([signupDto.isMentor ? 'Mentor' : 'Mentee', 'Base']),
-                    },
-                });
-                user.userRoles = userRoles;
-                user = await this.userRepo.save(user);
-                if (isMentor) {
-                    let mentor = new Mentor();
-                    mentor.user = user;
-                    mentor = await this.mentorRepo.save(mentor);
-                    const mentorReview = new MentorReview();
-                    mentorReview.mentor = mentor;
-                    await this.mentorReviewRepo.save(mentorReview);
-                } else {
-                    const mentee = new Mentee();
-                    mentee.user = user;
-                    mentee.school = school;
-                    await this.menteeRepo.save(mentee);
+                // Skipped if user exists, just need to create a new external login method.
+                if(!userExist){
+                    let user = new User();
+                    user.email = email;
+                    user.passwordHashed = null;
+                    const userRoles = await this.userRoleRepo.find({
+                        where: {
+                            name: In([signupDto.isMentor ? 'Mentor' : 'Mentee', 'Base']),
+                        },
+                    });
+                    user.userRoles = userRoles;
+                    user = await this.userRepo.save(user);
+                    if (isMentor) {
+                        let mentor = new Mentor();
+                        mentor.user = user;
+                        mentor = await this.mentorRepo.save(mentor);
+                        const mentorReview = new MentorReview();
+                        mentorReview.mentor = mentor;
+                        await this.mentorReviewRepo.save(mentorReview);
+                    } else {
+                        const mentee = new Mentee();
+                        mentee.user = user;
+                        mentee.school = school;
+                        await this.menteeRepo.save(mentee);
+                    }
                 }
-
+                
                 //Write to ExternalLogin table
                 let newlyCreatedUser = await this.userRepo.findOne({ where: { email: email } });
                 const externalLogin = new ExternalLogin();
@@ -210,7 +220,7 @@ export class AuthService {
                 externalLogin.identityProvider = identityProvider;
                 await this.externalLoginRepo.save(externalLogin);
 
-                return user;
+                return newlyCreatedUser;
             }
         }
         throw new BadRequestException('wrong one time password!');
