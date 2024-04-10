@@ -11,21 +11,24 @@ export class LinkedinStrategy extends PassportStrategy(Strategy, 'linkedin') {
 
   constructor() {
     super({
-      clientID: process.env.GOOGLE_CLIENT_ID,
-      clientSecret: process.env.GOOGLE_SECRET,
+      clientID: process.env.LINKEDIN_CLIENT_ID,
+      clientSecret: process.env.LINKEDIN_SECRET,
       callbackURL: 'http://localhost:3000/auth/linkedin/callback',
-      scope: ['email', 'profile'],
+      scope: ['profile', 'email', 'openid'],
     });
   }
 
   async validate (accessToken: string, refreshToken: string, profile: any, done: VerifyCallback): Promise<any> {
-    const { name, emails, photos } = profile
+    console.log(profile)
+    const { givenName, familyName, email, picture, id } = profile
     const user = {
-      email: emails[0].value,
-      firstName: name.givenName,
-      lastName: name.familyName,
-      picture: photos[0].value,
-      accessToken
+      email: email,
+      firstName: givenName,
+      lastName: familyName,
+      picture: picture,
+      accessToken, 
+      externalLoginId : id,
+      identityProvider: "linkedin"
     }
     done(null, user);
   }

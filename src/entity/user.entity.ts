@@ -23,7 +23,7 @@ export class User {
     @Column()
     email: string;
 
-    @Column()
+    @Column({ nullable: true })
     passwordHashed: string;
 
     @Column({ nullable: true })

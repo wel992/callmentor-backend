@@ -12,7 +12,7 @@ import {
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
-import { SignupDto } from './dto/signup.dto';
+import { SignupDto, SignupExternalDto } from './dto/signup.dto';
 import { JwtService } from '@nestjs/jwt';
 import { AuthGuard } from '@nestjs/passport';
 import { CurrentUser } from '@/decorators/currentUser.decorator';
@@ -138,11 +138,62 @@ export class AuthController {
     @UseGuards(AuthGuard('google'))
     async googleAuthRedirect(@Req() req) {
         if(req.user){
-            console.log(req.user)
-            return {token: await this.jwtService.signAsync(req.user.email),}
+            const externalLoginRec = await this.authService.getExternalLoginRecord(req.user.id, req.user.identityProvider);
+            if(!externalLoginRec){
+                //Require Sign UP
+                return {signUpInfo: req.user}
+            }
+            else{
+                const tokenInfo: TokenInfoDto = {
+                    id: externalLoginRec.userId,
+                };
+                return {
+                    token: await this.jwtService.signAsync(tokenInfo),
+                };
+            }
+            
         }
         else{
             throw UnauthorizedException;
         }
+    }
+
+    @Get('/linkedin')
+    @UseGuards(AuthGuard('linkedin'))
+    async linkedinAuth(@Req() req) {}
+
+    @Get('/linkedin/callback')
+    @UseGuards(AuthGuard('linkedin'))
+    async linkedinAuthRedirect(@Req() req) {
+        if(req.user){
+            const externalLoginRec = await this.authService.getExternalLoginRecord(req.user.id, req.user.identityProvider);
+            if(!externalLoginRec){
+                //Require Sign UP
+                return {signUpInfo: req.user}
+            }
+            else{
+                const tokenInfo: TokenInfoDto = {
+                    id: externalLoginRec.userId,
+                };
+                return {
+                    token: await this.jwtService.signAsync(tokenInfo),
+                };
+            }
+            
+        }
+        else{
+            throw UnauthorizedException;
+        }
+    }
+
+    @Post('/signupExternal')
+    async signupExternal(@Body() signupDto: SignupExternalDto) {
+        const user = await this.authService.signupExternal(signupDto);
+        const tokenInfo: TokenInfoDto = {
+            id: user.id,
+        };
+        return {
+            token: await this.jwtService.signAsync(tokenInfo),
+        };
     }
 }
