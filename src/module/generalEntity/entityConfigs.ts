@@ -36,6 +36,9 @@ export const entityConfigs = {
                 'degree.name',
                 'field.name',
             ],
+            filterableColumns: {
+                userId: [FilterOperator.EQ],
+            },
         },
         reportableColumns: ['userId'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
@@ -75,12 +78,14 @@ export const entityConfigs = {
                 'user.avatar',
                 'jobTitle',
                 'field',
+                'expertise',
                 'location',
                 'service',
                 'service.serviceType',
                 'serviceForSearch',
                 'serviceForSearch.serviceType',
                 'timeslot',
+                'language',
             ],
             sortableColumns: ['id', 'user.email', 'user.firstName', 'user.lastName'],
             defaultSortBy: [['id', 'DESC']],
@@ -95,10 +100,11 @@ export const entityConfigs = {
                 'serviceForSearch.serviceType.name',
             ],
             filterableColumns: {
+                userId: [FilterOperator.EQ],
                 'serviceForSearch.serviceTypeId': [FilterOperator.IN],
                 locationId: [FilterOperator.IN],
-                company: [FilterOperator.ILIKE],
-                jobTitleId: [FilterOperator.IN],
+                company: [FilterOperator.IN],
+                'jobTitle.id': [FilterOperator.IN],
                 fieldId: [FilterOperator.IN],
                 'timeslot.start': [FilterOperator.BTW, FilterOperator.GTE],
                 'timeslot.end': [FilterOperator.BTW],
@@ -120,7 +126,15 @@ export const entityConfigs = {
             field: 'userId',
             currentUserValue: 'id',
         },
-        relations: ['user', 'user.avatar', 'jobTitle', 'field', 'location'],
+        relations: [
+            'user',
+            'user.avatar',
+            'jobTitle',
+            'field',
+            'location',
+            'expertise',
+            'language',
+        ],
     },
     UserRole: {
         paginateConfig: {
@@ -314,6 +328,68 @@ export const entityConfigs = {
         reportableColumns: ['meetingStatusId'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
         relations: ['meetingStatus', 'zoomMeeting'],
+    },
+    Expertise: {
+        paginateConfig: {
+            sortableColumns: ['id', 'name'],
+            defaultSortBy: [['id', 'ASC']],
+            searchableColumns: ['name'],
+        },
+        reportableColumns: ['name'],
+        noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
+    },
+    Language: {
+        paginateConfig: {
+            sortableColumns: ['id', 'name'],
+            defaultSortBy: [['id', 'ASC']],
+            searchableColumns: ['name'],
+        },
+        reportableColumns: ['name'],
+        noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
+    },
+    JobType: {
+        paginateConfig: {
+            sortableColumns: ['id', 'name'],
+            defaultSortBy: [['id', 'ASC']],
+            searchableColumns: ['name'],
+        },
+        reportableColumns: ['name'],
+        noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
+    },
+    Major: {
+        paginateConfig: {
+            sortableColumns: ['id', 'name'],
+            defaultSortBy: [['id', 'ASC']],
+            searchableColumns: ['name'],
+        },
+        reportableColumns: ['name'],
+        noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
+    },
+    Experience: {
+        paginateConfig: {
+            relations: ['jobType', 'jobTitle'],
+            sortableColumns: ['id', 'startDate'],
+            defaultSortBy: [['startDate', 'DESC']],
+            searchableColumns: ['description'],
+            filterableColumns: {
+                userId: [FilterOperator.EQ],
+            },
+        },
+        reportableColumns: ['name'],
+        noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
+    },
+    Education: {
+        paginateConfig: {
+            relations: ['school', 'degree', 'major'],
+            sortableColumns: ['id', 'startDate'],
+            defaultSortBy: [['startDate', 'DESC']],
+            searchableColumns: ['description'],
+            filterableColumns: {
+                userId: [FilterOperator.EQ],
+            },
+        },
+        reportableColumns: ['name'],
+        noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
     },
     // Notification: {
     //     paginateConfig: {

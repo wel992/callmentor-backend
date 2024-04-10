@@ -16,6 +16,7 @@ import { Field } from './field.entity';
 import { School } from './school.entity';
 import { Degree } from './degree.entity';
 import { File } from './file.entity';
+import { Major } from './major.entity';
 
 /**
  * mentee
@@ -88,4 +89,11 @@ export class Mentee {
 
     @DeleteDateColumn({ default: null })
     deletedAt?: Date;
+
+    @ManyToMany(() => Major, {
+        createForeignKeyConstraints: false,
+        nullable: true,
+    })
+    @JoinTable()
+    major: Major[];
 }
