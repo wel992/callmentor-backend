@@ -19,7 +19,6 @@ export class LinkedinStrategy extends PassportStrategy(Strategy, 'linkedin') {
   }
 
   async validate (accessToken: string, refreshToken: string, profile: any, done: VerifyCallback): Promise<any> {
-    console.log(profile)
     const { givenName, familyName, email, picture, id } = profile
     const user = {
       email: email,
@@ -28,7 +27,7 @@ export class LinkedinStrategy extends PassportStrategy(Strategy, 'linkedin') {
       picture: picture,
       accessToken, 
       externalLoginId : id,
-      identityProvider: "linkedin"
+      identityProvider: "LinkedIn"
     }
     done(null, user);
   }

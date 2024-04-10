@@ -19,7 +19,6 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
   }
 
   async validate (accessToken: string, refreshToken: string, profile: any, done: VerifyCallback): Promise<any> {
-    console.log(profile)
     const { name, emails, photos, id } = profile
     const user = {
       email: emails[0].value,
@@ -28,7 +27,7 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
       picture: photos[0].value,
       accessToken,
       externalLoginId: id,
-      identityProvider: "google"
+      identityProvider: "Google"
     }
     done(null, user);
   }

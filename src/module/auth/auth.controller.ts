@@ -129,15 +129,23 @@ export class AuthController {
         return this.authService.savePermissions(permissions);
     }
 
-
+    /**
+     * Endpoint to start a "sign-in via Google" challenge
+     * @param req 
+     */
     @Get('/google')
     @UseGuards(AuthGuard('google'))
     async googleAuth(@Req() req) {}
 
+    /**
+     * After being authenticated by Google
+     * @param req 
+     */
     @Get('/google/callback')
     @UseGuards(AuthGuard('google'))
     async googleAuthRedirect(@Req() req) {
         if(req.user){
+            console.log(req.user)
             const externalLoginRec = await this.authService.getExternalLoginRecord(req.user.id, req.user.identityProvider);
             if(!externalLoginRec){
                 //Require Sign UP
@@ -158,14 +166,23 @@ export class AuthController {
         }
     }
 
+    /**
+     * Endpoint to start a "sign-in via Linkedin" challenge
+     * @param req 
+     */
     @Get('/linkedin')
     @UseGuards(AuthGuard('linkedin'))
     async linkedinAuth(@Req() req) {}
 
+    /**
+     * After being authenticated by Linkedin
+     * @param req 
+     */
     @Get('/linkedin/callback')
     @UseGuards(AuthGuard('linkedin'))
     async linkedinAuthRedirect(@Req() req) {
         if(req.user){
+            console.log(req.user)
             const externalLoginRec = await this.authService.getExternalLoginRecord(req.user.id, req.user.identityProvider);
             if(!externalLoginRec){
                 //Require Sign UP
