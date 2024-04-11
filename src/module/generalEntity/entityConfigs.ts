@@ -1,5 +1,5 @@
 import { CurrentUserType } from '@/decorators/currentUserType';
-import { FilterOperator } from 'nestjs-paginate';
+import { FilterOperator, FilterSuffix } from 'nestjs-paginate';
 
 export const entityConfigs = {
     User: {
@@ -25,7 +25,15 @@ export const entityConfigs = {
     },
     Mentee: {
         paginateConfig: {
-            relations: ['user', 'user.avatar', 'school', 'degree', 'field', 'resumes'],
+            relations: [
+                'user',
+                'user.avatar',
+                'school',
+                'degree',
+                'field',
+                'resumes',
+                'major',
+            ],
             sortableColumns: ['id'],
             defaultSortBy: [['id', 'DESC']],
             searchableColumns: [
@@ -302,6 +310,7 @@ export const entityConfigs = {
                 mentorId: [FilterOperator.EQ],
                 menteeId: [FilterOperator.EQ],
                 'orderStatus.name': [FilterOperator.EQ, FilterOperator.IN],
+                review: [FilterSuffix.NOT, FilterOperator.NULL],
             },
         },
         reportableColumns: ['meetingStatusId'],
@@ -391,15 +400,19 @@ export const entityConfigs = {
         reportableColumns: ['name'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
     },
-    // Notification: {
-    //     paginateConfig: {
-    //         sortableColumns: ['createdAt'],
-    //         defaultSortBy: [['createdAt', 'DESC']],
-    //         searchableColumns: ['content'],
-    //         filterableColumns: {
-    //             receiverId: [FilterOperator.EQ],
-    //             isRead: [FilterOperator.EQ],
-    //         },
-    //     },
-    // },
+    Notification: {
+        paginateConfig: {
+            sortableColumns: ['createdAt'],
+            defaultSortBy: [['createdAt', 'DESC']],
+            searchableColumns: ['notificationContent'],
+            filterableColumns: {
+                sendToUserId: [FilterOperator.EQ],
+                // isRead: [FilterOperator.EQ],
+            },
+        },
+        self: {
+            field: 'sendToUserId',
+            currentUserValue: 'id',
+        },
+    },
 };
