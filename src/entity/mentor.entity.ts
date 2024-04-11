@@ -139,4 +139,11 @@ export class Mentor {
 
     @Column({ nullable: true })
     jobTypeId?: number;
+
+    @Column({
+        type: 'varchar',
+        length: 255,
+        nullable: true,
+    })
+    stripeId?: string;
 }
