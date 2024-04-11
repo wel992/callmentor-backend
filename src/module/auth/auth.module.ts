@@ -12,6 +12,9 @@ import { Mentee } from '@/entity/mentee.entity';
 import { Mentor } from '@/entity/mentor.entity';
 import { MentorReview } from '@/entity/mentorReview.entity';
 import { School } from '@/entity/school.entity';
+import { GoogleStrategy } from './google.strategy';
+import { LinkedinStrategy } from './linkedin.strategy';
+import { ExternalLogin } from '@/entity/externalLogin.entity';
 
 @Module({
     imports: [
@@ -24,10 +27,11 @@ import { School } from '@/entity/school.entity';
             Mentee,
             MentorReview,
             School,
+            ExternalLogin
         ]),
     ],
     controllers: [AuthController],
-    providers: [AuthService, LocalStorage, JwtStorage],
+    providers: [AuthService, LocalStorage, JwtStorage, GoogleStrategy, LinkedinStrategy],
     exports: [AuthService],
 })
 export class AuthModule {}
