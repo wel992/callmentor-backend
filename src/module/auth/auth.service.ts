@@ -154,9 +154,6 @@ export class AuthService {
         if (!isMentor) {
             school = await this.getSchoolByPostfix(email);
         }
-
-        var userExist:boolean = false;
-
         // check if email is already registered
         const tryGetUser = await this.userRepo.findOne({
             where: { email },
@@ -167,15 +164,7 @@ export class AuthService {
         }
         //The passwordless account with same email exists, check if provider is the same too
         if (tryGetUser && tryGetUser.passwordHashed == null) {
-            let externalLogins = await this.externalLoginRepo.findOne({ where: { userId: tryGetUser.id, identityProvider: identityProvider } });
-            //Same identity provider is used already
-            if(externalLogins){
-                throw new BadRequestException('You have already signed up with ' + identityProvider + '.');
-            }
-            else{
-                //User exists, just need to create a new external login method.
-                userExist = true;
-            }
+            throw new BadRequestException('You have already signed up with ' + identityProvider + '.');
         }
         const oneTimePasswords = await this.oneTimePasswordRepo.find({
             where: {
@@ -185,31 +174,28 @@ export class AuthService {
         });
         for (const otp of oneTimePasswords) {
             if (compareSync(oneTimePassword, otp.passwordHash)) {
-                // Skipped if user exists, just need to create a new external login method.
-                if(!userExist){
-                    let user = new User();
-                    user.email = email;
-                    user.passwordHashed = null;
-                    const userRoles = await this.userRoleRepo.find({
-                        where: {
-                            name: In([signupDto.isMentor ? 'Mentor' : 'Mentee', 'Base']),
-                        },
-                    });
-                    user.userRoles = userRoles;
-                    user = await this.userRepo.save(user);
-                    if (isMentor) {
-                        let mentor = new Mentor();
-                        mentor.user = user;
-                        mentor = await this.mentorRepo.save(mentor);
-                        const mentorReview = new MentorReview();
-                        mentorReview.mentor = mentor;
-                        await this.mentorReviewRepo.save(mentorReview);
-                    } else {
-                        const mentee = new Mentee();
-                        mentee.user = user;
-                        mentee.school = school;
-                        await this.menteeRepo.save(mentee);
-                    }
+                let user = new User();
+                user.email = email;
+                user.passwordHashed = null;
+                const userRoles = await this.userRoleRepo.find({
+                    where: {
+                        name: In([signupDto.isMentor ? 'Mentor' : 'Mentee', 'Base']),
+                    },
+                });
+                user.userRoles = userRoles;
+                user = await this.userRepo.save(user);
+                if (isMentor) {
+                    let mentor = new Mentor();
+                    mentor.user = user;
+                    mentor = await this.mentorRepo.save(mentor);
+                    const mentorReview = new MentorReview();
+                    mentorReview.mentor = mentor;
+                    await this.mentorReviewRepo.save(mentorReview);
+                } else {
+                    const mentee = new Mentee();
+                    mentee.user = user;
+                    mentee.school = school;
+                    await this.menteeRepo.save(mentee);
                 }
                 
                 //Write to ExternalLogin table

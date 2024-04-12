@@ -50,12 +50,8 @@ export class Mentor {
     @Column('decimal', { precision: 10, scale: 2, default: () => '0' })
     hourlySalary: number;
 
-    @ManyToMany(() => JobTitle, {
-        createForeignKeyConstraints: false,
-        nullable: true,
-    })
-    @JoinTable()
-    jobTitle: JobTitle[];
+    @Column({ nullable: true })
+    jobTitle?: string;
 
     @ManyToMany(() => Field, {
         createForeignKeyConstraints: false,

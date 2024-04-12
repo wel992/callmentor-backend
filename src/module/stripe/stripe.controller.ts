@@ -1,4 +1,4 @@
-import { Controller, Get, Req, UseGuards } from '@nestjs/common';
+import { Controller, Get, Redirect, Req, UseGuards } from '@nestjs/common';
 import { CurrentUser } from '@/decorators/currentUser.decorator';
 import { CurrentUserType } from '@/decorators/currentUserType';
 import { LoggedInGuard } from '@/guards/loggedIn.guard';
@@ -38,10 +38,11 @@ export class StripeController {
 
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
     @Get('/refresh')
-    async AccountLinkRefresh(currentUser: CurrentUserType):Promise<string> {
+    @Redirect()
+    async AccountLinkRefresh(currentUser: CurrentUserType) {
         //Your refresh_url should trigger a method on your server to call Account Links again, 
         //with the same parameters, and redirect the user back into the Connect Onboarding flow to create a seamless experience.
-        return this.stripeService.refreshAccountLink(currentUser);
+        return {url: await this.stripeService.refreshAccountLink(currentUser)}; 
     }
 
 }
