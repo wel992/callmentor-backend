@@ -50,7 +50,6 @@ export class OrderService {
         const mentors = await this.mentorRepo.find({
             relations: {
                 user: true,
-                jobTitle: true,
                 location: true,
             },
             where: {
