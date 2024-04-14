@@ -50,12 +50,8 @@ export class Mentor {
     @Column('decimal', { precision: 10, scale: 2, default: () => '0' })
     hourlySalary: number;
 
-    @ManyToMany(() => JobTitle, {
-        createForeignKeyConstraints: false,
-        nullable: true,
-    })
-    @JoinTable()
-    jobTitle: JobTitle[];
+    @Column({ nullable: true })
+    jobTitle?: string;
 
     @ManyToMany(() => Field, {
         createForeignKeyConstraints: false,
@@ -139,4 +135,11 @@ export class Mentor {
 
     @Column({ nullable: true })
     jobTypeId?: number;
+
+    @Column({
+        type: 'varchar',
+        length: 255,
+        nullable: true,
+    })
+    stripeId?: string;
 }

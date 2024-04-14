@@ -62,7 +62,7 @@ export const entityConfigs = {
                 'mentor.user',
                 'mentor.user.avatar',
                 'jobOffer',
-                'workPermit',
+                'mentor.field',
             ],
             sortableColumns: ['id'],
             defaultSortBy: [['id', 'DESC']],
@@ -84,7 +84,6 @@ export const entityConfigs = {
             relations: [
                 'user',
                 'user.avatar',
-                'jobTitle',
                 'field',
                 'expertise',
                 'location',
@@ -101,7 +100,7 @@ export const entityConfigs = {
                 'user.email',
                 'user.firstName',
                 'user.lastName',
-                'jobTitle.name',
+                'jobTitle',
                 'field.name',
                 'company',
                 'location.city',
@@ -112,7 +111,7 @@ export const entityConfigs = {
                 'serviceForSearch.serviceTypeId': [FilterOperator.IN],
                 locationId: [FilterOperator.IN],
                 company: [FilterOperator.IN],
-                'jobTitle.id': [FilterOperator.IN],
+                jobTitle: [FilterOperator.IN],
                 fieldId: [FilterOperator.IN],
                 'timeslot.start': [FilterOperator.BTW, FilterOperator.GTE],
                 'timeslot.end': [FilterOperator.BTW],
@@ -134,15 +133,7 @@ export const entityConfigs = {
             field: 'userId',
             currentUserValue: 'id',
         },
-        relations: [
-            'user',
-            'user.avatar',
-            'jobTitle',
-            'field',
-            'location',
-            'expertise',
-            'language',
-        ],
+        relations: ['user', 'user.avatar', 'field', 'location', 'expertise', 'language'],
     },
     UserRole: {
         paginateConfig: {
@@ -206,7 +197,7 @@ export const entityConfigs = {
     ServiceType: {
         paginateConfig: {
             sortableColumns: ['id', 'name'],
-            defaultSortBy: [['id', 'ASC']],
+            defaultSortBy: [['name', 'ASC']],
             searchableColumns: ['name'],
         },
         reportableColumns: ['name', 'workflowConfig'],
@@ -295,7 +286,6 @@ export const entityConfigs = {
                 'service.serviceType',
                 'mentor.user',
                 'mentor.user.avatar',
-                'mentor.jobTitle',
                 'mentor.location',
                 'mentee.user',
                 'mentee.user.avatar',
@@ -376,7 +366,7 @@ export const entityConfigs = {
     },
     Experience: {
         paginateConfig: {
-            relations: ['jobType', 'jobTitle'],
+            relations: ['jobType'],
             sortableColumns: ['id', 'startDate'],
             defaultSortBy: [['startDate', 'DESC']],
             searchableColumns: ['description'],
@@ -414,5 +404,14 @@ export const entityConfigs = {
             field: 'sendToUserId',
             currentUserValue: 'id',
         },
+    },
+    ProofOfEmploymentType: {
+        paginateConfig: {
+            sortableColumns: ['id', 'name'],
+            defaultSortBy: [['id', 'ASC']],
+            searchableColumns: ['name'],
+        },
+        reportableColumns: ['name'],
+        noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
     },
 };

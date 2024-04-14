@@ -14,8 +14,20 @@ export class Notification {
     @PrimaryGeneratedColumn()
     id: number;
 
+    @ManyToOne(() => User, {
+        createForeignKeyConstraints: false,
+        nullable: true,
+    })
+    sendToUser?: User;
+
     @Column()
     sendToUserId: number;
+
+    @ManyToOne(() => User, {
+        createForeignKeyConstraints: false,
+        nullable: true,
+    })
+    sendFromUser?: User;
 
     @Column()
     sendFromUserId: number;
@@ -26,6 +38,9 @@ export class Notification {
         nullable: true,
     })
     notificationContent: string;
+
+    @Column({ default: false })
+    isRead: boolean;
 
     @CreateDateColumn({
         default: () => 'getdate()',

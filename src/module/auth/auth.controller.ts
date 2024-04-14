@@ -7,10 +7,12 @@ import {
     Get,
     Param,
     ParseIntPipe,
+    UnauthorizedException,
+    Req,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
-import { SignupDto } from './dto/signup.dto';
+import { SignupDto, SignupExternalDto } from './dto/signup.dto';
 import { JwtService } from '@nestjs/jwt';
 import { AuthGuard } from '@nestjs/passport';
 import { CurrentUser } from '@/decorators/currentUser.decorator';
@@ -20,6 +22,7 @@ import { TokenInfoDto } from './dto/tokenInfo.dto';
 import { Permission } from '@/entity/permission.entity';
 import { RolesGuard } from '@/guards/roles.guard';
 import { CurrentUserType } from '@/decorators/currentUserType';
+
 
 /**
  * auth controller
@@ -56,7 +59,6 @@ export class AuthController {
         }
         return retVal;
     }
-
     /**
      * login
      * @param LoginDto
@@ -125,5 +127,90 @@ export class AuthController {
         @Body() permissions: Permission[]
     ): Promise<Permission[]> {
         return this.authService.savePermissions(permissions);
+    }
+
+    /**
+     * Endpoint to start a "sign-in via Google" challenge
+     * @param req 
+     */
+    @Get('/google')
+    @UseGuards(AuthGuard('google'))
+    async googleAuth(@Req() req) {}
+
+    /**
+     * After being authenticated by Google
+     * @param req 
+     */
+    @Get('/google/callback')
+    @UseGuards(AuthGuard('google'))
+    async googleAuthRedirect(@Req() req) {
+        if(req.user){
+            console.log(req.user)
+            const externalLoginRec = await this.authService.getExternalLoginRecord(req.user.id, req.user.identityProvider);
+            if(!externalLoginRec){
+                //Require Sign UP
+                return {signUpInfo: req.user}
+            }
+            else{
+                const tokenInfo: TokenInfoDto = {
+                    id: externalLoginRec.userId,
+                };
+                return {
+                    token: await this.jwtService.signAsync(tokenInfo),
+                };
+            }
+            
+        }
+        else{
+            throw UnauthorizedException;
+        }
+    }
+
+    /**
+     * Endpoint to start a "sign-in via Linkedin" challenge
+     * @param req 
+     */
+    @Get('/linkedin')
+    @UseGuards(AuthGuard('linkedin'))
+    async linkedinAuth(@Req() req) {}
+
+    /**
+     * After being authenticated by Linkedin
+     * @param req 
+     */
+    @Get('/linkedin/callback')
+    @UseGuards(AuthGuard('linkedin'))
+    async linkedinAuthRedirect(@Req() req) {
+        if(req.user){
+            console.log(req.user)
+            const externalLoginRec = await this.authService.getExternalLoginRecord(req.user.id, req.user.identityProvider);
+            if(!externalLoginRec){
+                //Require Sign UP
+                return {signUpInfo: req.user}
+            }
+            else{
+                const tokenInfo: TokenInfoDto = {
+                    id: externalLoginRec.userId,
+                };
+                return {
+                    token: await this.jwtService.signAsync(tokenInfo),
+                };
+            }
+            
+        }
+        else{
+            throw UnauthorizedException;
+        }
+    }
+
+    @Post('/signupExternal')
+    async signupExternal(@Body() signupDto: SignupExternalDto) {
+        const user = await this.authService.signupExternal(signupDto);
+        const tokenInfo: TokenInfoDto = {
+            id: user.id,
+        };
+        return {
+            token: await this.jwtService.signAsync(tokenInfo),
+        };
     }
 }

@@ -4,3 +4,12 @@ export class SignupDto {
     oneTimePassword?: string;
     isMentor?: boolean;
 }
+
+export class SignupExternalDto {
+    email?: string;
+    externalLoginId?: string;
+    oneTimePassword?: string;
+    isMentor?: boolean;
+    identityProvider?: string;
+}
+

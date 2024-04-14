@@ -3,17 +3,28 @@ import {
     CreateDateColumn,
     DeleteDateColumn,
     Entity,
+    ManyToOne,
     PrimaryGeneratedColumn,
     UpdateDateColumn,
 } from 'typeorm';
+import { User } from './user.entity';
 
 @Entity()
-export class WorkPermitType {
+export class ExternalLogin {
     @PrimaryGeneratedColumn()
     id: number;
+  
+    @ManyToOne(() => User, { createForeignKeyConstraints: false })
+    user: User;
 
     @Column()
-    name: string;
+    userId: number;
+
+    @Column()
+    identityProvider: string;
+
+    @Column()
+    externalLoginId: string;
 
     @CreateDateColumn({
         default: () => 'getdate()',

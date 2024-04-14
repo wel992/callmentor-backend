@@ -10,8 +10,8 @@ import {
     UpdateDateColumn,
 } from 'typeorm';
 import { File } from './file.entity';
-import { WorkPermitType } from './workPermitType.entity';
 import { Mentor } from './mentor.entity';
+import { ProofOfEmploymentType } from './proofOfEmploymentType.entity';
 
 @Entity()
 export class MentorReview {
@@ -25,6 +25,15 @@ export class MentorReview {
     @Column()
     mentorId: number;
 
+    @ManyToOne(() => ProofOfEmploymentType, {
+        createForeignKeyConstraints: false,
+        nullable: true,
+    })
+    proofOfEmploymentType?: ProofOfEmploymentType;
+
+    @Column({ nullable: true })
+    proofOfEmploymentTypeId?: number;
+
     @ManyToOne(() => File, {
         nullable: true,
         createForeignKeyConstraints: false,
@@ -34,26 +43,11 @@ export class MentorReview {
     @Column({ nullable: true })
     jobOfferId?: number;
 
-    @ManyToOne(() => File, {
-        nullable: true,
-        createForeignKeyConstraints: false,
-    })
-    workPermit?: File;
-
-    @Column({ nullable: true })
-    workPermitId?: number;
-
-    @ManyToOne(() => WorkPermitType, {
-        nullable: true,
-        createForeignKeyConstraints: false,
-    })
-    workPermitType?: WorkPermitType;
-
-    @Column({ nullable: true })
-    workPermitTypeId?: number;
-
     @Column({ default: () => '0' })
     agreePolicy: boolean = false;
+
+    @Column({ nullable: true })
+    yearOfEmployment?: number;
 
     @CreateDateColumn({
         default: () => 'getdate()',
