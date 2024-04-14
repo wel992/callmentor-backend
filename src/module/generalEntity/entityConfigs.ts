@@ -57,7 +57,13 @@ export const entityConfigs = {
     },
     MentorReview: {
         paginateConfig: {
-            relations: ['mentor', 'mentor.user', 'mentor.user.avatar', 'jobOffer'],
+            relations: [
+                'mentor',
+                'mentor.user',
+                'mentor.user.avatar',
+                'jobOffer',
+                'mentor.field',
+            ],
             sortableColumns: ['id'],
             defaultSortBy: [['id', 'DESC']],
             searchableColumns: [
@@ -191,7 +197,7 @@ export const entityConfigs = {
     ServiceType: {
         paginateConfig: {
             sortableColumns: ['id', 'name'],
-            defaultSortBy: [['id', 'ASC']],
+            defaultSortBy: [['name', 'ASC']],
             searchableColumns: ['name'],
         },
         reportableColumns: ['name', 'workflowConfig'],
@@ -398,5 +404,14 @@ export const entityConfigs = {
             field: 'sendToUserId',
             currentUserValue: 'id',
         },
+    },
+    ProofOfEmploymentType: {
+        paginateConfig: {
+            sortableColumns: ['id', 'name'],
+            defaultSortBy: [['id', 'ASC']],
+            searchableColumns: ['name'],
+        },
+        reportableColumns: ['name'],
+        noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
     },
 };
