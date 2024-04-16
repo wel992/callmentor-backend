@@ -91,4 +91,11 @@ export class Order {
         nullable: true,
     })
     review: string;
+
+    @Column({
+        type: 'varchar',
+        length: 5000,
+        nullable: true,
+    })
+    mentorReviewResponse: string;
 }
