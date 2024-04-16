@@ -10,7 +10,6 @@ import {
     UpdateDateColumn,
 } from 'typeorm';
 import { File } from './file.entity';
-import { WorkPermitType } from './workPermitType.entity';
 import { Mentor } from './mentor.entity';
 import { ProofOfEmploymentType } from './proofOfEmploymentType.entity';
 
@@ -46,6 +45,9 @@ export class MentorReview {
 
     @Column({ default: () => '0' })
     agreePolicy: boolean = false;
+
+    @Column({ nullable: true })
+    yearOfEmployment?: number;
 
     @CreateDateColumn({
         default: () => 'getdate()',

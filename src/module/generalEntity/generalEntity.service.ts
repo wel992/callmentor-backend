@@ -111,6 +111,9 @@ export class GeneralEntityService {
         const entityConfig = this.getEntityConfig(entityType);
         if (ifSelf) {
             const { selfField, selfUserValue } = this.getSelfConfig(entityConfig, user);
+            if (!query.filter) {
+                query.filter = {};
+            }
             query.filter[selfField] = `$eq:${user[selfUserValue]}`;
         }
         return paginate(query, repository, entityConfig['paginateConfig']);

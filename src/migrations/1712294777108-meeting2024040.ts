@@ -15,6 +15,9 @@ export class Meeting20240401712294777108 implements MigrationInterface {
         await queryRunner.query(`ALTER TABLE "mentor" ADD "jobTypeId" int`);
         await queryRunner.query(`ALTER TABLE "mentee" ADD "majorId" int`);
         await queryRunner.query(`ALTER TABLE "order" ADD "review" varchar(5000)`);
+        await queryRunner.query(`insert into job_type (name) values ('Full Time Employee')`);
+        await queryRunner.query(`insert into job_type (name) values ('Co-op/Intern/Part-Time')`);
+        await queryRunner.query(`insert into job_type (name) values ('Volunteer')`);
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {
