@@ -86,7 +86,7 @@ Moncton
 Saint John
 Corner Brook
 Mount Pearl
-St. John's
+St. Johns
 Yellowknife
 Iqaluit
 Barrie
@@ -148,7 +148,7 @@ Amos
 Amqui
 Asbestos
 Baie-Comeau
-Baie-D'Urfé
+Baie-DUrfé
 Baie-Saint-Paul
 Barkmere
 Beaconsfield
@@ -230,17 +230,17 @@ Lachute
 Lac-Mégantic
 Lac-Saint-Joseph
 Lac-Sergent
-L'Ancienne-Lorette
-L'Assomption
+LAncienne-Lorette
+LAssomption
 Laval
 Lavaltrie
 Lebel-sur-Quévillon
-L'Épiphanie
+LÉpiphanie
 Léry
 Lévis
-L'Île-Cadieux
-L'Île-Dorval
-L'Île-Perrot
+LÎle-Cadieux
+LÎle-Dorval
+LÎle-Perrot
 Longueuil
 Lorraine
 Louiseville
@@ -270,7 +270,7 @@ Neuville
 New Richmond
 Nicolet
 Normandin
-Notre-Dame-de-l'Île-Perrot
+Notre-Dame-de-lÎle-Perrot
 Notre-Dame-des-Prairies
 Otterburn Park
 Paspébiac
@@ -354,7 +354,7 @@ Thurso
 Trois-Pistoles
 Trois-Rivières
 Valcourt
-Val-d'Or
+Val-dOr
 Varennes
 Vaudreuil-Dorion
 Victoriaville

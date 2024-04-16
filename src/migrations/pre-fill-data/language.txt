@@ -19,7 +19,7 @@ Bihari
 Bislama 
 Bambara 
 Bengali; Bangla 
-"Tibetan Standard, Tibetan, Central "
+Tibetan Standard, Tibetan, Central 
 Breton 
 Bosnian 
 Catalan; Valencian 
@@ -28,7 +28,7 @@ Chamorro
 Corsican 
 Cree 
 Czech 
-"Old Church Slavonic, Church Slavonic, Old Bulgarian "
+Old Church Slavonic, Church Slavonic, Old Bulgarian 
 Chuvash 
 Welsh 
 Danish 
@@ -36,7 +36,7 @@ German
 Divehi; Dhivehi; Maldivian; 
 Dzongkha 
 Ewe 
-"Greek, Modern "
+Greek, Modern 
 English 
 Esperanto 
 Spanish; Castilian 
@@ -77,10 +77,10 @@ Japanese
 Javanese 
 Georgian 
 Kongo 
-"Kikuyu, Gikuyu "
-"Kwanyama, Kuanyama "
+Kikuyu, Gikuyu 
+Kwanyama, Kuanyama 
 Kazakh 
-"Kalaallisut, Greenlandic "
+Kalaallisut, Greenlandic 
 Khmer 
 Kannada 
 Korean 
@@ -91,9 +91,9 @@ Komi
 Cornish 
 Kyrgyz 
 Latin 
-"Luxembourgish, Letzeburgesch "
+Luxembourgish, Letzeburgesch 
 Ganda 
-"Limburgish, Limburgan, Limburger "
+Limburgish, Limburgan, Limburger 
 Lingala 
 Lao 
 Lithuanian 
@@ -116,16 +116,16 @@ Ndonga
 Dutch 
 Norwegian 
 South Ndebele 
-"Navajo, Navaho "
+Navajo, Navaho 
 Chichewa; Chewa; Nyanja 
 Occitan 
-"Ojibwe, Ojibwa "
+Ojibwe, Ojibwa 
 Oromo 
 Oriya 
-"Ossetian, Ossetic "
-"Panjabi, Punjabi "
+Ossetian, Ossetic 
+Panjabi, Punjabi 
 Polish 
-"Pashto, Pushto "
+Pashto, Pushto 
 Portuguese 
 Quechua 
 Romansh 
@@ -138,7 +138,7 @@ Sardinian
 Sindhi 
 Northern Sami 
 Sango 
-"Sinhala, Sinhalese "
+Sinhala, Sinhalese 
 Slovak 
 Slovene 
 Samoan 
@@ -165,7 +165,7 @@ Tsonga
 Tatar 
 Twi 
 Tahitian 
-"Uyghur, Uighur "
+Uyghur, Uighur 
 Ukrainian 
 Urdu 
 Uzbek 
@@ -176,6 +176,6 @@ Wolof
 Xhosa 
 Yiddish 
 Yoruba 
-"Zhuang, Chuang "
+Zhuang, Chuang 
 Chinese 
 Zulu 

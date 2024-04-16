@@ -52,7 +52,7 @@ Educational Administration And Supervision
 Educational Psychology
 Electrical Engineering
 Electrical Engineering Technology
-"Electrical, Mechanical, And Precision Technologies And Production"
+Electrical, Mechanical, And Precision Technologies And Production
 Elementary Education
 Engineering And Industrial Management
 Engineering Mechanics Physics And Science
@@ -128,12 +128,12 @@ Molecular Biology
 Multi/Interdisciplinary Studies
 Multi-Disciplinary Or General Science
 Music
-N/A (Less Than Bachelor'S Degree)
+N/A (Less Than Bachelors Degree)
 Natural Resources Management
 Naval Architecture And Marine Engineering
 Neuroscience
 Nuclear Engineering
-"Nuclear, Industrial Radiology, And Biological Technologies"
+Nuclear, Industrial Radiology, And Biological Technologies
 Nursing
 Nutrition Sciences
 Oceanography

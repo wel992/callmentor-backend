@@ -774,7 +774,7 @@ plan examiner
 plan management specialist
 plasterer
 plumber
-plumber's helper
+plumbers helper
 plumbing and fire suppression engineer
 plumbing inspector
 podiatrist
@@ -1045,7 +1045,7 @@ sewer
 sewing machine operator
 sharepoint developer
 sheet metal worker
-sheriff's patrol officer
+sheriffs patrol officer
 ship engineer
 ship loaders
 shuttle car operator

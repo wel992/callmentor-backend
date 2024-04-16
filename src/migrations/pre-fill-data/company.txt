@@ -1,1000 +1,1998 @@
-Wal-Mart Stores
-Exxon Mobil
-General Motors
-Ford Motor
-Enron
-General Electric
-Citigroup
-ChevronTexaco
-Intl. Business Machines
-Philip Morris
-Verizon Communications
-American International Group
-American Electric Power
-Duke Energy
-AT&T
-Boeing
-El Paso
-Home Depot
-Bank of America Corp.
-Fannie Mae
-J.P. Morgan Chase & Co.
-Kroger
-Cardinal Health
-Merck
-State Farm Insurance Cos.
-Reliant Energy
-SBC Communications
-Hewlett-Packard
-Morgan Stanley Dean Witter
-Dynegy
-McKesson
-Sears Roebuck
-Aquila
-Target
-Procter & Gamble
-Merrill Lynch
-AOL Time Warner
-Albertson's
-Berkshire Hathaway
-Kmart
-Freddie Mac
-WorldCom
-Marathon Oil
-Costco Wholesale
-Safeway
-Compaq Computer
-Johnson & Johnson
-Conoco
-Pfizer
-J.C. Penney
-MetLife
-Mirant
-Dell Computer
-Goldman Sachs Group
-United Parcel Service
-Motorola
-Allstate
-TXU
-United Technologies
-Dow Chemical
-ConAgra
-Prudential Financial
-PepsiCo
-Wells Fargo
-Intel
-International Paper
-Delphi
-Sprint
-New York Life Insurance
-E.I. du Pont de Nemours
-Georgia-Pacific
-Microsoft
-Walt Disney
-Aetna
-Ingram Micro
-Lucent Technologies
-Lockheed Martin
-Walgreen
-Bank One Corp.
-TIAA-CREF
-Phillips Petroleum
-BellSouth
-Honeywell International
-UnitedHealth Group
-Viacom
-Supervalu
-PG&E Corp.
-Alcoa
-American Express
-Wachovia Corp.
-Lehman Brothers Holdings
-Cisco Systems
-CVS
-Lowe's
-Sysco
-Bristol-Myers Squibb
-Electronic Data Systems
-Caterpillar
-Coca-Cola
-Archer Daniels Midland
-AutoNation
-Qwest Communications
-FedEx
-Mass. Mutual Life Insurance
-Pharmacia
-FleetBoston Financial
-Cigna
-AMR
-Loews
-Solectron
-Johnson Controls
-Sun Microsystems
-HCA
-Visteon
-Sara Lee
-Washington Mutual
-Tech Data
-Federated Department Stores
-Raytheon
-Xerox
-U.S. Bancorp
-TRW
+3i Group
+3M
+77 Bank
+A2A
+Aareal Bank
+AB Sagax
+ABB
 Abbott Laboratories
-Northwestern Mutual
-UAL
-Minnesota Mining & Mfg.
-AmerisourceBergen
-Coca-Cola Enterprises
-Fleming
-Emerson Electric
-Best Buy
-Rite Aid
-Publix Super Markets
-Hartford Financial Services
-Exelon
-Nationwide
-Xcel Energy
-Valero Energy
-McDonald's
-Weyerhaeuser
-Kimberly-Clark
-Liberty Mutual Insurance Group
-May Department Stores
-Goodyear Tire & Rubber
-Wyeth
-Occidental Petroleum
-Household International
-Delta Air Lines
-Gap
-Lear
-Northrop Grumman
-Amerada Hess
-Halliburton
-Deere
-Eastman Kodak
-CMS Energy
-Circuit City Stores
-Cinergy
-Anheuser-Busch
-Winn-Dixie Stores
-Avnet
-WellPoint Health Networks
-Sunoco
-Textron
-Edison International
-General Dynamics
-Tenet Healthcare
-Union Pacific
-PacifiCare Health Systems
-Farmland Industries
-Eli Lilly
-Waste Management
-Office Depot
-Williams
-Toys `R` Us
-Oracle
-Tyson Foods
-Staples
-TJX
-Dominion Resources
-Computer Sciences
-Manpower
-Dana
-Anthem
-Allegheny Energy
-Whirlpool
-Humana
-Southern
-Marriott International
-MBNA
-Arrow Electronics
-Health Net
-Marsh & McLennan
-Northwest Airlines
-Public Service Enterprise Group
-Schering-Plough
-Illinois Tool Works
-Comcast
-Consolidated Edison
-Entergy
-AES
-AFLAC
-NiSource
-Nike
-UnumProvident
-H.J. Heinz
-Colgate-Palmolive
-Limited
-John Hancock Financial Services
-Express Scripts
-Burlington Northern Santa Fe
-Agilent Technologies
-National City Corp.
-Fluor
-United Services Automobile Assn.
-Continental Airlines
-Cendant
-St. Paul Cos.
-Guardian Life Ins. Co. of America
-Kellogg
-Principal Financial
-SCI Systems
-Bear Stearns
-R.J. Reynolds Tobacco
-Ashland
-FPL Group
-Progress Energy
-Pepsi Bottling
-SunTrust Banks
-Dillard's
-Smurfit-Stone Container
-Anadarko Petroleum
-Masco
-US Airways Group
-Genuine Parts
-Texas Instruments
-PPG Industries
-CSX
-Conseco
-Gillette
-Sempra Energy
-FirstEnergy
-Clear Channel Communications
-Cenex Harvest States
-DTE Energy
-Aramark
-Aon
-Baxter International
-Chubb
-Alltel
-Calpine
-Nextel Communications
-Kohl's
-Progressive
-American Standard
-Boise Cascade
-KeyCorp
-Applied Materials
-Eaton
-Capital One Financial
-Bank of New York Co.
-Crown Cork & Seal
-EMC
-General Mills
-AdvancePCS
-Automatic Data Processing
-Safeco
-Tricon Global Restaurants
-PNC Financial Services Group
-Newell Rubbermaid
-KeySpan
-Omnicom Group
-Northeast Utilities
-Plains All American Pipeline
-ArvinMeritor
-Oneok
-Avaya
-Unocal
-Interpublic Group
-Navistar International
-Centex
-Campbell Soup
-Fifth Third Bancorp
-First Data
-Premcor
-Lincoln National
-Gannett
-Sonic Automotive
-Corning
-Dean Foods
-BB&T Corp.
-United Auto Group
-Norfolk Southern
-Science Applications Intl.
-Paccar
-Gateway
-Saks
-Lennar
-Avista
-Unisys
-Owens-Illinois
-Avon Products
-Parker Hannifin
-NCR
-Smithfield Foods
-Rohm & Haas
-Conectiv
-ServiceMaster
-PPL
-Air Products & Chemicals
-Cummins
-Idacorp
-State Street Corp.
-Nordstrom
-Caremark Rx
-Allied Waste Industries
-Southwest Airlines
-Medtronic
-Providian Financial
-VF
-Federal-Mogul
-Eastman Chemical
-Baker Hughes
-Pulte Homes
-Apple Computer
-Dollar General
-Fortune Brands
-R.R. Donnelley & Sons
-USA Networks
-Charles Schwab
-BJ's Wholesale Club
-Ikon Office Solutions
-Tribune
-TransMontaigne
-Tesoro Petroleum
-Praxair
-American Family Ins. Group
-Engelhard
-Sherwin-Williams
-Goodrich
-Ryder System
-CNF
-Barnes & Noble
-Graybar Electric
-Countrywide Credit Industries
-AutoZone
-Mattel
-RadioShack
-Owens Corning
-W.W. Grainger
-Adams Resources & Energy
-Pitney Bowes
-Dole Food
-ITT Industries
-KB Home
-McGraw-Hill
-OfficeMax
-Park Place Entertainment
-Sierra Pacific Resources
-Estee Lauder
-Maytag
-Hershey Foods
-Pinnacle West Capital
-Dover
-Micron Technology
-Ameren
-Murphy Oil
-D.R. Horton
-Willamette Industries
-Quantum
-Golden West Financial
-Oxford Health Plans
-Cablevision Systems
-Healthsouth
-Foot Locker
-Administaff
-Black & Decker
-Jabil Circuit
-Mutual of Omaha Insurance
-Rockwell Automation
-Golden State Bancorp
-Longs Drug Stores
-Levi Strauss
-Kelly Services
-NorthWestern
-Cooper Industries
-Computer Associates Intl.
-Comerica
-Temple-Inland
-Lexmark International
-Nucor
-Hormel Foods
-SPX
-Leggett & Platt
-Nash Finch
-Jones Apparel Group
-Cox Communications
-Mellon Financial Corp.
-Sanmina-SCI
-Regions Financial
-Darden Restaurants
-Pathmark Stores
-Amgen
-MGM Mirage
-Pittston
-Phelps Dodge
-Echostar Communications
-Group 1 Automotive
-AK Steel Holding
-Autoliv
-MeadWestvaco
-Encompass Services
-Starwood Hotels & Resorts
-CDW Computer Centers
-Jacobs Engineering Group
-LTV
-Charter Communications
-American Financial Group
-York International
-Wisconsin Energy
-Constellation Energy
-United Stationers
-Clorox
-Advanced Micro Devices
-Steelcase
-Fidelity National Financial
-Peter Kiewit Sons'
-FMC
-Owens & Minor
-Avery Dennison
-Maxtor
-Danaher
-Energy East
-NTL
-Becton Dickinson
-Host Marriott
-First American Corp.
-SouthTrust Corp.
-Pacific LifeCorp
-Harrah's Entertainment
-Ball
-Brunswick
-Family Dollar Stores
-Wesco International
-Ames Department Stores
-Kerr-McGee
-Quest Diagnostics
-Smith International
-Spartan Stores
-USA Education
-Interstate Bakeries
-Roundy's
-Scana
-Liz Claiborne
-Mohawk Industries
-Adelphia Communications
-Big Lots
-Core-Mark International
-Emcor Group
-Foster Wheeler
-Borders Group
-Shopko Stores
-AmSouth Bancorp.
-Puget Energy
-Tenneco Automotive
-Harley-Davidson
-Western Gas Resources
-Bethlehem Steel
-Jefferson-Pilot
-Burlington Resources
-Allmerica Financial
-USG
-Yellow
-Northern Trust Corp.
-Aid Association for Lutherans
-Performance Food Group
-JDS Uniphase
-Lyondell Chemical
-Airborne
-Comdisco
-NSTAR
-OGE Energy
-Staff Leasing
-Enterprise Products
-PepsiAmericas
-Cooper Tire & Rubber
-Coventry Health Care
-Anixter International
-Union Planters Corp.
-Armstrong Holdings
-Equity Office Properties
-Amazon.Com
-Lennox International
-American Axle & Mfg.
-C.H. Robinson Worldwide
-Kindred Healthcare
-Devon Energy
-Sealed Air
-Hilton Hotels
-New York Times
-Hughes Supply
-Vulcan Materials
-Universal
-Auto-Owners Insurance
-Neiman Marcus
-3Com
-H&R Block
-Reebok International
-Ross Stores
-Trigon Healthcare
-Unified Western Grocers
-Payless Shoesource
-TruServ
-Pioneer-Standard Electronics
-Knight-Ridder
-Ace Hardware
-United Rentals
-Fisher Scientific International
-Hasbro
-KPMG Consulting
-Charter One Financial
-Thermo Electron
-Universal Health Services
-A.G. Edwards
-Transocean Sedco Forex
-Rockwell Collins
-Solutia
-Pactiv
-Wackenhut
-Pentair
-Roadway
-Alliant Energy
-Apache
-Ruddick
-Ryland Group
-Crompton
-Lutheran Brotherhood
-IMC Global
-Spherion
-Beverly Enterprises
-Marshall & Ilsley Corp.
-Guidant
-Torchmark
-Manor Care
-Qualcomm
-WPS Resources
-Boston Scientific
-Triad Hospitals
-PolyOne
-Starbucks
-TECO Energy
-Sovereign Bancorp
-Pantry
-Nacco Industries
-Stanley Works
-NVR
-Hercules
-Sonoco Products
-Stryker
-Telephone & Data Systems
-Earthgrains
-M & T Bank Corp.
-Stater Bros. Holdings
-Citizens Communications
-Genesis Health Ventures
-Popular
-Cincinnati Financial
-Henry Schein
-National Service Industries
-Nicor
-AGCO
-Unitrin
-Fleetwood Enterprises
-Michaels Stores
-International Multifoods
-American Greetings
-Reader's Digest Association
+AbbVie
+Abrdn
+Absa Group
+Abu Dhabi Commercial Bank
+Abu Dhabi Islamic Bank
+Accenture
+Acciona
+Activision Blizzard
+ACWA Power
+Adani Enterprises
+Adani Green Energy
+Adani Ports & Special Economic Zone
+Adani Total Gas
+Adani Transmission
+Adecco
+Adidas
+Adient
+ADNOC Drilling
+Adobe
 Advance Auto Parts
-Scientific-Atlanta
-Service Corp. International
-Potomac Electric Power
-PetsMart
-Alberto-Culver
-Penn Traffic
-Dura Automotive Systems
-Brinker International
-Sabre Holdings
-UGI
-Tower Automotive
-Mandalay Resort Group
-Footstar
-USFreightways
-First Tennessee National Corp.
-U.S. Industries
-Robert Half International
-Bowater
-Huntington Bancshares
-Timken
-Commercial Metals
-CellStar
-Exide Technologies
-Wm. Wrigley Jr.
-Adolph Coors
-Burlington Coat Factory
-Phoenix Companies
-Washington Post
-ADC Telecommunications
-Constellation Brands
-Bed Bath & Beyond
-Erie Insurance Group
-Wendy's International
-Old Republic International
-McCormick
-OM Group
-Molex
-Louisiana-Pacific
-Franklin Resources
-Ecolab
-PNM Resources
-BorgWarner
-Broadwing
-L-3 Communications
-Weatherford International
-Precision Castparts
-Convergys
-URS
-Pennzoil-Quaker State
-Value City
-Bemis
-Kellwood
-Belk
-Analog Devices
-Whole Foods Market
-Peoples Energy
-Mail-Well
-Republic Services
-La-Z-Boy
-Ryerson Tull
-Chiquita Brands International
-Consolidated Freightways
-Herman Miller
-Budget Group
-BJ Services
-Toll Brothers
-Polo Ralph Lauren
-Nabors Industries
-MDU Resources Group
-Pilgrim's Pride
-Laboratory Corp. of America
-Tellabs
-Western Resources
-"Pep Boys-Manny, Moe & Jack"
-Equity Residential Properties
-LandAmerica Financial Group
-Vectren
-Cintas
-Omnicare
-Maxxam
-Alaska Air Group
-American National Insurance
-Allegheny Technologies
-Outback Steakhouse
-MDC Holdings
-Sun Healthcare Group
-CenturyTel
-National Semiconductor
-Swift Transportation
-CUNA Mutual Group
-Harsco
-Hillenbrand Industries
-Wyndham International
-Kla-Tencor
-MONY Group
-National Fuel Gas
-J.B. Hunt Transport Services
-Williams-Sonoma
-Snap-On
-Mariner Post-Acute Network
-Insight Enterprises
-Nortek
-PeopleSoft
-Synovus Financial Corp.
-Zale
-America West Holdings
-Affiliated Computer Services
-E*Trade Group
-Simon Property Group
-New Jersey Resources
-Siebel Systems
-Storage Technology
-Quanta Services
-Zions Bancorp.
-Compuware
-RPM
-Bell Microproducts
-General Cable Corporation
-Volt Information Sciences
-Metaldyne
-Charming Shoppes
-Weis Markets
-Dollar Tree Stores
-Beckman Coulter
-Protective Life
-CBRL Group
-Scholastic
-Harris
-Western Digital
-Ingles Markets
-ABM Industries
-W.R. Berkley
-Silgan Holdings
-WGL Holdings
-TravelCenters of America
-Southern Union
-SunGard Data Systems
-Casey's General Stores
-Safeguard Scientifics
-Brown-Forman
-CH2M Hill
-Walter Industries
-Valspar
-Flowserve
-Teleflex
-Trinity Industries
-Ohio Casualty
-Compass Bancshares
-Furniture Brands International
-Fiserv
-Sentry Insurance Group
-DynCorp
-Frontier Oil
-Alpine Group
-Corn Products International
-Health Management Associates
-Marsh Supermarkets
-Lithia Motors
-Magellan Health Services
-Silicon Graphics
-Metris
-Carlisle
-Lubrizol
-Intl. Flavors & Fragrances
-Freeport-McMoRan Copper & Gold
-Jack in the Box
-Worthington Industries
-Brightpoint
-Linens'n Things
-Collins & Aikman
-PSS World Medical
-Amerco
-Terex
-McLeodUSA
-Gold Kist
-Rent A Center
-Kennametal
-Mid Atlantic Medical Services
-Beazer Homes USA
-Seaboard
-Minnesota Life Ins.
-Hon Industries
-Packaging Corp. of America
-LSI Logic
-Dow Jones
-WestPoint Stevens
-Equitable Resources
-Diebold
-W.R. Grace
-Brown Shoe
-Sequa
-Potlatch
-Scotts Company
-National Oilwell
-Primedia
-Hovnanian Enterprises
-Southern States Coop.
-Paychex
-Hawaiian Electric Industries
-Greenpoint Financial
-Harman Intl. Industries
-Bausch & Lomb
-Concord EFS
-Cabot
-Dial
-Energizer Holdings
-Community Health Systems
-Integrated Electrical Services
-Wallace Computer Services
-Allergan
-Metals USA
-EGL
-Allete
-Reliance Steel & Aluminum
-DST Systems
-Viad
-Xilinx
-Raymond James Financial
-Newmont Mining
-Vishay Intertechnology
-EOG Resources
-Expeditors Intl of Washington
-DaVita
-D&K Healthcare Resources
-Applera
-UST
-Flowers Foods
-Airgas
-Applied Industrial Technologies
-Quintiles Transnational
-Tiffany & Co
-Ciena
-PerkinElmer
-Great Lakes Chemical
-Millennium Chemicals
-Crane
-StanCorp Financial
-Maxim Integrated Products
-Agway
-Noble Affiliates
-Jo Ann Stores
-Lands' End
-Cooper Cameron
-Black Hills
-Stilwell Financial
-Perini
-Thomas & Betts
-Imperial Sugar
-MPS Group
-Champion Enterprises
-Granite
-National Commerce Financial
-Systemax
-Comfort Systems USA
-Greif Bros.
-Astoria Financial
-Shaw Group
-Di Giorgio
-Equifax
-Legg Mason
-ACT Manufacturing
-Level 3 Communications
-RGS Energy Group
-Universal Forest Products
-World Fuel Services
-Unova
-Arkansas Best
-GATX
-Lam Research
-Amkor Technology
-Pride International
-Polaris Industries
-Del Monte Foods
-Mercury General
-Martin Marietta Materials
-US Oncology
-Banknorth Group
-BMC Software
-Ferro
-Veritas Software
-Arch Coal
-CDI
-GenCorp
-Hibernia Corp.
-Sierra Health Services
-Atmel
-AIMCO
-Great Plains Energy
-E.W. Scripps
-Banta
-Symbol Technologies
-TMP Worldwide
-Oshkosh Truck
-Unisource Energy
-Atmos Energy
-Rock-Tenn
-Teradyne
-Questar
-American Water Works
-CSK Auto
-CKE Restaurants
-American Power Conversion
-Phillips-Van Heusen
-Cadence Design Systems
-Sports Authority
-Pier 1 Imports
-Fairchild Semiconductor Intl.
-Kemet
-Burlington Industries
-Dreyer's Grand Ice Cream
-Dimon
-Stewart & Stevenson Services
-Tecumseh Products
-Markel
-Southwest Gas
-Landstar System
-Advantica
-National Rural Utilities Cooperative
-Trans World Entertainment
-Metro-Goldwyn-Mayer
-Cytec Industries
-Standard Pacific
-Hollywood Entertainment
-Gentiva Health Services
-American Eagle Outfitters
-OneAmerica Financial
-Nvidia
-Gemstar-TV Guide International
-Acterna
-Abercrombie & Fitch
-Belo
-MGIC Investment
-Toro
-Knights of Columbus
-St. Jude Medical
-Novellus Systems
-Pro-Fac Cooperative
-Provident Financial Group
-IMS Health
-Gentek
-IT Group
-Carpenter Technology
-Electronic Arts
-Revlon
-Stein Mart
-Hub Group
-United Defense Industries
-Briggs & Stratton
-Hubbell
-Regis
-Dun & Bradstreet
-Petco Animal Supplies
-Federated Mutual Insurance
-AnnTaylor
-First National of Nebraska
-DQE
-Pacific Century Financial
-Deluxe
-Benchmark Electronics
-Amtran
-H.B. Fuller
-Men's Wearhouse
-Stewart Information Services
-Olin
-Werner Enterprises
-Comverse Technology
-Varco International
-Audiovox
-Amica Mutual Insurance
-Milacron
-Intuit
-Kimball International
-XO Communications
-Domino's
-Ocean Energy
-Massey Energy
-Texas Industries
-Riverwood Holding
-EarthLink
-Ceridian
-Union Central Life
-Phar-Mor
-Watsco
-Foamex International
-CMGI
-Pall
-Harleysville Mutual Insurance
-Tektronix
-Oglethorpe Power
-IDT
-Adobe Systems
+Advanced Info Service
+Advanced Micro Devices
+Advantest
+Adyen
+AECOM Technology
+Aegon
+Aena
+Aeon
+AerCap Holdings
+Aeroports de Paris
+AES
+Aflac
+AGC
+AGCO
+Ageas
+Agile Group Holdings
+Agilent Technologies
+Agility
+AGNC Investment
+Agricultural Bank of China
+Ahli United Bank
+AIA Group
+AIB Group
+Aier Eye Hospital Group
+Air France-KLM
+Air Liquide
+Air Products & Chemicals
+AirBnB
+AIRBUS
+Airports of Thailand
+Aisin Seiki
+Ajinomoto
+Akamai Technologies
+Akbank
+Akelius Residential Property
+Akzo Nobel
+Al Rajhi Bank
+Albemarle
+Albertsons
+Alcoa
+Alcon
+Alexandria Real Estate Equities
+Alfresa Holdings
+Alibaba Group
+Align Technology
+Alinma Bank
+All Nippon Airways
 Alleghany
-Genzyme
-MasTec
-Genuity
-North Fork Bancorp.
-Grey Global
-Ivax
-AMC Entertainment
-On Semiconductor
-Software Spectrum
-Viasystems Group
-Georgia Gulf
-Forest Laboratories
-Perot Systems
-Trump Hotels & Casino Resorts
-FelCor Lodging
-DPL
-International Game Technology
-Blyth
-TCF Financial Corp.
-Sealy
-Standard Register
-eMerge Interactive
-Handleman
-Goody's Family Clothing
-Alexander & Baldwin
-Daisytek International
-Timberland
-American Management Systems
-C.R. Bard
-PC Connection
+Alliant Energy
+Allianz
+Allstate
+Ally Financial
+Alpha Bank
+Alpha Dhabi Holding
+Alphabet
+Alstom
+Altice USA
+Altria Group
+Aluminum Corp of China
+Amadeus IT Group
+Amazon
+Amcor
+Amerco
+Ameren
+American Airlines Group
+American Electric
+American Equity Investment
+American Express
+American Financial Group
+American International Group
+American National Group
+American Tower
+American Water Works
+Ameriprise Financial
+AmerisourceBergen
+Ametek
+Amgen
+Amphenol
+Ampol
+América Móv
+Analog Devices
+Angang Steel
+Anglo American
+Anheuser-Busch InBev
+Anhui Conch Cement
+Anhui Water Resources Development
+Annaly Capital Management
+Ansys
+Anta Sports Products
+AntarChile
+Anthem
+Antofagasta
+ANZ
+Aon
+Aozora Bank
+APA
+Aperam
+Apollo Global Management
+Apple
+Applied Materials
+Aptiv
+Arab National Bank
+Aramark
+Arca Continental
+ArcelorMittal
+Arch Capital Group
+Archer Daniels Midland
+Ares Management
+Arista Networks
+Aristocrat Leisure
+Arkema
+Aroundtown
+Arrow Electronics
+Asahi Group Holdings
+Asahi Kasei
+ASE Technology Holding
+Ashtead Group
+Asian Paints
+ASM International
+ASML Holding
+Asr Nederland
+Assa Abloy
+Associated British Foods
+Assurant
+Astellas Pharma
+AstraZeneca
+Asustek Computer
+AT&T
+Atlantia
+Atlas Copco
+Atlassian
+Atmos Energy
+ATOS
+Attijariwafa Bank
+AU Optronics
+Aurubis
+Autodesk
+Automatic Data Processing
+AutoNation
+AutoZone
+AvalonBay Communities
+Avantor
+Avenue Supermarts
+Avery Dennison
+AVIC Capita
+AviChina Industry & Technology
+Avis Budget Group
+Aviva
+Avnet
+AXA Group
+Axis Bank
+Ayala Corp
+Azrieli Group
+B3
+BAE Systems
+BAIC Motor
+Baidu
+Bajaj Auto
+Bajaj Finserv
+Baker Hughes Company
+Ball
+Banca Mediolanum
+Banca MPS
+Banca Popolare di Sondrio
+Banco BPM
+Banco Bradesco
+Banco Btg Pactual
+Banco Comercial Portugues
+Banco de Sabadell
+Banco do Brasil
+Bancolombia
+Bandai Namco Holdings
+Bangkok Bank
+Bank Albilad
+Bank Central Asia
+Bank Hapoalim
+Bank Leumi
+Bank Mandiri
+Bank Negara Indonesia
+Bank of America
+Bank of Baroda
+Bank of Beijing
+Bank of Changsha
+Bank Of Chengdu
+Bank of China
+Bank of Chongqing
+Bank of Communications
+Bank of East Asia
+Bank Of Gansu
+Bank of Greece
+Bank Of Guiyang
+Bank of Guizhou
+Bank Of Hangzhou
+Bank of India
+Bank of Ireland
+Bank Of Jiangsu
+Bank of Jinzhou
+Bank of Jiujiang
+Bank of Kyoto
+Bank of Lanzhou
+Bank of Montreal
+Bank of Nanjing
+Bank of New York Mellon
+Bank of Ningbo
+Bank of Nova Scotia
+Bank of Qingdao
+Bank of Queensland
+Bank Of Shanghai
+Bank of Suzhou
+Bank of Tianjin
+Bank of Xian
+Bank of Zhengzhou
+Bank Pekao
+Bank Rakyat Indonesia (BRI)
+Bankinter
+Banorte
+Banque Cantonale Vaudoise
+Banque Centrale Populaire
+Banque Saudi Fransi
+Baoshan Iron & Steel
+Barclays
+Barrick Gold
+Barry Callebaut
+BASF
+Basler Kantonalbank
+Bath & Body Works
+Bausch Health Companies
+Bawag Group
+Baxter International
+Bayan Resources
+Bayer
+BayWa
+BBMG
+BBVA-Banco Bilbao Vizcaya
+BCE
+BCI-Banco Credito
+BDO Unibank
+Becton Dickinson
+Beiersdorf
+BeiGene
+Beijing Capital Development
+Beijing Enterprises
+Beijing Oriental Yuhong Waterproof Technology
+Beijing Shougang
+Beijing-Shanghai High-Speed Railway
+Bendigo & Adelaide Bank
+Berkshire Hathaway
+Berry Global Group
+Best Buy
+Bharat Petroleum
+Bharti Airtel
+BHP Group
+Biogen
+Bio-Rad Laboratories
+BJs Wholesale Club
+BlackRock
+Blackstone
+Block
+Bâloise Grou
+Bluescope Steel
+BMW Group
+BNK Financial Group
+BNP Paribas
+BOE Technology Group
+Boeing
+BOK Financial
+Boliden
+Booking Holdings
+Booz Allen Hamilton Holding
+BorgWarner
+Boston Properties
+Boston Scientific
+Bouygues
+BP
+BPER Banca
+Bradespar
+Braskem
+Bread Financial Holdings
+Brenntag
+Bridgestone
+Brighthouse Financial
+Bristol Myers Squibb
+British American Tobacco
+Broadcom
+Brookfield Asset Management
+Brookfield Renewable
+Brown & Brown
+Brown-Forman
+BT Group
+Builders FirstSource
+Bunge
+Bunzl
+Burlington Stores
+BYD
+C.H. Robinson
+Cadence Bank
+Cadence Design
+Caesars Entertainment
+CaixaBank
+Campbell Soup
+Canadian Imperial Bank
+Canadian National Railway
+Canadian Natural Resources
+Canadian Pacific Railway
+Canadian Tire
+Canara Bank
+Canon
+Capgemini
+Capital One
+CapitaLand Investment
+Cardinal Health
+Carlsberg
+CarMax
+Carnival Corporation
+Carrefour
+Carrier Global
+Castellum
+Caterpillar
+Cathay Financial
+CBRE Group
+CDW
+Ceconomy
+Celanese
+Cellnex Telecom
+Cemex
+Cencosud
+Cenovus Energy
+Centene
+CenterPoint Energy
+Central Bank of India
+Central Japan Railway
+Centrica
+Cerner
+CEZ Group
+CF Industries Holdings
+CGI
+CGN Power
+Chailease Holding
+Chang Hwa Bank
+Charles Schwab
+Charoen Pokphand Foods
+Charter Communications
+Check Point Software
+Cheniere Energy
+Chesapeake Energy
+Chevron
+Chewy
+Chiba Bank
+China Aoyuan Group
+China Aviation Oil
+China Bohai Bank
+China Cinda Asset Management
+China Citic Bank
+China Coal Energy
+China Communications Construction
+China Communications Services
+China Construction Bank
+China CSSC Holdings
+China Development Bank Financial Leasing
+China Development Financial
+China Eastern Airlines
+China Energy Engineering
+China Everbright Bank
+China Everbright International
+China Evergrande Group
+China Fortune Land Development
+China Galaxy Securities
+China Gas Holdings
+China Grand Automotive Services
+China Hongqiao Group
+China Huarong Asset Management
+China Industrial Securities
+China International Capital
+China International Marine
+China International Travel Service
+China Jinmao
+China Life Insurance
+China Longyuan Power
+China Mengniu Dairy
+China Merchants Bank
+China Merchants Port Holdings
+China Merchants Securities
+China Merchants Shekou Industrial Zone Holdings
+China Minsheng Bank
+China Mobile
+China Molybdenum
+China National Building
+China National Chemical
+China National Nuclear Power
+China Northern Rare Earth High-Tech
+China Nuclear Engineering Corporation
+China Overseas Grand Oceans Group
+China Pacific Insurance
+China Petroleum Engineering
+China Railway Construction
+China Railway Group
+China Reinsurance Group
+China Resources Beer (Holdings)
+China Resources Gas Group
+China Resources Land
+China Resources Pharmaceutical Group
+China Resources Power
+China Shenhua Energy
+China Shipbuilding Industry
+China Southern Airlines
+China State Construction Engineering
+China Steel
+China Taiping Insurance
+China Telecom
+China Three Gorges Renewables (Group)
+China Tower Corp.
+China Unicom
+China Vanke
+China Yangtze Power
+China Zheshang Bank
+Chipotle Mexican Grill
+Chongqing Changan Auto
+Chongqing Rural Bank
+Chongqing Zhifei Biological Products
+Chow Tai Fook Jewellery
+Chr. Hansen Holding
+Chubb
+Chubu Electric Power
+Chugoku Bank
+Chugoku Electric Power
+Chunghwa Telecom
+Church & Dwight
+CIFI Holdings Group
+Cigna
+CIMB Group Holdings
+Cincinnati Financial
+Cintas
+Cisco Systems
+CITIC
+Citic Securities
+Citigroup
+Citizens Financial Group
+CJ Cheiljedang
+CJ Corporation
+CK Asset Holdings
+CK Hutchison
+Clal Insurance Enterprises
+Cleveland-Cliffs
+Clorox
+Cloudflare
+CLP Holdings
+CME Group
+CMS Energy
+CNH Industrial
+CNOOC
+CNP Assurances
+CNPC Capital
+Coal India
+Coca-Cola
+Coca-Cola European Partners
+Cognizant
+Coinbase
+Coles Group
+Colgate-Palmolive
+Coloplast
+Comcast
+Comerica
+Commerce Bancshares
+Commercial Bank For Investment & Development Of Vietnam
+Commercial Bank of Qatar
+Commercial International Bank
+Commercial Metals
+Commerzbank
+Commonwealth Bank
+Compal Electronics
+Compass Group
+Conagra Brands
+Concordia Financial Group
+ConocoPhillips
+Consolidated Edison
+Constellation Brands
+Constellation Energy
+Constellation Software
+Contemporary Amperex Technology
+Continental
+Continental Resources
+Cooper Companies
+Copart
+Corning
+Corteva
+Cosco Shipping
+Cosco Shipping Development
+Cosmo Energy Holdings
+CoStar Group
+Costco Wholesale
+Coterra Energy
+Couche Tard
+Country Garden Holdings
+Coupang
+Covestro
+Covivio
+CP All
+CPFL Energia
+CPI Property Group
+Credicorp
+Credit Agricole
+Credit Bank of Moscow
+Credit Suisse Group
+Credito Emiliano
+Crescent Point Energy
+CRH
+CrowdStrike
+Crown Castle International
+Crown Holdings
+CRRC
+Csc Financial
+CSL
+CSN
+CSPC Pharmaceutical Group
+CSX
+CTBC Financial
+Cullen/Frost Bankers
+Cummins
+CVS Health
+D.R. Horton
+Dai Nippon Printing
+Dai-ichi Life Insurance
+Daiichi Sankyo
+Daikin Industries
+Daimler Truck Holding
+Daishi Hokuetsu Financial Group
+Daito Trust Construction
+Daiwa House Industry
+Daiwa Securities
+Danaher
+Dangote Cement
+Danone
+Danske Bank
+Daqin Railway
+Darden Restaurants
+Dassault Aviation
+Dassault Systemes
+Datadog
+Datang International Power
+DaVita
+Db Insurance
+DBS
+DCC
+Deere & Company
+Dell Technologies
+Delta Air Lines
+Delta Electronics
+Denso
+Dentsu
+Deutsche Bank
+Deutsche Boerse
+Deutsche Lufthansa
+Deutsche Pfandbriefbank
+Deutsche Post
+Deutsche Telekom
+Devon Energy
+DexCom
+Dexus
+DGB Financial Group
+Diageo
+Diamondback Energy
+Dicks Sporting Goods
+DiDi Global
+Digital China Group
+Digital Realty Trust
+Discover Financial Services
+DISH Network
+DNB Bank
+Dollar General
+Dollar Tree
+Dominion Energy
+Dongfeng Motor Group
+Dongguan Rural Commercial Bank
+DoorDash
+Doosan
+Dover
+Dow
+DSM
+DSV Panalpina
+DTE Energy
+Dubai Islamic Bank
+Duke Energy
+Duke Realty
+DuPont de Nemours
+DXC Technology
+E.ON
+E.Sun Financial
+East Japan Railway
+East Money Information
+East West Bancorp
+Eastman Chemical
+Eaton
+eBay
+Ecolab
+Ecopetrol
+EDF
+Edison International
+Edp-energias De Portugal
+Edwards Lifesciences
+EFG International
+Eiffage
+E-L Financial
+Electric Power Development
+Electrolux Group
+Electronic Arts
+Eletrobras
+Eli Lilly
+Emaar Properties
+E-mart
+Emera
+Emerson Electric
+Emirates NBD
+Empire
+EMS-Chemie Holding
+EN+ Group International
+Enbridge
+EnBW-Energie Baden
+Enel
+ENEOS Holdings
+ENGIE
+Eni
+ENN Energy Holdings
+ENN Natural Gas
+Entergy
+EOG Resources
+Epiroc
+EQT
+EQT AB
+Equifax
+Equinix
+Equinor
+Equitable Holdings
+Equity Residential
+Erdemir
+Ericsson
+Erste Group Bank
+Essex Property Trust
+EssilorLuxottica
+Essity
+Etisalat
+Eurazeo
+Eurobank Ergasias
+Eurofins Scientific Societe Europeenne
+Euronext
+Everest Re Group
+Evergreen Marine Corp. (Taiwan)
+Evergy
+Eversource Energy
+Evolution Gaming Group AB
+Evonik Industries
+Evraz Group
+Exelon
+EXOR
+Expedia Group
+Expeditors International
+Experian
+Extra Space Storage
+ExxonMobil
+F&F
+Fairfax Financial
+Falabella
+Fannie Mae
+Fanuc
+Far East Horizon
+Far Eastern New Century
+Farfetch
+Fast Retailing
+Fastenal
+Fastighets Balder
+Faurecia
+FAW Jiefang Group
+FCC
+FedEx
+Femsa
+Ferguson
+Ferrari
+Ferrovial
+Fertiglobe
+FIBI Holdings
+Fidelity National Financial
+Fidelity National Information (FIS)
+Fifth Third Bank
+Financiere de lOdet
+Finatis
+FinecoBank
+First Abu Dhabi Bank
+First American Financial
+First Citizens Bank (NC)
+First Financial Holding
+First Horizon
+First Pacific
+First Quantum Minerals
+First Republic Bank
+FirstEnergy
+FirstRand
+Fiserv
+FleetCor Technologies
+Flex
+Flutter Entertainment
+FMC
+Focus Media Information Technology
+Foot Locker
+Ford Motor
+Ford Otosan
+Formosa Chemicals
+Formosa Petrochemical
+Formosa Plastics
+Fortescue Metals Group
+Fortinet
+Fortis (Canada)
+Fortive
+Fortum
+Fortune Brands Home & Security
+Foshan Haitian Flavouring and Food
+Fosun International
+Fox
+Franco-Nevada
+Franklin Resources
+Freddie Mac
+Freeport-McMoRan
+Fresenius
+Frontier Communications Parent
+Fubon Financial
+Fujifilm Holdings
+Fujitsu
+Fukuoka Financial Group
+GAIL India
+Galaxy Entertainment
+Gallagher
+Galp Energia
+Ganfeng Lithium
+Gap
+Garmin
+Gartner
+Gazprom
+GD Power Development
+Geberit
+Gecina
+Geely Automobile Holdings
+Gemdale
+General Dynamics
+General Electric
+General Mills
+General Motors
+Generali Group
+Genmab
+Genuine Parts
+Genworth Financial
+George Weston
+Gerdau (Cosigua)
+GF Securities
+Gilead Sciences
+Givaudan
+Gjensidige Forsikring
+GlaxoSmithKline
+Glencore International
+Global Payments
+Globalfoundries
+Globe Life
+Goertek
+Gold Fields
+Goldman Sachs Group
+Goodman Group
+Goodyear
+Grandjoy Holdings Group
+Grasim Industries
+Great Wall Motor
+Gree Electric Appliances
+Greenland Holdings Group
+Greentown China Holdings
+Grifols
+Group 1 Automotive
+Grupa LOTOS
+Grupa PZU
+Grupo ACS
+Grupo Aval
+Grupo Bimbo
+Grupo Elektra
+Grupo Inbursa
+Grupo Mexico
+GS Holdings
+Guangdong Haid Group
+Guangzhou Automobile Group
+Guangzhou R&F
+Guangzhou Rural Commercial Bank
+Gunma Bank
+Guosen Securities
+Guotai Junan Securities
+H&M - Hennes & Mauritz
+Hachijuni Bank
+Haier Smart Home
+Hainan Airlines Holding
+Haitong Securities
+HAL Trust
+Halkbank
+Halliburton
+Halyk Bank
+Hana Financial Group
+Hanwa
+Hanwha
+Harbin Bank
+Harel Insurance Investments & Financial Services
+Hartford Financial Services
+HBIS
+HCA Healthcare
+HCL Technologies
+HD HYUNDAI
+HDFC
+HDFC Bank
+Healthpeak Properties
+HeidelbergCement
+Heimstaden AB Pref. Shs
+Heineken
+Helvetia Holding
+Henderson Land
+Hengli Petrochemical
+Hengyi Petrochemical
+Henkel
+Henry Schein
+Hera
+Hermès Internationa
+Hess
+Hewlett Packard Enterprise
+Hexagon
+HF Sinclair
+Hikvision
+Hilton
+Hindalco Industries
+Hirogin Holdings
+Hitachi
+HMM
+HNA Technology
+Hoa Phat Group
+Hokkoku Financial Holdings
+Hokuhoku Financial Group
+Holcim
+Hologic
+Hon Hai Precision
+Honda Motor
+Honeywell International
+Hong Kong Exchanges
+Hong Leong Financial
+Hopson Development Holdings
+Horizon Therapeutics Public Limited Company
+Hormel Foods
+Hoshine Silicon Industry
+Hotai Motor
+Hoya
+HP
+HSBC Holdings
+Hua Nan Financial
+Huadian Power International
+Huafa Industrial
+Huaibei Mining Holdings
+Huali Industrial Group
+Huaneng Power International
+Huatai Securities
+Huaxia Bank
+Hubei Biocause Pharmaceutical
+Huishang Bank
+Humana
+Hunan Valin Steel
+Huntington Bank
+Huntsman
+Hyakugo Bank
+Hyakujushi Bank
+Hydro One
+Hyundai Engineering
+Hyundai Glovis
+Hyundai Marine & Fire
+Hyundai Mobis
+Hyundai Motor
+Hyundai Steel
+iA Financial Corporation
+Iberdrola
+IBM
+ICBC
+ICICI Bank
+ICON (Ireland)
+Idemitsu Kosan
+IDEXX Laboratories
+Iida Group Holdings
+Illinois Tool Works
+Illumina
+Impala Platinum Holdings
+Imperial Brands
+Incyte
+Indian Bank
+Indian Oil
+Indian Railway Finance
+Inditex
+Indorama Ventures
+IndusInd Bank
+Industrial Bank
+Industrial Bank of Korea
+Industries Qatar
+Infineon Technologies
+Info Edge India
+Infosys
+ING Group
+Ingersoll Rand
+Inner Mongolia Baotou Steel
+Inner Mongolia Yili
+Inner Mongolia Yitai Coal
+Innolux
+Inpex
+Intact Financial
+Intco Medical Technology
+Intel
+Inter Rao
+Interactive Brokers Group
+IntercontinentalExchange
+International Airlines
+International Flavors & Fragrances
+International Holding Company
+International Paper
+Interpublic Group
+Intesa Sanpaolo
+Intuit
+Intuitive Surgical
+Inventec
+Invesco
+Investec
+Investor AB
+Invitation Homes
+IQVIA
+Isbank
+Israel Discount Bank
+Isuzu Motors
+Itau Unibanco Holding
+ITC
+Itochu
+Iveco Group
+Iyo Bank
+J Sainsbury
+J.B. Hunt Transport Services
+Jabil Circuit
+Jackson Financial
+Jacobs Engineering
+Japan Exchange Group
+Japan Post Holdings
+Japan Securities
+Japan Tobacco
+Jardine Matheson
+JB Financial Group
+JBS
+JD Sports Fashion
+JD.com
+JDE Peets
+Jefferies Financial
+Jeronimo Martins
+JFE Holdings
+Jiangsu Hengrui Medicine
+Jiangsu Yanghe Brewery
+Jiangsu Zhongnan Construction Group
+Jiangxi Bank
+Jiangxi Copper
+Jindal Steel & Power
+Jinke Property Group
+Jinshang Bank
+JM Smucker
+Johnson & Johnson
+Johnson Controls International
+Johnson Matthey
+Joint Stock Commercial Bank for Foreign Trade of Vietnam
+Jointown Pharmaceutical Group
+Jones Lang LaSalle
+JPMorgan Chase
+JSW Steel
+Julius Baer Group
+Juroku  Financial Group
+Jyske Bank
+K+S
+Kaisa Group Holdings
+Kajima
+Kakao
+KakaoBank
+Kansai Electric Power
+Kao
+Kasikornbank
+Kaspi.kz JSC
+Kawasaki Heavy Industries
+Kawasaki Kisen Kaisha
+KB Financial Group
+KBC Group
+KDDI
+Keiyo Bank
+Kellogg
+Keppel
+Kering
+Kerry Group
+Kerry Properties
+Kesko
+Keurig Dr Pepper
+KeyCorp
+Keyence
+Keysight Technologies
+KGHM Polska Miedz
+KIA
+Kimberly-Clark
+Kimco Realty
+Kinder Morgan
+Kingboard Holdings
+Kingdom Holding
+Kingfisher
+Kingspan Group PLC
+Kinnevik
+KION Group
+Kirin Holdings
+Kiwoom Securities
+Kiyo Bank
+KKR
+KLA
+Kloeckner & Co
+Knorr-Bremse
+Koç Holdin
+Kobe Steel
+Kohls
+Komatsu
+Kone
+Korea Electric Power
+Korea Gas
+Korea Investment Holdings
+Korea Shipbuilding & Offshore Engineering
+Korea Zinc
+Korean Air
+Kotak Mahindra Bank
+KPN
+Kraft Heinz Company
+Kroger
+Krung Thai Bank
+KT
+Kuaishou Technology
+Kubota
+Kuehne & Nagel International
+Kumho Petrochemical
+Kuwait Finance House
+Kweichow Moutai
+Kyndryl Holdings
+Kyocera
+Kyushu Electric Power
+Kyushu Financial Group
+L3Harris Technologies
+LabCorp
+Lam Research
+Larsen & Toubro
+Las Vegas Sands
+Lear
+LEG Immobilien AG
+Legal & General Group
+Legend Holding
+Legrand
+Leidos
+Lennar
+Lenovo Group
+Leonardo
+LG
+LG Chem
+LG Display
+LG Electronics
+LG Household & Health Care
+"LG Innotek Co.,"
+LG Uplus
+Li Auto
+Li Ning
+Liberty Broadband
+Liberty Global
+Liberty Media Corporation Series A Liberty Formula One
+Lincoln National
+Linde
+Lindt & Sprungli
+Link REIT
+Lithia Motors
+Live Nation Entertainment
+LKQ
+Lloyds Banking Group
+Lockheed Martin
+Loews
+Logan Property Holdings
+Logitech International
+London Stock Exchange
+Longfor Group Holdings
+Longi Green Energy Technology
+Lonza Group
+LOréa
+Lotte Chemical
+Lotte Shopping
+Lowes
+LPL Financial Holdings
+Lucid Motors
+Lufax Holding
+LukOil
+Lululemon Athletica
+Lumen Technologies
+Lundbergs
+Luxshare Precision Industry
+Luzerner Kantonalbank
+Luzhou Lao Jiao
+LVMH Moet Hennessy Louis Vuitton
+LyondellBasell Industries
+M&G
+M&T Bank
+M3
+Maanshan Iron & Steel
+Macquarie Group
+Macys
+Magna International
+Magnit
+Magnitogorsk Iron & Steel
+Mahindra & Mahindra
+Manpower
+Manulife
+Mapfre
+Marathon Oil
+Marathon Petroleum
+Marfrig Global Foods
+Markel
+Marriott International
+Marsh & McLennan
+Martin Marietta Materials
+Marubeni
+Marvell Technology
+Masco
+Mashreq Bank
+Masraf Al Rayan
+Mastercard
+Match Group
+Maybank
+Mazda Motor
+McCormick
+McDonalds
+McKesson
+Mebuki Financial Group
+MediaTek
+Medical Properties Trust
+Mediobanca
+Medipal Holdings
+Medtronic
+Mega Financial Holding
+Meituan
+MercadoLibre
+Mercedes-Benz Group
+Merck & Co.
+"Merck KGaA, Darmstadt, Germany and its affiliates"
+Mercuries & Associates
+Meritz Financial Group
+Meritz Securities
+Meta Platforms
+Metallurgical Corp of China
+Metalurgica Gerdau
+MetLife
+Metro
+Metro Group
+Metropolitan Bank & Trust
+Mettler-Toledo International
+MGM Resorts
+Michelin Group
+Microchip Technology
+Micron Technology
+Microsoft
+Mid-america Apartment Communities
+Midea Group
+Midea Real Estate Holding
+Migdal Insurance
+Mirae Asset Financial Group
+Mitsubishi
+Mitsubishi Chemical
+Mitsubishi Electric
+Mitsubishi Estate
+Mitsubishi Heavy Industries
+Mitsubishi Materials
+Mitsubishi Motors
+Mitsubishi UFJ Financial
+Mitsubishi UFJ Lease
+Mitsui
+Mitsui Chemicals
+Mitsui Fudosan
+Mitsui OSK Lines
+Mizrahi Tefahot Bank
+Mizuho Financial
+Moller-Maersk
+Moderna
+Mohawk Industries
+MOL Hungarian Oil
+Molina Healthcare
+Molson Coors Brewing
+Momentum Metropolitan Holdings
+Mondelez International
+Mondi
+MongoDB
+Monster Beverage
+Moodys
+Morgan Stanley
+Mosaic
+Moscow Exchange
+Motorola Solutions
+Mr. Cooper Group
+MS&AD Insurance
+MSCI
+MTN Group
+MTR
+Munich Re
+Murata Manufacturing
+Murphy USA
+Musashino Bank
+Muyuan Foodstuff
+NAB - National Australia Bank
+Nan Ya Plastics
+Nanjing Iron & Steel
+Nanto Bank
+NARI Technology Development
+NASDAQ
+Naspers
+National Bank of Canada
+National Bank of Greece
+National Bank of Kuwait
+National Grid
+Naturgy Energy Group
+NatWest Group
+Naver
+Navient
+NEC
+Nedbank
+Neste
+Nestl�
+NetApp
+NetEase
+Netflix
+New China Life Insurance
+New Hope Liuhe
+New Residential Investment
+New World Development
+New York Community Bancorp
+Newcrest Mining
+Newell Brands
+Newmont Mining
+News Corp
+Nexi S.p.A.
+NEXON
+Next
+NextEra Energy
+NH Investment & Securities
+Nidec
+Nike
+Nine Dragons Paper Holdings
+Ningxia Baofeng Energy Group
+Nintendo
+NIO
+NIPPON EXPRESS HOLDINGS
+Nippon Paint
+Nippon Steel
+Nippon Steel Trading
+Nippon Telegraph & Tel
+Nippon Yusen
+Nishi-nippon Financial Holdings
+NiSource
+Nissan Motor
+Nitori Holdings
+Nitto Denko
+NMDC
+NN Group
+Nokia
+Nomura
+Nongfu Spring
+Nordea Bank
+Norfolk Southern
+Norilsk Nickel
+Norsk Hydro
+North Pacific Bank
+Northern Trust
+Northrop Grumman
+NortonLifeLock
+Novartis
+Novatek
+Novatek Microelectronics Corp.
+Novo Nordisk
+Novolipetsk Steel
+NRG Energy
+NTPC
+Nu Holdings
+Nucor
+Nutrien
+NVIDIA
+NVR
+NXP Semiconductors
+Obayashi
+Occidental Petroleum
+Ogaki Kyoritsu Bank
+Oil & Natural Gas
+Oji Holdings
+Olam Group
+Old Dominion Freight Line
+Old Mutual
+Old Republic International
+Olin
+Olympus
+Omnicom Group
+OMV Group
+ON Semiconductor Corp.
+OneMain Holdings
+Oneok
+Onex
+Oracle
+Orange
+OReilly Automotive
+Organon
+Orient Securities
+Oriental Land
+Orix
+Orsted
+Osaka Gas
+Otis Worldwide
+OTP Bank
+Otsuka Holding
+Oversea-Chinese Banking
+Ovintiv
+Owens Corning
+Paccar
+Packaging Corp of America
+PacWest Bancorp
+Palantir Technologies
+Palo Alto Networks
+Pan Pacific International Holdings
+Panasonic
+Paramount
+Parker-Hannifin
+Parkland
+Partners Group Holding
+Paychex
+PayPal
+PBF Energy
+Pegatron
+Pembina Pipeline
+PennyMac Financial Services
+Penske Automotive
+PepsiCo
+Performance Food Group
+PerkinElmer
+Pernod Ricard
+Persimmon
+Petro Rabigh
+Petrobras
+PetroChina
+Petronas Chemicals
+Pfizer
+PG&E
+PGE Polska Grupa Energetyczna
+Pgnig Group
+Philip Morris International
+Philips
+Phillips 66
+Phoenix Group Holdings
+Phoenix Holdings
+Phosagro
+PICC
+PIK Group
+Pinduoduo
+Ping An Insurance Group
+Pinnacle Bank
+Pioneer Natural Resources
+Piraeus Financial Holdings
+PKN Orlen
+PKO Bank Polski
+PNC Financial Services
+Poly Developments & Holdings Group
+Polyus
+Pool
+Popular
+Porsche Automobil Holding
+Posco
+Postal Savings Bank Of China (PSBC)
+Poste Italiane
+Power Assets Holdings
+Power Construction Corporation of China
+Power Corp of Canada
+Power Finance
+Power Grid of India
+Powerlong Real Estate
+PPG
+PPL
+Principal Financial Group
+Procter & Gamble
+Progressive
+Prologis
+Prudential
+Prudential Financial
+Prysmian
+PT Saratoga Investama Sedaya
+PTT
+PTT Global Chemical
+Public Bank
+Public Service Enterprise Group
+Public Storage
+Publicis Groupe
+PulteGroup
+Punjab National Bank
+PVH
+Qatar Islamic Bank
+Qatar National Bank
+QBE Insurance Group
+Qilu Bank
+Qingdao Rural Commercial Bank
+Qinghai Salt Lake Industry
+Qorvo
+Qualcomm
+Quanta Computer
+Quanta Services
+Quest Diagnostics
+Quilter
+Quinenco
+Qurate Retail Group
+Raiffeisen Bank International
+Raizen
+Rajesh Exports
+Rakuten
+Ramsay Health Care
+Randstad N.V.
+Raymond James Financial
+Raytheon Technologies
+RBC
+Realty Income
+Reckitt Benckiser Group
+Recruit Holdings
+Red Eléctric
+Regeneron Pharmaceuticals
+Regions Financial
+Reinsurance Group of America
+Reliance Industries
+Reliance Steel
+RELX
+Renault
+Renesas Electronics
+Repsol
+Republic Services
+ResMed
+Resona Holdings
+Restaurant Brands International
+Rexel
+RHB Bank
+Richemont
+Ricoh
+Rio Tinto
+RiseSun Real Estate Development
+Rite Aid
+Rivian
+Riyad Bank
+Robert Half International
+Roche Holding
+Rocket Companies
+Rockwell Automation
+Rogers Communications
+Rolls-Royce Holdings
+Rongsheng Petrochemical
+Roper Technologies
+Rosneft
+Ross Stores
+Rosseti
+Rothschild & Co.
+Royal Ahold Delhaize N.V.
+Royal Caribbean Group
+Royal Mail
+Royalty Pharma
+RTL Group
+RWE Group
+S&P Global
+S.F. Holding
+Sabanci Holding
+Safran
+Sahara International Petrochemical
+SAIC Motor
+Saint-Gobain
+Salesforce.com
+Salzgitter
+Samhallsbyggnadsbolaget I Norden
+Sampo
+Samsung C&T
+Samsung Electro-Mechanics
+Samsung Fire & Marine
+Samsung Group
+Samsung Life Insurance
+Samsung SDI
+Samsung SDS
+Samsung Securities
+Sandvik
+San-In Godo Bank
+Sanlam
+Sanofi
+Santander
+Santos
+Sany Heavy Industry
+SAP
+Saputo
+Sartorius
+Sasol
+Satellite Chemical
+Saudi Arabian Mining
+Saudi Arabian Oil Company (Saudi Aramco)
+Saudi British Bank
+Saudi Electricity
+Saudi Telecom
+SBA Communications
+Sberbank
+SBI Holdings
+SCA
+Scentre Group
+Schaeffler
+Schindler Holding
+Schlumberger
+Schneider Electric
+Schroders
+Scor
+SDIC Capital
+SDIC Power Holdings
+Seagate Technology
+Seagen
+Seazen Group
+SEB AB
+Secom
+Segro
+Seiko Epson
+Sekisui House
+Semiconductor Manufacturing International
+Sempra
+Senshu Ikeda Holdings
+Service Corp Intl
+ServiceNow
+Seven & I Holdings
+Severstal
+SG Holdings
+SGS
+Shaanxi Coal Industry
+Shaanxi Construction Engineering Group
+Shandong Hualu-Hengsheng Chemical
+Shandong Iron and Steel
+Shanghai Commercial & Savings Bank
+Shanghai Construction
+Shanghai Electric Group
+Shanghai Fosun Pharmaceutical
+Shanghai International Port
+Shanghai Pharmaceuticals
+Shanghai Pudong Development
+Shanghai Rural Commercial Bank
+Shanghai Yuyuan Tourist Mart
+Shanxi Taigang Stainless
+Shanxi Xinghuacun Fen Wine Factory
+Sharp
+Shaw Communications
+Shell
+Shengjing Bank
+Shenwan Hongyuan Group
+"Shenzhen Feima International Supply Chain Co., Ltd."
+Shenzhen Inovance Technology
+Shenzhen Mindray Bio-Medical Electronics
+Shenzhen Overseas
+Shenzhou International Group Holdings
+Sherwin-Williams
+Shiga Bank
+Shimano
+Shimao Property Holdings
+Shimizu
+Shin Kong Financial
+Shin-Etsu Chemical
+Shinhan Financial Group
+Shinsei Bank
+Shionogi
+Shiseido
+Shizuoka Bank
+Shopify
+Showa Denko
+Siam Cement
+Siam Commercial Bank
+Sibanye Stillwater
+Sichuan Changhong Electric
+Sichuan Road & Bridge
+Siemens
+Siemens Energy
+Signature Bank
+Sika
+Simon Property Group
+Singapore Airlines
+SingTel
+Sino Biopharmaceutical
+Sino-Ocean Group Holding
+SinoPac Financial
+Sinopec
+Sinopharm Group
+Sinotrans Ltd.
+Sinotruk Hong Kong
+Sistema
+SITC International Holdings
+SK
+SK Hynix
+SK Innovation
+SK Telecom
+Skanska
+SKF Group
+Skyworks Solutions
+SLM
+SM Investments
+SMC
+Smoore International Holdings
+Smurfit Kappa Group
+Snam
+Snap
+Snap-on
+Snowflake
+Société Géné
+Sodexo
+Sofina
+Softbank
+S-Oil
+Sojitz
+Solvay
+Sompo
+Sonic Healthcare
+Sonova Holding
+Sony
+South32
+Southern Company
+Southwest Airlines
+Spotify Technology
+SQM
+SS&C Technologies
+SSAB AB
+SSE
+St. Jamess Place
+Standard Bank Group
+Standard Chartered
+Stanley Black & Decker
+Starbucks
+Starwood Property Trust
+State Bank of India
+State Street
+Steel Authority of India
+Steel Dynamics
+Stellantis
+Steris
+Stifel Financial
+STMicroelectronics
+STO Express
+StoneX Group
+Stora Enso
+Storebrand
+STRABAG
+Stryker
+Subaru
+Sumec Corporation
+Sumitomo
+Sumitomo Chemical
+Sumitomo Electric
+Sumitomo Forestry Co.,
+Sumitomo Metal Mining
+Sumitomo Mitsui Financial
+Sumitomo Mitsui Trust
+Sumitomo Realty
+Sun Hung Kai Properties
+Sun Life Financial
+Sun Pharma Industries
+Sunac China Holdings
+Suncor Energy
+Suncorp Group
+Suning.com
+Sunny Optical Technology Group
+Suntory Beverage & Food
+Surgutneftegas
+Suzano Papel e Celulose
+Suzuken
+Suzuki Motor
+SVB Financial Group
+Svenska Handelsbanken
+Swatch Group
+Swedbank
+Swedish Match
+Swire Pacific
+Swiss Life Holding
+Swiss Re
+Swisscom
+Synchrony Financial
+Synnex Technology Intl
+Synopsys
+Synovus
+Sysco
+T Rowe Price
+T&D Holdings
+Taisei
+Taishin Financial Holdings
+Taiwan Business Bank
+Taiwan Cooperative Financial
+Taiwan Semiconductor
+Takeda Pharmaceutical
+Talanx
+Tapestry
+TAQA
+Targa Resources
+Target
+Tata Consultancy Services
+Tata Motors
+Tata Steel
+Tatneft
+TBEA
+TC Energy
+TCL
+TD Bank Group
+TD SYNNEX
+TDK
+TE Connectivity
+Tech Mahindra
+Techtronic Industries
+Teck Resources
+Telecom Italia
+Teledyne Technologies
+Telenor
+Teleperformance
+Telia
+Telkom Indonesia
+Telstra
+TELUS
+Tenaga Nasional
+Tenaris
+Tencent Holdings
+Tenet Healthcare
+Tenneco
+Teradyne
+Terna
+Ternium
+Terumo
+Tesco
+Tesla
+Teva Pharmaceutical
+Texas Instruments
+Textron
+Thai Beverage
+Thales
+The Estée Lauder Companie
+The Hershey Company
+The Home Depot
+The Saudi National Bank
+Thermo Fisher Scientific
+Thomson Reuters
+Thor Industries
+ThyssenKrupp Group
+Times Property Holdings
+Tingyi Holding
+Titan (India)
+TJX Cos
+TMB Bank
+TMX Group
+Toho Bank
+Tohoku Electric Power
+Tokio Marine Holdings
+Tokyo Century
+Tokyo Electric Power
+Tokyo Electron
+Tokyo Gas
+Tokyo Kiraboshi Financial Group
+Tokyu Fudosan
+Toll Brothers
+Tongkun Group
+Tongling Nonferrous Metals
+Tongwei
+Top Frontier Investment Holdings
+Toppan Printing
+Toray Industries
+Toshiba
+Tosoh
+Total
+Tourmaline Oil
+Towngas
+Toyota Industries
+Toyota Motor
+Toyota Tsusho
+Tractor Supply
+Trade Desk
+Trane Technologies
+TransDigm Group
+Transneft
+Transurban Group
+Travelers
+Trip.com Group
+Truist Financial
+Tsim Sha Tsui Properties
+Turkish Airlines
+Twilio
+Twitter
+Tyson Foods
+Uber
+UBS
+UCB
+UGI
+Ulta Beauty
+Ultrapar Participacoes
+Umicore
+Unibail-Rodamco
+Unicaja Banco
+Unicharm
+UniCredit
+Unilever
+Union Bank of India
+Union Pacific
+Unipol Gruppo
+Uni-President
+Uniqa
+United Airlines Holdings
+United Microelectronics
+United Natural Foods
+United Overseas Bank
+United Parcel Service
+United Rentals
+UnitedHealth Group
+Unity Software
+Universal Health Services
+Universal Music Group
+Unum
+UPM-Kymmene
+US Bancorp
+US Foods
+US Steel
+Usiminas
+VakifBank
+Vale
+Valeo
+Valero Energy
+Var Energi ASA
+Vedanta Limited
+Veeva Systems
+Ventas
+Veolia Environnement
+VEON
+Verbund
+VeriSign
+Verisk Analytics
+Verizon Communications
+Vertex Pharmaceuticals
+Vestas Wind Systems
+VF
+Viatris
+VICI Properties
+Vienna Insurance Group
+Vietin Bank
+Vietnam Technological & Commercial Joint Stock Bank
+VINCI
+Vipshop Holdings
+Virgin Money UK
+Visa
+Vistra Energy
+Vivendi
+VMware
+Vodafone
+Voestalpine
+Volkswagen Group
+Volvo Car
+Volvo Group
+Vonovia
+Voya Financial
+VTB Bank
+Vulcan Materials
+Wacker Chemie
+Walgreens
+Walmart
+Walt Disney
+Wan Hai Lines
+Wanhua Chemical Group
+Warner Bros. Discovery
+Waste Connections
+Waste Management
+Waters
+Wayfair
+Webster Financial
+WEC Energy Group
+WEG
+Weichai Power
+Weihai City Commercial Bank
+Wells Fargo
+Welltower
+Wendel
+Wens Foodstuff Group
+WESCO International
+Wesfarmers
+West Fraser Timber Co.
+West Japan Railway
+West Pharmaceutical Services
+Western Alliance Bancorp.
+Western Digital
+Westinghouse Air Brake Technologies
+Westlake Chemical
+Westpac Banking Group
+WestRock
+Weyerhaeuser
+WH Group
+Wharf (Holdings)
+Wharf Real Estate Investment
+Wheaton Precious Metals
+Whirlpool
+Whitecap Resources
+Will Semiconductor
+Williams
+Williams-Sonoma
+Willis Towers Watson
+Wilmar International
+Wingtech Technology
+Wintrust Financial
+Wipro
+Wistron
+Wolters Kluwer
+Woodside Petroleum
+Woolworths
+Woori Financial Group
+Workday
+World Fuel Services
+WPG Holdings
+WPP
+WR Berkley
+WSP
+WT Microelectronics
+Wuchan Zhongda Group
+Wuestenrot & Wuerttembergische
+Wuliangye Yibin
+Wuxi Apptec
+WuXi Biologics
+WW Grainger
+X5 Retail Group
+Xcel Energy
+XCMG Construction Machinery
+Xiamen C&D
+Xiamen International Trade Group
+Xiamen Xiangyu
+Xiamen Xinde
+Xiaomi
+Xinjiang Daqo New Energy
+Xinyi Glass Holdings
+Xinyu Iron & Steel
+XP
+XPO Logistics
+Yamada Denki
+Yamaguchi Financial
+Yamaha Motor
+Yamato Holdings
+Yang Ming Marine Transport
+Yango Group
+Yankuang Energy Group
+Yara International
+YPF
+Yuanta Financial Holding
+Yuexiu Property
+Yum China Holdings
+Yum! Brands
+Yunnan Copper Co. Ltd.
+Yunnan Energy New Material
+Yunnan Yuntianhua
+Zalando
+Zall Smart Commerce Group
+Zebra Technologies
+Zhangzhou Pientzehuang Pharmaceutical
+Zhejiang Chint Electrics
+Zhejiang Expressway Co. Ltd.
+Zheshang Development Group
+Zhongliang Holdings
+Zhongsheng Group Holdings
+Zhongyuan Bank
+Zijin Mining Group
+ZIM Integrated Shipping Services
+Zimmer Biomet
+Zions Bancorp
+Zoetis
+Zoom Video Communications
+Zoomlion Heavy Industry
+Zscaler
+ZTE
+ZTO Express (Cayman)
+Zurich Insurance Group
