@@ -12,6 +12,7 @@ import {
 import { ServiceType } from './service-type.entity';
 import { Mentor } from './mentor.entity';
 import { File } from './file.entity';
+import Timeslot from './timeslot.entity';
 
 @Entity()
 export class Service {
@@ -51,6 +52,11 @@ export class Service {
 
     @Column('decimal', { precision: 10, scale: 2, default: () => '0' })
     price: number;
+
+    @ManyToMany(() => Timeslot, timeslot => timeslot.servicesAccepted, {
+        createForeignKeyConstraints: false,
+    })
+    timeslotsAvailable: Timeslot[];
 
     @CreateDateColumn({
         default: () => 'getdate()',
