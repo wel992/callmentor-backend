@@ -98,4 +98,10 @@ export class Order {
         nullable: true,
     })
     mentorReviewResponse: string;
+
+    @Column({ default: null })
+    reviewAt?: Date;
+
+    @Column({ default: null })
+    responseAt?: Date;
 }
