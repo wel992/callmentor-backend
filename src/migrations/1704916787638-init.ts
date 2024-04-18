@@ -48,6 +48,9 @@ export class Init1704916787638 implements MigrationInterface {
         await queryRunner.query(`insert into work_permit_type (name) values ('Work Permit')`);
         await queryRunner.query(`insert into work_permit_type (name) values ('Permanent Resident')`);
         await queryRunner.query(`insert into work_permit_type (name) values ('Citizen')`);
+        await queryRunner.query(`insert into degree (name) values ('Bachelor')`);
+        await queryRunner.query(`insert into degree (name) values ('Master')`);
+        await queryRunner.query(`insert into degree (name) values ('PhD')`);
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {
