@@ -16,7 +16,7 @@ export class SchedulerService {
         private readonly notificationService: NotificationService,
         private readonly meetingSerivce: MeetingService,
         @InjectRepository(Timeslot)
-        private readonly timeslotRepo: Repository<Timeslot>,
+        private readonly timeslotRepo: Repository<Timeslot>
     ) {}
 
     //For testing only.
@@ -92,14 +92,20 @@ export class SchedulerService {
     @Cron('0 0 0 * * *')
     async softDeleteOldTimeSlot() {
         const now = new Date();
-        var oneDayAgo = new Date();
+        const oneDayAgo = new Date();
         oneDayAgo.setDate(oneDayAgo.getDate() - 1);
-        const recordsToBeDeleted = await this.timeslotRepo.find({where:{end: Between(oneDayAgo, now), deletedAt: null}});
+        const recordsToBeDeleted = await this.timeslotRepo.find({
+            where: { end: Between(oneDayAgo, now), deletedAt: null },
+        });
         const numOfRecordsToBeDeleted = recordsToBeDeleted.length;
         recordsToBeDeleted.forEach(record => {
             record.deletedAt = now;
         });
         this.timeslotRepo.save(recordsToBeDeleted);
-        this.logger.log('Executed soft delete old time slots job. ' + numOfRecordsToBeDeleted + ' timeslots deleted.');
+        this.logger.log(
+            'Executed soft delete old time slots job. ' +
+                numOfRecordsToBeDeleted +
+                ' timeslots deleted.'
+        );
     }
 }

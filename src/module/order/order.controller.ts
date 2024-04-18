@@ -42,8 +42,8 @@ export class OrderController {
     ) {}
 
     @Post('/cart')
-    async generateCart(@Body() cart: number[]) {
-        return await this.orderService.generateCart(cart);
+    async generateCart(@Body() body: { from: string; cart: number[] }) {
+        return await this.orderService.generateCart(body);
     }
 
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
