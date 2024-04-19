@@ -15,6 +15,9 @@ export class ServiceType {
     @Column()
     name: string;
 
+    @Column({ default: 0 })
+    order: number;
+
     @Column({
         type: 'varchar',
         length: 5000,
