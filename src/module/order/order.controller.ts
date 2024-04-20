@@ -9,6 +9,8 @@ import {
     UnauthorizedException,
     BadRequestException,
     Delete,
+    Put,
+    ConflictException,
 } from '@nestjs/common';
 import { OrderService } from './order.service';
 import { CurrentUser } from '@/decorators/currentUser.decorator';
@@ -73,6 +75,8 @@ export class OrderController {
         const mentorName = `${service.mentor.user.firstName}_${service.mentor.user.lastName}`;
         const folderName = `${service.serviceType.name}-${mentorName}`;
         const folder = await this.googleDriveService.createFolder(folderName);
+        // create a trash bin folder 
+        const trashBinFolder = await this.googleDriveService.createFolder("bin", folder.data.id);
         const googleDriveFolderId = folder.data.id;
 
         // upload resume
@@ -254,10 +258,28 @@ export class OrderController {
             targetFolderId = subFolderId;
         }
 
+        //Check if folder with same name exists
+        const existingFileList = await this.googleDriveService.listFiles(targetFolderId);
+        var isExist = false;
+        existingFileList.forEach(file => {
+            if(file.name.toUpperCase() == body.name.toUpperCase() && file.mimeType == "application/vnd.google-apps.folder"){
+                isExist = true;
+                return;
+            }
+        });
+
+        //Folder with the same name already exists
+        if(isExist){
+            throw ConflictException;
+        }
+
         const folder = await this.googleDriveService.createFolder(
             body.name,
             targetFolderId
         );
+
+        // create a trash bin folder 
+        const trashBinFolder = await this.googleDriveService.createFolder("bin", folder.data.id);
 
         return { status: 'Done' };
     }
@@ -270,6 +292,59 @@ export class OrderController {
     ) {
         const order = await this.generalEntityService.get(user, 'Order', orderId, true);
         return await this.googleDriveService.listFiles(order.googleDriveFolderId);
+    }
+
+    /**
+     * Create a Google Doc, Sheet or Slide in the given subFolder
+     * @param user 
+     * @param orderId 
+     * @param body name: The name of the new file; type: 'docs', 'sheets' or 'slides'
+     * @param subFolderId 
+     * @returns 
+     */
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
+    @Post('googleDriveFile/:orderId/:subFolderId?')
+    public async createGoogleDriveFile(
+        @CurrentUser() user: CurrentUserType,
+        @Param('orderId') orderId: number,
+        @Body() body: { name: string, type: string },
+        @Param('subFolderId') subFolderId?: string
+    ) {
+        const order = await this.generalEntityService.get(user, 'Order', orderId, true);
+
+        let targetFolderId = order.googleDriveFolderId;
+        //Check if subFolderId is a sub folder of order's folder
+        //Silently not throw error if the requested subfolder is not order folder's subfolder,
+        //Use order's root folder instead.
+        if (
+            subFolderId &&
+            this.googleDriveService.ifIsChildren(order.googleDriveFolderId, subFolderId)
+        ) {
+            targetFolderId = subFolderId;
+        }
+
+        //Check if file with same name exists
+        const existingFileList = await this.googleDriveService.listFiles(targetFolderId);
+        var isExist = false;
+        existingFileList.forEach(file => {
+            if(file.name.toUpperCase() == body.name.toUpperCase()){
+                isExist = true;
+                return;
+            }
+        });
+
+        //Folder with the same name already exists
+        if(isExist){
+            throw BadRequestException;
+        }
+
+        const docsResult = await this.googleDriveService.createFile(
+            body.name,
+            body.type,
+            targetFolderId
+        );
+        
+        return { status: 'Done' };
     }
 
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())

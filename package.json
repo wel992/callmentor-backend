@@ -22,7 +22,10 @@
     },
     "dependencies": {
         "@googleapis/calendar": "^9.5.0",
+        "@googleapis/docs": "^3.0.0",
         "@googleapis/drive": "^8.6.0",
+        "@googleapis/sheets": "^5.0.5",
+        "@googleapis/slides": "^1.0.5",
         "@nestjs-modules/mailer": "^1.9.1",
         "@nestjs/azure-storage": "^3.0.0",
         "@nestjs/common": "^10.0.0",
