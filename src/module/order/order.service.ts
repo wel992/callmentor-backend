@@ -320,6 +320,22 @@ export class OrderService {
         return meeting;
     }
 
+    async hasAccessToOrder(orderId: number, userId: number):Promise<boolean> {
+        const order = await this.orderRepo.findOne({
+            where: { id: orderId },
+            relations: {
+                mentee: { user: true },
+                mentor: { user: true },
+            },
+        });
+        if (order.mentee.user.id == userId || order.mentor.user.id == userId){
+            return true;
+        }
+        else{
+            return false;
+        }
+    }
+
     private getStartEnd(duration, start: string) {
         const actualStart = new Date(start);
         const actualEnd = moment(actualStart).add(duration, 'minutes').toDate();

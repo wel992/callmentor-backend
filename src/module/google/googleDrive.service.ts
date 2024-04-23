@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { drive_v3, drive, GaxiosPromise } from '@googleapis/drive';
 import { GoogleAuth } from 'google-auth-library';
 import { join } from 'path';
@@ -50,6 +50,12 @@ export class GoogleDriveService {
         });
     }
 
+    /**
+     * Use to create a sub folder in the specified parent folder or root folder.
+     * @param name 
+     * @param parent 
+     * @returns 
+     */
     public async createFolder(
         name: string,
         parent?: string
@@ -65,6 +71,206 @@ export class GoogleDriveService {
         });
     }
 
+    /**
+     * Use to create a blank Google Docs/Sheets/Slides file in the specified parent folder or root folder.
+     * @param name 
+     * @param folderId 
+     * @param type 'docs', 'sheets' or 'slides'
+     * @returns 
+     */
+    public async createFile(
+        name: string,
+        type: string,
+        folderId?: string,
+    ): GaxiosPromise<drive_v3.Schema$File> {
+        const parentFolderId = folderId || this.rootFolderId;
+        switch(type){
+            case "docs":
+                return await this.drive.files.create({
+                    requestBody: {
+                        name: name,
+                        parents: [parentFolderId],
+                        mimeType: 'application/vnd.google-apps.document',
+                    },
+                    fields: 'id,name',
+                });
+            case "sheets":
+                return await this.drive.files.create({
+                    requestBody: {
+                        name: name,
+                        parents: [parentFolderId],
+                        mimeType: 'application/vnd.google-apps.spreadsheet',
+                    },
+                    fields: 'id,name',
+                });
+            case "slides":
+                return await this.drive.files.create({
+                    requestBody: {
+                        name: name,
+                        parents: [parentFolderId],
+                        mimeType: 'application/vnd.google-apps.presentation',
+                    },
+                    fields: 'id,name',
+                });
+            default:
+                throw BadRequestException;
+        }
+    }
+
+
+    /**
+     * Rename a file identified by fieldId to newName 
+     * @param fileId 
+     * @param newName 
+     * @returns 
+     */
+    public async renameFile(
+        fileId: string,
+        newName: string,
+    ): GaxiosPromise<drive_v3.Schema$File> {
+        return await this.drive.files.update({
+            requestBody: {
+                name: newName,
+            },
+            fileId,
+        });
+    }
+
+    /**
+     * Download a file and return the byte array content.
+     * If the file is a Google Docs, download it as docx; 
+     * If the file is a Google Sheets, download it as xlsx;
+     * If the file is a Google Slides, download it as pptx;
+     * @param fileId 
+     * @param newName 
+     * @returns 
+     */
+    public async downloadFile(
+        fileId: string,
+    ): Promise<any> {
+        const result = await this.drive.files.get({
+            fileId: fileId,
+            fields: 'exportLinks, name, mimeType, parents',
+        });
+        //console.log(result.data)
+        var exportMimeType = "";
+        switch(result.data.mimeType){
+            case "application/vnd.google-apps.document":
+                exportMimeType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+                break;
+            case "application/vnd.google-apps.spreadsheet":
+                exportMimeType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+                break;
+            case "application/vnd.google-apps.presentation":
+                exportMimeType = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+                break;
+            default:
+                throw BadRequestException;
+        }
+
+        //Use export links instead of export method in the API. The export API always returns empty byte array somehow.
+        return result.data.exportLinks[exportMimeType]
+        // if(exportMimeType == ""){
+        //     throw BadRequestException;
+        // }
+        // return await this.drive.files.export({
+        //     fileId: fileId,
+        //     mimeType: exportMimeType
+        // });
+    }
+
+    /**
+     * Soft delete the file by moving it to the bin folder within the same folder.
+     * @param fileId 
+     * @returns 
+     */
+    public async moveFileToBin(
+        fileId: string,
+    ): GaxiosPromise<drive_v3.Schema$File> {
+        const result = await this.drive.files.get({
+            fileId: fileId,
+            fields: 'parents',
+        });
+        const parentFolderId = result.data.parents[0];
+        const children = await this.listFiles(parentFolderId);
+        var binFolderId = "";
+        children.forEach(fileOrFolder => {
+            if(fileOrFolder.name == "bin" && fileOrFolder.mimeType == "application/vnd.google-apps.folder"){
+                binFolderId = fileOrFolder.id;
+                return;
+            }
+        });
+        if(binFolderId == ""){
+            throw BadRequestException;
+        }
+        // const file = result.data;
+        // file.parents = [binFolderId].concat(file.parents) 
+        return await this.drive.files.update({
+            fileId: fileId,
+            addParents: binFolderId
+        });
+    }
+
+    /**
+     * Restore the target file from the bin folder, to it's parent folder.
+     * The file must be within the bin folder, otherwise the badrequest exception will be thrown.
+     * @param fileId 
+     * @returns 
+     */
+    public async restoreFileFromBin(
+        fileId: string,
+    ): GaxiosPromise<drive_v3.Schema$File> {
+        const result = await this.drive.files.get({
+            fileId: fileId,
+            fields: 'parents',
+        });
+        const binFolderId = result.data.parents[0]; //Should remove the bin folder id from the parents chain.
+        
+        const binFolderResult = await this.drive.files.get({
+            fileId: binFolderId,
+            fields: 'name, mimeType, parents',
+        });
+        //The parent folder is not the bin folder ???
+        if(binFolderResult.data.name != "bin" || binFolderResult.data.mimeType != "application/vnd.google-apps.folder"){
+            throw BadRequestException
+        }
+
+        const targetFolderId = binFolderResult.data.parents[0];
+        return await this.drive.files.update({
+            fileId: fileId,
+            removeParents: binFolderId,
+            addParents: targetFolderId
+        });
+    }
+
+    /**
+     * Delete the file from bin. The file must be within the bin folder, otherwise the badrequest exception will be thrown
+     * @param fileId 
+     * @returns 
+     */
+    public async deleteFileFromBin(
+        fileId: string,
+    ): GaxiosPromise<void> {
+        const result = await this.drive.files.get({
+            fileId: fileId,
+            fields: 'parents',
+        });
+        const binFolderId = result.data.parents[0]; //Should remove the bin folder id from the parents chain.
+        
+        const binFolderResult = await this.drive.files.get({
+            fileId: binFolderId,
+            fields: 'name, mimeType',
+        });
+        //The parent folder is not the bin folder ???
+        if(binFolderResult.data.name != "bin" || binFolderResult.data.mimeType != "application/vnd.google-apps.folder"){
+            throw BadRequestException
+        }
+
+        return await this.drive.files.delete({
+            fileId: fileId,
+        });
+    }
+ 
     public async addPermission(
         fileId,
         role,
@@ -111,7 +317,7 @@ export class GoogleDriveService {
         }
     }
 
-    public async listFiles(folderId) {
+    public async listFiles(folderId):Promise<drive_v3.Schema$File[]> {
         const result = await this.drive.files.list({
             q: `'${folderId}' in parents and trashed = false`,
         });
