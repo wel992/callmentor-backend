@@ -150,7 +150,9 @@ export class GoogleDriveService {
     ): Promise<any> {
         const result = await this.drive.files.get({
             fileId: fileId,
+            fields: 'exportLinks, name, mimeType, parents',
         });
+        //console.log(result.data)
         var exportMimeType = "";
         switch(result.data.mimeType){
             case "application/vnd.google-apps.document":
@@ -163,15 +165,18 @@ export class GoogleDriveService {
                 exportMimeType = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
                 break;
             default:
-                exportMimeType = "";
+                throw BadRequestException;
         }
-        if(exportMimeType == ""){
-            throw BadRequestException;
-        }
-        return await this.drive.files.export({
-            fileId: fileId,
-            mimeType: exportMimeType
-        });
+
+        //Use export links instead of export method in the API. The export API always returns empty byte array somehow.
+        return result.data.exportLinks[exportMimeType]
+        // if(exportMimeType == ""){
+        //     throw BadRequestException;
+        // }
+        // return await this.drive.files.export({
+        //     fileId: fileId,
+        //     mimeType: exportMimeType
+        // });
     }
 
     /**
@@ -223,18 +228,18 @@ export class GoogleDriveService {
         
         const binFolderResult = await this.drive.files.get({
             fileId: binFolderId,
-            fields: 'name, mimeType',
+            fields: 'name, mimeType, parents',
         });
         //The parent folder is not the bin folder ???
         if(binFolderResult.data.name != "bin" || binFolderResult.data.mimeType != "application/vnd.google-apps.folder"){
             throw BadRequestException
         }
 
-        // const file = result.data;
-        // file.parents = [binFolderId].concat(file.parents) 
+        const targetFolderId = binFolderResult.data.parents[0];
         return await this.drive.files.update({
             fileId: fileId,
-            removeParents: binFolderId
+            removeParents: binFolderId,
+            addParents: targetFolderId
         });
     }
 

@@ -169,6 +169,10 @@ export class OrderController {
         @CurrentUser() user: CurrentUserType,
         @Param('orderId', ParseIntPipe) orderId: number
     ) {
+        //Check if the order belongs to the user.
+        if(!this.orderService.hasAccessToOrder(orderId, user.id)){
+            throw UnauthorizedException;
+        }
         return await this.orderService.getOrderDetails(user, orderId);
     }
 
@@ -212,6 +216,10 @@ export class OrderController {
         @Body() body: Array<{ id: number }>,
         @Param('subFolderId') subFolderId?: string
     ) {
+        //Check if the order belongs to the user.
+        if(!this.orderService.hasAccessToOrder(orderId, user.id)){
+            throw UnauthorizedException;
+        }
         const order = await this.generalEntityService.get(user, 'Order', orderId, true);
 
         let targetFolderId = order.googleDriveFolderId;
@@ -245,6 +253,10 @@ export class OrderController {
         @Body() body: { name: string },
         @Param('subFolderId') subFolderId?: string
     ) {
+        //Check if the order belongs to the user.
+        if(!this.orderService.hasAccessToOrder(orderId, user.id)){
+            throw UnauthorizedException;
+        }
         const order = await this.generalEntityService.get(user, 'Order', orderId, true);
 
         let targetFolderId = order.googleDriveFolderId;
@@ -290,6 +302,10 @@ export class OrderController {
         @CurrentUser() user: CurrentUserType,
         @Param('orderId') orderId: number
     ) {
+        //Check if the order belongs to the user.
+        if(!this.orderService.hasAccessToOrder(orderId, user.id)){
+            throw UnauthorizedException;
+        }
         const order = await this.generalEntityService.get(user, 'Order', orderId, true);
         return await this.googleDriveService.listFiles(order.googleDriveFolderId);
     }
@@ -303,13 +319,17 @@ export class OrderController {
      * @returns 
      */
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
-    @Post('googleDriveFile/:orderId/:subFolderId?')
+    @Post('createGoogleDriveFile/:orderId/:subFolderId?')
     public async createGoogleDriveFile(
         @CurrentUser() user: CurrentUserType,
         @Param('orderId') orderId: number,
         @Body() body: { name: string, type: string },
         @Param('subFolderId') subFolderId?: string
     ) {
+        //Check if the order belongs to the user.
+        if(!this.orderService.hasAccessToOrder(orderId, user.id)){
+            throw UnauthorizedException;
+        }
         const order = await this.generalEntityService.get(user, 'Order', orderId, true);
 
         let targetFolderId = order.googleDriveFolderId;
@@ -344,6 +364,153 @@ export class OrderController {
             targetFolderId
         );
         
+        return { status: 'Done' };
+    }
+
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
+    @Post('renameGoogleDriveFile/:orderId')
+    public async renameGoogleDriveFile(
+        @CurrentUser() user: CurrentUserType,
+        @Param('orderId') orderId: number,
+        @Body() body: { fileId: string, newName: string},
+    ) {
+        //Check if the order belongs to the user.
+        if(!this.orderService.hasAccessToOrder(orderId, user.id)){
+            throw UnauthorizedException;
+        }
+
+        const order = await this.generalEntityService.get(user, 'Order', orderId, true);
+
+        let orderRootFolderId = order.googleDriveFolderId;
+
+        //Check if this file is at the subfolder of the orderRootFolder
+        if (
+            ! this.googleDriveService.ifIsChildren(order.googleDriveFolderId, body.fileId)
+        ) {
+            return BadRequestException;
+        }
+
+        const renameResult = await this.googleDriveService.renameFile(body.fileId, body.newName);
+        
+        return { status: 'Done' };
+    }
+
+    /**
+     * Used to download a docs, sheets or slides. 
+     * Returns a download Url for users to get the file with corresponding file type. 
+     * @param user 
+     * @param orderId 
+     * @param body 
+     * @returns 
+     */
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
+    @Post('downloadGoogleDriveFile/:orderId')
+    public async downloadGoogleDriveFile(
+        @CurrentUser() user: CurrentUserType,
+        @Param('orderId') orderId: number,
+        @Body() body: { fileId: string},
+    ) {
+        //Check if the order belongs to the user.
+        if(!this.orderService.hasAccessToOrder(orderId, user.id)){
+            throw UnauthorizedException;
+        }
+
+        const order = await this.generalEntityService.get(user, 'Order', orderId, true);
+
+        let orderRootFolderId = order.googleDriveFolderId;
+
+        //Check if this file is at the subfolder of the orderRootFolder
+        if (
+            ! this.googleDriveService.ifIsChildren(order.googleDriveFolderId, body.fileId)
+        ) {
+            return BadRequestException;
+        }
+
+        const downloadResult = await this.googleDriveService.downloadFile(body.fileId);
+        return { downloadUrl: downloadResult};
+    }
+
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
+    @Post('moveGoogleDriveFileToBin/:orderId')
+    public async moveGoogleDriveFileToBin(
+        @CurrentUser() user: CurrentUserType,
+        @Param('orderId') orderId: number,
+        @Body() body: { fileId: string},
+    ) {
+        //Check if the order belongs to the user.
+        if(!this.orderService.hasAccessToOrder(orderId, user.id)){
+            throw UnauthorizedException;
+        }
+
+        const order = await this.generalEntityService.get(user, 'Order', orderId, true);
+
+        let orderRootFolderId = order.googleDriveFolderId;
+
+        //Check if this file is at the subfolder of the orderRootFolder
+        if (
+            ! this.googleDriveService.ifIsChildren(order.googleDriveFolderId, body.fileId)
+        ) {
+            return BadRequestException;
+        }
+
+        await this.googleDriveService.moveFileToBin(body.fileId);
+        //Untested
+        return { status: 'Done' };
+    }
+
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
+    @Post('restoreGoogleDriveFileFromBin/:orderId')
+    public async restoreGoogleDriveFileFromBin(
+        @CurrentUser() user: CurrentUserType,
+        @Param('orderId') orderId: number,
+        @Body() body: { fileId: string},
+    ) {
+        //Check if the order belongs to the user.
+        if(!this.orderService.hasAccessToOrder(orderId, user.id)){
+            throw UnauthorizedException;
+        }
+
+        const order = await this.generalEntityService.get(user, 'Order', orderId, true);
+
+        let orderRootFolderId = order.googleDriveFolderId;
+
+        //Check if this file is at the subfolder of the orderRootFolder
+        if (
+            ! this.googleDriveService.ifIsChildren(order.googleDriveFolderId, body.fileId)
+        ) {
+            return BadRequestException;
+        }
+
+        this.googleDriveService.restoreFileFromBin(body.fileId);
+        //Untested
+        return { status: 'Done' };
+    }
+
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
+    @Post('deleteGoogleDriveFileFromBin/:orderId')
+    public async deleteGoogleDriveFileFromBin(
+        @CurrentUser() user: CurrentUserType,
+        @Param('orderId') orderId: number,
+        @Body() body: { fileId: string},
+    ) {
+        //Check if the order belongs to the user.
+        if(!this.orderService.hasAccessToOrder(orderId, user.id)){
+            throw UnauthorizedException;
+        }
+
+        const order = await this.generalEntityService.get(user, 'Order', orderId, true);
+
+        let orderRootFolderId = order.googleDriveFolderId;
+
+        //Check if this file is at the subfolder of the orderRootFolder
+        if (
+            ! this.googleDriveService.ifIsChildren(order.googleDriveFolderId, body.fileId)
+        ) {
+            return BadRequestException;
+        }
+
+        await this.googleDriveService.deleteFileFromBin(body.fileId);
+        //Untested
         return { status: 'Done' };
     }
 
