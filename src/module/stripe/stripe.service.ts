@@ -5,6 +5,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Mentor } from '@/entity/mentor.entity';
 import { Repository, ReturnDocument } from 'typeorm';
 import { CurrentUserType } from '@/decorators/currentUserType';
+import { User } from '@/entity/user.entity';
 
 @Injectable()
 export class StripeService {
@@ -72,6 +73,13 @@ export class StripeService {
                 transfers:{
                     requested:true
                 }
+            },
+            settings:{
+                payouts:{
+                    schedule:{
+                        interval: 'manual' // This turns off automatic payoff. Need to schedule payout manually by our scheduler.
+                    }
+                }
             }
         });
         //If account id is generated, write the record to the database
@@ -106,6 +114,10 @@ export class StripeService {
         return this.stripe.accounts.retrieve(mentorRec.stripeId)
     }
 
+    public async getStripeUserAccountByStripeId(stripeId: string){
+        return this.stripe.accounts.retrieve(stripeId)
+    }
+
     /**
      * Get a new account link for the user, when the previous one expired or lost
      */ 
@@ -131,11 +143,7 @@ export class StripeService {
     }
 
     /**
-     * Transfer the money to mentor's stripe account. The money will soon be deposited to the mentor.
-     * This method is supposed to be called to all mentors once a month.
-     * According to Strip's account info, the default payout frequency is daily, and the time delay is
-     * 7 days. We can change it by updating account's settings/payouts/schedule attributes.
-     * 
+     * Transfer the money to mentor's stripe account. The money will not be deposited to the mentor.
      * @param amount 
      * @param mentorId 
      * @returns 
@@ -153,5 +161,77 @@ export class StripeService {
             //The ID of a connected Stripe account
             destination: mentorRec.stripeId,
         });
+    }
+
+    /**
+     * Send all available balance of a user to the bank account using payout option.
+     * @param userId 
+     * @returns 
+     */
+    public async sendAllPayoutToMentor(userId) {
+        const mentorRec = await this.mentorRepo.findOne({where:{userId : userId}});
+        //The user is not a mentor???
+        if(!mentorRec || !mentorRec.stripeId){
+            throw BadRequestException
+        }
+
+        const balance = await this.stripe.balance.retrieve({stripeAccount: mentorRec.stripeId})
+        const availableBalance = balance.available[0].amount
+        if(availableBalance > 0){
+            await this.stripe.payouts.create({
+                amount: availableBalance,
+                //Note that each Stripe account has a currency attribute that we can query.
+                currency: 'cad',
+                //The ID of a connected Stripe account
+                destination: mentorRec.stripeId,
+                description: 'Callmentor monthly payouts.',
+            });
+        }
+        return;
+    }
+
+    /**
+     * Generate a ont-time express dashboard login link for a given user id.
+     * @param userId 
+     * @returns 
+     */
+    public async generateOneTimeDashboardLoginLinkFromUserId(userId:number):Promise<string> {
+        const mentorRec = await this.mentorRepo.findOne({where:{userId : userId}});
+        //The user is not a mentor???
+        if(!mentorRec || !mentorRec.stripeId){
+            throw BadRequestException
+        }
+        const accountLinkObj = await this.stripe.accounts.createLoginLink(mentorRec.stripeId)
+        return accountLinkObj.url;
+    }
+
+    /**
+     * Generate a ont-time express dashboard login link for a given Stripe account id.
+     * @param userId 
+     * @returns 
+     */
+    public async generateOneTimeDashboardLoginLinkFromStripeId(stripeId:string):Promise<string> {
+        const accountLinkObj = await this.stripe.accounts.createLoginLink(stripeId)
+        return accountLinkObj.url;
+    }
+
+
+    /**
+     * Untested. Create a refund with full amount back to the mentee, with the checkout seesion id attached.
+     * @param sessionId 
+     */
+    public async menteeRefund(sessionId:string){
+        const session =  await this.stripe.checkout.sessions.retrieve(sessionId,
+            {
+              expand: ['payment_intent.latest_charge'],
+            });
+        const payment_intent = session.payment_intent as Stripe.PaymentIntent;
+        const charge = payment_intent.latest_charge as Stripe.Charge;
+        return this.stripe.refunds.create({
+            amount: charge.amount,
+            charge: charge.id,
+            payment_intent: payment_intent.id,
+            reason: "requested_by_customer",
+        })
     }
 }
