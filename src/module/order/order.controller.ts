@@ -176,7 +176,7 @@ export class OrderController {
         if (!this.orderService.hasAccessToOrder(orderId, user.id)) {
             throw UnauthorizedException;
         }
-        return await this.orderService.getOrderDetails(user, orderId);
+        return await this.orderService.getOrderDetails(orderId);
     }
 
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
@@ -547,7 +547,7 @@ export class OrderController {
         @Param('orderId', ParseIntPipe) orderId: number
     ) {
         //First check if the user is the mentee of this order
-        const orderDetail = await this.orderService.getOrderDetails(user, orderId);
+        const orderDetail = await this.orderService.getOrderDetails(orderId);
         if (!orderDetail.order || orderDetail.order.mentee.userId != user.id) {
             throw UnauthorizedException;
         }
@@ -566,6 +566,10 @@ export class OrderController {
             notificationContentToMentor
         );
 
+        //Added. Refund to mentee:
+        await this.stripeService.menteeRefund(orderDetail.order.paymentSession);
+
+
         return { status: 'Done' };
     }
 
@@ -576,7 +580,7 @@ export class OrderController {
         @Param('orderId', ParseIntPipe) orderId: number
     ) {
         //First check if the user is the mentor of this order
-        const orderDetail = await this.orderService.getOrderDetails(user, orderId);
+        const orderDetail = await this.orderService.getOrderDetails(orderId);
         if (!orderDetail.order || orderDetail.order.mentor.userId != user.id) {
             throw UnauthorizedException;
         }
@@ -604,7 +608,7 @@ export class OrderController {
         @Param('orderId', ParseIntPipe) orderId: number
     ) {
         //First check if the user is the mentor of this order
-        const orderDetail = await this.orderService.getOrderDetails(user, orderId);
+        const orderDetail = await this.orderService.getOrderDetails(orderId);
         if (!orderDetail.order || orderDetail.order.mentor.userId != user.id) {
             throw UnauthorizedException;
         }

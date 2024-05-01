@@ -154,7 +154,7 @@ export class OrderService {
         return meeting;
     }
 
-    async getOrderDetails(currentUser: CurrentUserType, orderId: number) {
+    async getOrderDetails(orderId: number) {
         const order = await this.orderRepo.findOne({
             where: { id: orderId },
             relations: {
