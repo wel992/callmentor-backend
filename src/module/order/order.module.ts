@@ -16,7 +16,7 @@ import { OrderStatus } from '@/entity/orderStatus.entity';
 import { GeneralEntityModule } from '../generalEntity/generalEntity.module';
 import { RealtimeModule } from '../realtime/realtime.module';
 import { NotificationModule } from '../notification/notification.module';
-import { SchedulerModule } from '../scheduler/scheduler.module';
+// import { SchedulerModule } from '../scheduler/scheduler.module';
 import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
@@ -37,7 +37,7 @@ import { ScheduleModule } from '@nestjs/schedule';
         GeneralEntityModule,
         RealtimeModule,
         NotificationModule,
-        SchedulerModule,
+        // SchedulerModule,
         ScheduleModule
     ],
     controllers: [OrderController],

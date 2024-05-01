@@ -26,7 +26,7 @@ import { ObjectLiteral } from 'typeorm';
 import { RealtimeService } from '../realtime/realtime.service';
 import { NotificationService } from '../notification/notification.service';
 import { SchedulerRegistry, Cron } from '@nestjs/schedule';
-import { SchedulerService } from '../scheduler/scheduler.service';
+// import { SchedulerService } from '../scheduler/scheduler.service';
 
 @Controller('order')
 export class OrderController {
@@ -40,7 +40,7 @@ export class OrderController {
         private readonly realtimeService: RealtimeService,
         private readonly notificationService: NotificationService,
         private readonly schedulerRegistry: SchedulerRegistry,
-        private readonly schedulerService: SchedulerService
+        // private readonly schedulerService: SchedulerService
     ) {}
 
     @Post('/cart')

@@ -18,7 +18,7 @@ import { OrderModule } from '../order/order.module';
         NotificationModule,
         MeetingModule,
         StripeModule,
-        OrderModule
+        OrderModule,
     ],
     providers: [SchedulerService],
     exports: [SchedulerService],
