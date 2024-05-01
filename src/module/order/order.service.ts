@@ -1,7 +1,7 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import { Mentor } from '@/entity/mentor.entity';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository } from 'typeorm';
+import { In, Repository, MoreThanOrEqual } from 'typeorm';
 import Timeslot from '@/entity/timeslot.entity';
 import { Service } from '@/entity/service.entity';
 import { CartItemDto, OrderRequest } from './dto/cart.dto';
@@ -34,14 +34,19 @@ export class OrderService {
         private readonly orderStatusRepo: Repository<OrderStatus>
     ) {}
 
-    async generateCart(cart: number[]): Promise<CartItemDto[]> {
+    async generateCart(body: { from: string; cart: number[] }): Promise<CartItemDto[]> {
+        const { from, cart } = body;
         const allServices = await this.serviceRepo.find({
             relations: {
                 serviceType: true,
                 files: true,
+                timeslotsAvailable: true,
             },
             where: {
                 id: In(cart),
+                timeslotsAvailable: {
+                    start: MoreThanOrEqual(new Date(from)),
+                },
             },
         });
 
@@ -149,7 +154,7 @@ export class OrderService {
         return meeting;
     }
 
-    async getOrderDetails(currentUser: CurrentUserType, orderId: number) {
+    async getOrderDetails(orderId: number) {
         const order = await this.orderRepo.findOne({
             where: { id: orderId },
             relations: {
@@ -313,6 +318,22 @@ export class OrderService {
         meeting = await this.meetingRepo.save(meeting);
         await this.timeslotSplit(newTimeslot, meeting.start, meeting.end);
         return meeting;
+    }
+
+    async hasAccessToOrder(orderId: number, userId: number):Promise<boolean> {
+        const order = await this.orderRepo.findOne({
+            where: { id: orderId },
+            relations: {
+                mentee: { user: true },
+                mentor: { user: true },
+            },
+        });
+        if (order.mentee.user.id == userId || order.mentor.user.id == userId){
+            return true;
+        }
+        else{
+            return false;
+        }
     }
 
     private getStartEnd(duration, start: string) {

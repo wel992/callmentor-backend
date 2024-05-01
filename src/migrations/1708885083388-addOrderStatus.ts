@@ -9,10 +9,11 @@ export class AddOrderStatus1708885083388 implements MigrationInterface {
         await queryRunner.query(`ALTER TABLE "order" ADD "paymentSession" nvarchar(255)`);
         await queryRunner.query(`insert into order_status (name) values ('Unpaid')`);
         await queryRunner.query(`insert into order_status (name) values ('Upcoming')`);
-        await queryRunner.query(`insert into order_status (name) values ('Completed')`);
+        await queryRunner.query(`insert into order_status (name) values ('Ended')`);
         await queryRunner.query(`insert into order_status (name) values ('Cancelled')`);
         await queryRunner.query(`insert into order_status (name) values ('Pending Approval')`);
         await queryRunner.query(`insert into order_status (name) values ('Rejected')`);
+        await queryRunner.query(`insert into order_status (name) values ('Completed')`);
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {
