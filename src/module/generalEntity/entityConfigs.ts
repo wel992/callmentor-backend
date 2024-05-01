@@ -207,8 +207,8 @@ export const entityConfigs = {
     },
     ServiceType: {
         paginateConfig: {
-            sortableColumns: ['id', 'name'],
-            defaultSortBy: [['name', 'ASC']],
+            sortableColumns: ['id', 'name', 'order'],
+            defaultSortBy: [['order', 'ASC']],
             searchableColumns: ['name'],
         },
         reportableColumns: ['name', 'workflowConfig'],
