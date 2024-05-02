@@ -568,7 +568,7 @@ export class OrderController {
 
         //Added. Refund to mentee:
         await this.stripeService.menteeRefund(orderDetail.order.paymentSession);
-
+        // Write to mentee regarding the refund.
 
         return { status: 'Done' };
     }

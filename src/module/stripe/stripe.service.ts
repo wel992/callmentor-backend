@@ -94,8 +94,8 @@ export class StripeService {
         const accountLinkRes = await this.stripe.accountLinks.create({
             account: createResult.id,
             type: 'account_onboarding',
-            return_url: 'http://localhost:3000/stripe/callback', //REMEMBER TO CHANGE IT!!!!!!!!
-            refresh_url: 'http://localhost:3000/stripe/refresh', //REMEMBER TO CHANGE IT!!!!!!!!
+            return_url: envConfigObj().general.host + '/stripe/callback', //REMEMBER TO CHANGE IT!!!!!!!!
+            refresh_url: envConfigObj().general.host + '/stripe/refresh', //REMEMBER TO CHANGE IT!!!!!!!!
         });
 
         if(!accountLinkRes.url){
@@ -131,8 +131,8 @@ export class StripeService {
         const accountLinkRes = await this.stripe.accountLinks.create({
             account: mentorRec.stripeId,
             type: 'account_onboarding',
-            return_url: 'http://localhost:3000/stripe/callback', //REMEMBER TO CHANGE IT!!!!!!!!
-            refresh_url: 'http://localhost:3000/stripe/refresh', //REMEMBER TO CHANGE IT!!!!!!!!
+            return_url: envConfigObj().general.host + '/stripe/callback', //REMEMBER TO CHANGE IT!!!!!!!!
+            refresh_url: envConfigObj().general.host + '/stripe/refresh', //REMEMBER TO CHANGE IT!!!!!!!!
         });
 
         if(!accountLinkRes.url){
@@ -230,7 +230,7 @@ export class StripeService {
         return this.stripe.refunds.create({
             amount: charge.amount,
             charge: charge.id,
-            payment_intent: payment_intent.id,
+            //payment_intent: payment_intent.id,
             reason: "requested_by_customer",
         })
     }
