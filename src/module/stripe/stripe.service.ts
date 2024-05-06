@@ -220,7 +220,10 @@ export class StripeService {
      * Untested. Create a refund with full amount back to the mentee, with the checkout seesion id attached.
      * @param sessionId 
      */
-    public async menteeRefund(sessionId:string){
+    public async menteeRefund(sessionId:string, refundRatio:number = 1){
+        if(refundRatio > 1 || refundRatio <= 0){
+            throw BadRequestException;
+        }
         const session =  await this.stripe.checkout.sessions.retrieve(sessionId,
             {
               expand: ['payment_intent.latest_charge'],
@@ -228,7 +231,7 @@ export class StripeService {
         const payment_intent = session.payment_intent as Stripe.PaymentIntent;
         const charge = payment_intent.latest_charge as Stripe.Charge;
         return this.stripe.refunds.create({
-            amount: charge.amount,
+            amount: charge.amount * refundRatio,
             charge: charge.id,
             //payment_intent: payment_intent.id,
             reason: "requested_by_customer",

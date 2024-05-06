@@ -12,6 +12,8 @@ import { Order } from '@/entity/order.entity';
 import { Report } from '@/entity/report.entity';
 import { OrderService } from '../order/order.service';
 import { now } from 'moment';
+import { MeetingStatus } from '@/entity/meetingStatus.entity';
+import { Meeting } from '@/entity/meeting.entity';
 
 @Injectable()
 export class SchedulerService {
@@ -31,6 +33,10 @@ export class SchedulerService {
         private readonly orderRepo: Repository<Order>,
         @InjectRepository(Report)
         private readonly reportRepo: Repository<Report>,
+        @InjectRepository(Meeting)
+        private readonly meetingRepo: Repository<Meeting>,
+        @InjectRepository(MeetingStatus)
+        private readonly meetingStatusRepo: Repository<MeetingStatus>,
     ) {}
 
     //For testing only.
@@ -57,7 +63,15 @@ export class SchedulerService {
     //At 0 and 30 minutes past the hour
     @Cron('0 */30 * * * *')
     async scanAndSendMeetingReminder() {
-        const meetings = await this.meetingSerivce.getAllMeetingsToBeReminded();
+        //const meetings = await this.meetingSerivce.getAllMeetingsToBeReminded();
+        const queryStartTime = new Date();
+        const queryEndTime = new Date();
+        queryStartTime.setMinutes( queryStartTime.getMinutes() + 25);
+        queryEndTime.setMinutes( queryEndTime.getMinutes() + 35);
+        const meetings = await this.meetingRepo.find({
+            relations:{order: {mentor: {user: true}, mentee: {user: true}}}, 
+            where:{start: Between(queryStartTime, queryEndTime)}
+        });
         this.logger.log('Start executing 30 minutes meeting reminder job...');
         meetings.forEach(meeting => {
             const mentorUser = meeting.order.mentor.user;
@@ -103,10 +117,172 @@ export class SchedulerService {
         this.logger.log('Executed 30 minutes meeting reminder job.');
     }
 
+     //At 0 and 30 minutes past the hour
+     //Automatically reject meeting rescheduling request, if the original start time, or the new requested start time, is no more than 12 hours left.
+     @Cron('0 */30 * * * *')
+     async scanAndRejectMeetingReschedulingRequest() {
+        this.logger.log('Started 30 minutes scan and reject meeting rescheduling request job.');
+        //const meetings = await this.meetingSerivce.getAllMeetingsRescheduledRequestsToBeRejected();
+        const nowTime = new Date();
+        const queryStartTime = new Date();
+        queryStartTime.setHours( queryStartTime.getHours() + 12);
+        const meetings = await this.meetingRepo.find({
+            relations:{order: {mentor: {user: true}, mentee: {user: true}}, meetingStatus: true}, 
+            where:[{start: Between(nowTime, queryStartTime)}, {rescheduledStart: Between(nowTime, queryStartTime)}]
+        });
+        meetings.forEach(async meeting => {
+            if(meeting.meetingStatus.name == "Rescheduling"){
+                await this.orderServices.rejectRescheduledMeeting(meeting);
+                //Let both mentee and mentor know that the rescheduling request has been automatically rejected
+                const notificationContent =
+                    'A meeting reschedule request has been automatically rejected by Callmentor, as the request has not yet been accepted or rejected by the mentor, 12 hours before the original or proposed rescheduled meeting starting time. The meeting starting time has been set to the original time.';
+                this.realtimeService.publishNotificationToUserViaSocket(
+                    meeting.order.mentee.userId,
+                    notificationContent
+                );
+                this.notificationService.writeNotification(
+                    meeting.order.mentee.userId,
+                    meeting.order.mentee.user.email,
+                    notificationContent
+                );
+                this.realtimeService.publishNotificationToUserViaSocket(
+                    meeting.order.mentor.userId,
+                    notificationContent
+                );
+                this.notificationService.writeNotification(
+                    meeting.order.mentor.userId,
+                    meeting.order.mentor.user.email,
+                    notificationContent
+                );
+            }
+        });
+        this.logger.log('Executed 30 minutes scan and reject meeting rescheduling request job.');
+     }
+
+     //At 0 and 30 minutes past the hour
+     //Automatically cancel the order if the mentor has not accept the order 12 hours before the first meeting starts.
+     //Issue full refund to the mentee.
+    @Cron('0 */30 * * * *')
+    async scanAndCancelOrderIfNotApproved() {
+        this.logger.log('Started 30 minutes scan and cancel not approved orders job.');
+
+        const halfDayLater = new Date();
+        halfDayLater.setHours(halfDayLater.getHours() + 12);
+
+        const includedMeetingStatus = await this.meetingStatusRepo.find({
+            where:{
+                name: In(["Upcoming", "Rescheduling"])
+            },
+        });
+        const includedMeetingStatusId = includedMeetingStatus.map((element) => element.id);
+        const meetingsNotEnded = await this.meetingRepo.find({
+            where:{
+                meetingStatusId: In(includedMeetingStatusId),
+                start: LessThan(halfDayLater)
+            }
+        });
+        var ordersIdToBeExamine = new Set(meetingsNotEnded.map((meeting) => meeting.orderId)); //Remove duplicates
+        const ordersToBeExamine = await this.orderRepo.find({
+            where:{
+                id: In(Array.from(ordersIdToBeExamine))
+            },
+            relations:{
+                meeting: true,
+                orderStatus: true,
+                mentee: { user: true }, 
+                mentor: { user: true }
+            }
+        });
+        ordersToBeExamine.forEach(order => {
+            if(this.orderServices.getFirstMeetingStartTimeFromOrder(order) < halfDayLater && order.orderStatus.name == "Pending Approval"){
+                //Cancel, 
+                this.orderServices.cancelOrder(order, order.meeting);
+                //full refund
+                this.stripeServices.menteeRefund(order.paymentSession);
+                //Notify mentor and mentee
+                const notificationContent =
+                    'An order has been automatically cancelled by Callmentor. The initial arranged meeting is just 12 hours away, but the mentor has not given their approval.';
+                this.realtimeService.publishNotificationToUserViaSocket(
+                    order.mentee.userId,
+                    notificationContent
+                );
+                this.notificationService.writeNotification(
+                    order.mentee.userId,
+                    order.mentee.user.email,
+                    notificationContent
+                );
+                this.realtimeService.publishNotificationToUserViaSocket(
+                    order.mentor.userId,
+                    notificationContent
+                );
+                this.notificationService.writeNotification(
+                    order.mentor.userId,
+                    order.mentor.user.email,
+                    notificationContent
+                );
+            }
+        });
+        this.logger.log('Executed 30 minutes scan and cancel not approved orders job.');
+    }
+
+    //At 0 and 30 minutes past the hour
+    //Notify the mentor if the first meeting is 24 hours ahead, but the mentor has not approve the order yet.
+    @Cron('0 */30 * * * *')
+    async scanAndNotifyMentorOrder24HoursBeforeIfNotApproved() {
+        this.logger.log('Started 30 minutes scan and remind mentor to approved orders before 24 hours job.');
+        const halfDayLater = new Date();
+        halfDayLater.setHours(halfDayLater.getHours() + 24);
+
+        const includedMeetingStatus = await this.meetingStatusRepo.find({
+            where:{
+                name: In(["Upcoming", "Rescheduling"])
+            },
+        });
+        const includedMeetingStatusId = includedMeetingStatus.map((element) => element.id);
+        const meetingsNotEnded = await this.meetingRepo.find({
+            where:{
+                meetingStatusId: In(includedMeetingStatusId),
+                start: LessThan(halfDayLater)
+            }
+        });
+        var ordersIdToBeExamine = new Set(meetingsNotEnded.map((meeting) => meeting.orderId)); //Remove duplicates
+        const ordersToBeExamine = await this.orderRepo.find({
+            where:{
+                id: In(Array.from(ordersIdToBeExamine))
+            },
+            relations:{
+                meeting: true,
+                orderStatus: true,
+                mentee: { user: true }, 
+                mentor: { user: true }
+            }
+        });
+        ordersToBeExamine.forEach(order => {
+            if(this.orderServices.getFirstMeetingStartTimeFromOrder(order) < halfDayLater && order.orderStatus.name == "Pending Approval"){
+                //Notify mentor
+                const notificationContent =
+                    'There is an order pending approval. It is only 24 hours away from the first meeting of that order. Please review the order and approve it. Otherwise the order will be automatically cancelled at 12 hours before the start of the first scheduled meeting.';
+                this.realtimeService.publishNotificationToUserViaSocket(
+                    order.mentor.userId,
+                    notificationContent
+                );
+                this.notificationService.writeNotification(
+                    order.mentor.userId,
+                    order.mentor.user.email,
+                    notificationContent
+                );
+            }
+        });
+        this.logger.log('Executed 30 minutes scan and remind mentor to approved orders before 24 hours job.');
+    }
+
     //Run Daily at 00:00 UTC
     //Only soft delete time slots ending between now and 24 hours ago, in case more and more tasks to do.
     @Cron('0 0 0 * * *')
     async softDeleteOldTimeSlot() {
+        this.logger.log(
+            'Started soft delete old time slots job.'
+        );
         const now = new Date();
         const oneDayAgo = new Date();
         oneDayAgo.setDate(oneDayAgo.getDate() - 1);
@@ -130,7 +306,6 @@ export class SchedulerService {
     //At 0 and 30 minutes past the hour
     @Cron('0 */30 * * * *')
     async scanAndMarkOrderAsEnded() {
-        this.logger.log('------------------------------------------');
         this.logger.log('Started 30 minutes order ended scan job.');
         const nowTime = new Date();
         const allOrders = await this.orderRepo.find({where:{orderStatusId: In([2, 5])}}) //Upcoming, Pending Approval
@@ -152,7 +327,6 @@ export class SchedulerService {
             }
         });
         this.logger.log('Executed 30 minutes order ended scan job.');
-        this.logger.log('------------------------------------------');
     }
 
 
@@ -161,7 +335,6 @@ export class SchedulerService {
     //Transfer money to mentor's Stripe accounts -- without setting up any payouts.
     @Cron('0 0 0 * * *')
     async dailyTransferMoneyForMentor() {
-        this.logger.log('------------------------------------------');
         this.logger.log('Started daily money transfer job...');
         const allEndedOrders = await this.orderRepo.find({where:{orderStatusId: In([3])}}) //Find orders with Ended status
         var dateOffset = (24*60*60*1000) * 3; //3 days
@@ -174,17 +347,16 @@ export class SchedulerService {
                 //If there is no report or the report status is resolved.
                 if(!report || report.reportStatusId == 2){
                     //Issue the transfer
-                    await this.stripeServices.sendMoneyToMentor(order.totalPrice * 0.8, order.mentorId); //Send 80% of the total price to mentor
+                    await this.stripeServices.sendMoneyToMentor(order.totalPrice, order.mentorId); //Send 80% of the total price to mentor
                     //Mark this order from Ended to Completed
                     order.orderStatusId = 7 //completed
                     this.orderRepo.save(order);
-                    this.logger.log('Sent ' + order.totalPrice * 0.8 + '$ to mentor: ' + order.mentorId + '.');
+                    this.logger.log('Sent ' + order.totalPrice + '$ to mentor: ' + order.mentorId + '.');
                     this.logger.log('Order No.' + order.id + ' has ended.');
                 }
             }
         });
         this.logger.log('Executed daily money transfer job.');
-        this.logger.log('------------------------------------------');
     }
 
 
@@ -192,7 +364,6 @@ export class SchedulerService {
     //Create payouts to send money from mentor's Stripe accounts to their bank accounts.
     @Cron('0 0 0 28 * *')
     async monthlyPayoutsForMentor() {
-        this.logger.log('------------------------------------------');
         this.logger.log('Started monthly payout job.');
         
         const allMentors = await this.mentorRepo.find({
@@ -206,6 +377,5 @@ export class SchedulerService {
             this.notificationService.writeNotification(mentor.userId, mentor.user.email, emailContent);
         });
         this.logger.log('Executed monthly payout job.');
-        this.logger.log('------------------------------------------');
     }
 }

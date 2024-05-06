@@ -536,7 +536,7 @@ export class OrderController {
         }
 
         await this.googleDriveService.deleteFileFromBin(body.fileId);
-        //Untested
+
         return { status: 'Done' };
     }
 
@@ -546,29 +546,86 @@ export class OrderController {
         @CurrentUser() user: CurrentUserType,
         @Param('orderId', ParseIntPipe) orderId: number
     ) {
-        //First check if the user is the mentee of this order
         const orderDetail = await this.orderService.getOrderDetails(orderId);
-        if (!orderDetail.order || orderDetail.order.mentee.userId != user.id) {
+        //Check if the order belongs to the user.
+        if (!this.orderService.hasAccessToOrder(orderId, user.id)) {
             throw UnauthorizedException;
         }
-        this.orderService.cancelOrder(orderDetail.order, orderDetail.meetings);
-        //Notify the mentor about this bad news via websocket and email.
+
+        //Check if the first meeting is 12 hours ahead:
+        const now = new Date();
+        now.setHours( now.getHours() + 12);
+        const startTimeOfFirstMeeting = this.orderService.getFirstMeetingStartTimeFromOrder(orderDetail.order);
+
+        //Checkout whether the mentor or mentee cancel the order.
+        var isMentor = true;
+        if(orderDetail.order.mentee.userId == user.id){
+            isMentor = false;
+        }
+
+        var refundRatio = 1;
+        var mentorTransferRatio = 0;
+
+        const statusCannotCancel = ["Unpaid", "Ended", "Cancelled", "Rejected" , "Completed"]
+        if(statusCannotCancel.includes(orderDetail.order.orderStatus.name)){
+            throw new BadRequestException('You can only cancel an order when it is pending approval or upcoming.');
+        }
+
+        if(orderDetail.order.orderStatus.name == "Pending Approval"){
+            //FullRefund
+            refundRatio = 1;
+        }
+
+        if(orderDetail.order.orderStatus.name == "Upcoming"){
+            if(now < startTimeOfFirstMeeting){
+                //FullRefund
+                refundRatio = 1;
+            }
+            else{
+                if(isMentor){
+                    //Mentor cannot cancel order within 12 hours
+                    throw new BadRequestException('A mentor cannot cancel an order when the first meeting starts within 12 hours.');
+                }
+                else{
+                    //Partial Refund
+                    refundRatio = 0.6667;
+                    mentorTransferRatio = 1 - refundRatio;
+                }
+            }
+        }
+        
+        //Notify the mentor and mentee about this bad news via websocket and email.
         //Need to rephrase here.
-        const notificationContentToMentor =
-            'One of your mentees has just cancelled an order with you.';
+        const notificationContent =
+            'An order has just been canceled.';
         this.realtimeService.publishNotificationToUserViaSocket(
             orderDetail.order.mentor.userId,
-            notificationContentToMentor
+            notificationContent
         );
         this.notificationService.writeNotification(
             user.id,
             orderDetail.order.mentor.user.email,
-            notificationContentToMentor
+            notificationContent
+        );
+        this.realtimeService.publishNotificationToUserViaSocket(
+            orderDetail.order.mentee.userId,
+            notificationContent
+        );
+        this.notificationService.writeNotification(
+            user.id,
+            orderDetail.order.mentee.user.email,
+            notificationContent
         );
 
-        //Added. Refund to mentee:
-        await this.stripeService.menteeRefund(orderDetail.order.paymentSession);
-        // Write to mentee regarding the refund.
+        this.orderService.cancelOrder(orderDetail.order, orderDetail.meetings);
+        //Refund to mentee:
+        await this.stripeService.menteeRefund(orderDetail.order.paymentSession, refundRatio);
+        // Transfer 1/3 to mentor
+        if(mentorTransferRatio != 0){
+            await this.stripeService.sendMoneyToMentor(orderDetail.order.totalPrice * mentorTransferRatio, orderDetail.order.mentor.userId);
+        }
+        
+        // Write to mentee and mentor regarding the refund.
 
         return { status: 'Done' };
     }
@@ -584,6 +641,11 @@ export class OrderController {
         if (!orderDetail.order || orderDetail.order.mentor.userId != user.id) {
             throw UnauthorizedException;
         }
+
+        if(orderDetail.order.orderStatus.name != "Pending Approval"){
+            throw new BadRequestException("This order is not pending approval. You cannot approve this order.");
+        }
+
         this.orderService.approveOrder(orderDetail.order, orderDetail.meetings);
         //Notify the mentee about this good news via websocket and email.
         //Need to rephrase here.
@@ -612,10 +674,15 @@ export class OrderController {
         if (!orderDetail.order || orderDetail.order.mentor.userId != user.id) {
             throw UnauthorizedException;
         }
+
+        if(orderDetail.order.orderStatus.name != "Pending Approval"){
+            throw new BadRequestException("This order is not pending approval. If you want to cancel this order, please use cancel order button.");
+        }
+
         this.orderService.rejectOrder(orderDetail.order, orderDetail.meetings);
         //Notify the mentee about this bad news via websocket and email.
         //Need to rephrase here.
-        const notificationContentToMentee = 'Your mentor has just rejected your order!';
+        const notificationContentToMentee = 'Your mentor has just rejected your order. You will get fully refund.';
         this.realtimeService.publishNotificationToUserViaSocket(
             orderDetail.order.mentee.userId,
             notificationContentToMentee
@@ -625,6 +692,9 @@ export class OrderController {
             orderDetail.order.mentee.user.email,
             notificationContentToMentee
         );
+
+        //Full refund to mentee:
+        await this.stripeService.menteeRefund(orderDetail.order.paymentSession);
 
         return { status: 'Done' };
     }
@@ -643,16 +713,24 @@ export class OrderController {
             throw BadRequestException;
         }
 
-        //Check if the user is the mentor or mentee of this order
+        //Check if the user is the mentee of this order
         const meetingDetail = await this.orderService.getMeetingDetails(
             meetingPayload.meetingId
         );
-        if (
-            !meetingDetail.order ||
-            (meetingDetail.order.mentor.userId != user.id &&
-                meetingDetail.order.mentee.userId != user.id)
-        ) {
-            throw UnauthorizedException;
+        if (!meetingDetail.order || meetingDetail.order.mentee.userId != user.id) 
+        {
+            throw new BadRequestException("The user is not the mentee of this meeting.");
+        }
+
+        //Check if this meeting has already been rescheduled.
+        if(meetingDetail.rescheduledStart){
+            throw new BadRequestException("You can only reschedule the meeting once.");
+        }
+
+        const now = new Date();
+        now.setHours(now.getHours() + 12); //12 hours later
+        if(meetingDetail.start >= now ){
+            throw new BadRequestException("You can only reschedule the meeting at least 12 hours before the meeting starts.");
         }
 
         const meeting = await this.orderService.rescheduleMeeting(
@@ -663,34 +741,111 @@ export class OrderController {
 
         //Update ZOOM session?
 
-        //Notify the mentee about this bad news via websocket and email.
-        //Need to rephrase here.
-        //Mentor reschedule the meeting
-        if (meetingDetail.order.mentor.userId == user.id) {
-            const notificationContentToMentee =
-                'Your mentor has just reschedule a meeting with you!';
-            this.realtimeService.publishNotificationToUserViaSocket(
-                meetingDetail.order.mentee.userId,
-                notificationContentToMentee
-            );
-            this.notificationService.writeNotification(
-                user.id,
-                meetingDetail.order.mentee.user.email,
-                notificationContentToMentee
-            );
-        } else {
-            const notificationContentToMentor =
-                'Your mentee has just reschedule a meeting with you!';
-            this.realtimeService.publishNotificationToUserViaSocket(
-                meetingDetail.order.mentor.userId,
-                notificationContentToMentor
-            );
-            this.notificationService.writeNotification(
-                user.id,
-                meetingDetail.order.mentor.user.email,
-                notificationContentToMentor
-            );
+        //Notify the mentor about this bad news via websocket and email.
+        const notificationContentToMentor =
+            'Your mentee has just requested a meeting reschedule with you! Please login to Callmentor to accept or reject the new proposed time. Callmentor will automatically reject the new time, if either the original meeting starting time or the proposed meeting starting time, is no more than 12 hours away.';
+        this.realtimeService.publishNotificationToUserViaSocket(
+            meetingDetail.order.mentor.userId,
+            notificationContentToMentor
+        );
+        this.notificationService.writeNotification(
+            user.id,
+            meetingDetail.order.mentor.user.email,
+            notificationContentToMentor
+        );
+
+        return meeting;
+    }
+
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
+    @Post('/acceptRescheduledMeeting')
+    public async acceptRescheduledMeeting(
+        @CurrentUser() user: CurrentUserType,
+        @Body() meetingId: number
+    ) {
+        //Check if the user is the mentor of this order
+        const meetingDetail = await this.orderService.getMeetingDetails(
+            meetingId
+        );
+        if (!meetingDetail.order || meetingDetail.order.mentor.userId != user.id) 
+        {
+            throw new BadRequestException("The user is not the mentor of this meeting.");
         }
+
+        //Check if there is a reschedule request
+        if(!meetingDetail.rescheduledStart || meetingDetail.meetingStatus.name != "Rescheduling"){
+            throw new BadRequestException("You can only accept a new meeting time when the meeting has a rescheduled request.");
+        }
+
+        const now = new Date();
+        now.setHours(now.getHours() + 12); //12 hours later
+        if(meetingDetail.rescheduledStart > meetingDetail.start){
+            if(meetingDetail.start >= now ){
+                throw new BadRequestException("There are no more then 12 hours left before the old meeting time. The new time has been automatically rejected.");
+            }
+        }
+        else{
+            if(meetingDetail.rescheduledStart >= now ){
+                throw new BadRequestException("There are no more then 12 hours left before the pending rescheduled meeting time. The new time has been automatically rejected.");
+            }
+        }
+        
+        const meeting = await this.orderService.acceptRescheduledMeeting(
+            meetingDetail
+        );
+
+        //Let mentee know about the approved changes
+        const notificationContentToMentee =
+                'Your mentor has just approved the new rescheduled time with you! The meeting starting time has been set to your newer proposed time.';
+        this.realtimeService.publishNotificationToUserViaSocket(
+            meetingDetail.order.mentee.userId,
+            notificationContentToMentee
+        );
+        this.notificationService.writeNotification(
+            user.id,
+            meetingDetail.order.mentee.user.email,
+            notificationContentToMentee
+        );
+
+        return meeting;
+    }
+
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
+    @Post('/rejectRescheduledMeeting')
+    public async rejectRescheduledMeeting(
+        @CurrentUser() user: CurrentUserType,
+        @Body() meetingId: number
+    ) {
+        //Check if the user is the mentor of this order
+        const meetingDetail = await this.orderService.getMeetingDetails(
+            meetingId
+        );
+        if (!meetingDetail.order || meetingDetail.order.mentor.userId != user.id) 
+        {
+            throw new BadRequestException("The user is not the mentor of this meeting.");
+        }
+
+        //Check if there is a reschedule request
+        if(!meetingDetail.rescheduledStart || meetingDetail.meetingStatus.name != "Rescheduling"){
+            throw new BadRequestException("You can only reject a new meeting time when the meeting has a rescheduled request.");
+        }
+
+        const meeting = await this.orderService.rejectRescheduledMeeting(
+            meetingDetail
+        );
+
+        //Let mentee know about the approved changes
+        const notificationContentToMentee =
+                'Your mentor has just rejected the new rescheduled time with you! The meeting starting time has been set to the original time.';
+        this.realtimeService.publishNotificationToUserViaSocket(
+            meetingDetail.order.mentee.userId,
+            notificationContentToMentee
+        );
+        this.notificationService.writeNotification(
+            user.id,
+            meetingDetail.order.mentee.user.email,
+            notificationContentToMentee
+        );
 
         return meeting;
     }

@@ -61,4 +61,10 @@ export class Meeting {
 
     @DeleteDateColumn({ default: null })
     deletedAt?: Date;
+
+    @Column({ default: null })
+    rescheduledStart: Date;
+
+    @Column({ default: null })
+    rescheduledEnd: Date;
 }
