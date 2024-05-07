@@ -64,6 +64,14 @@ export const envConfigObj = (): Configurations => ({
     stripe: {
         secret: process.env.STRIPE_SECRET,
     },
+    googleSSO: {
+        clientId: process.env.GOOGLE_CLIENT_ID,
+        secret: process.env.GOOGLE_SECRET
+    },
+    linkedInSSO: {
+        clientId: process.env.LINKEDIN_CLIENT_ID,
+        secret: process.env.LINKEDIN_SECRET
+    },
 });
 
 /**
@@ -82,6 +90,8 @@ export interface Configurations {
     google?: GoogleOptions;
     azureStorage?: AzureStorageOptions;
     stripe?: StripeOptions;
+    googleSSO?: SSOOptions;
+    linkedInSSO?:SSOOptions;
 }
 
 export interface GeneralOptions {
@@ -104,5 +114,10 @@ export interface GoogleOptions {
 }
 
 export interface StripeOptions {
+    secret?: string;
+}
+
+export interface SSOOptions {
+    clientId?: string;
     secret?: string;
 }

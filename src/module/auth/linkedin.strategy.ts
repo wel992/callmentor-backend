@@ -3,6 +3,7 @@ import { Strategy, VerifyCallback } from 'passport-linkedin-oauth2';
 import { config } from 'dotenv';
 
 import { Injectable } from '@nestjs/common';
+import { envConfigObj } from '@/config';
 
 config();
 
@@ -11,9 +12,9 @@ export class LinkedinStrategy extends PassportStrategy(Strategy, 'linkedin') {
 
   constructor() {
     super({
-      clientID: process.env.LINKEDIN_CLIENT_ID,
-      clientSecret: process.env.LINKEDIN_SECRET,
-      callbackURL: 'http://localhost:3000/auth/linkedin/callback',
+      clientID: envConfigObj().linkedInSSO.clientId,
+      clientSecret: envConfigObj().linkedInSSO.secret,
+      callbackURL: envConfigObj().general.host + '/auth/linkedin/callback',
       scope: ['profile', 'email', 'openid'],
     });
   }
