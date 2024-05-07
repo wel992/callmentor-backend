@@ -14,6 +14,8 @@ import { MeetingStatus } from '@/entity/meetingStatus.entity';
 import { ZoomMeeting } from '@/entity/zoomMeeting.entity';
 import { OrderStatus } from '@/entity/orderStatus.entity';
 import { File } from '@/entity/file.entity';
+import { promises } from 'dns';
+import { start } from 'repl';
 
 @Injectable()
 export class OrderService {
@@ -160,6 +162,8 @@ export class OrderService {
             relations: {
                 mentee: { user: true },
                 mentor: { user: true },
+                orderStatus: true,
+                meeting: {meetingStatus:true}
             },
         });
         // if (order.userId !== currentUser.id) {
@@ -186,6 +190,7 @@ export class OrderService {
             where: { id: meetingId },
             relations: {
                 order: { mentee: { user: true }, mentor: { user: true } },
+                meetingStatus: true
             },
         });
         return meeting;
@@ -313,10 +318,39 @@ export class OrderService {
         });
         const startDate = new Date(newStart);
         const millDuration = meeting.end.getTime() - meeting.start.getTime();
-        meeting.start = startDate;
-        meeting.end = new Date(startDate.getTime() + millDuration);
+        meeting.rescheduledStart = startDate;
+        meeting.rescheduledEnd = new Date(startDate.getTime() + millDuration);
+        meeting.meetingStatus = await this.meetingStatusRepo.findOne({
+            where: {
+                name: "Rescheduling"
+            }
+        });
         meeting = await this.meetingRepo.save(meeting);
         await this.timeslotSplit(newTimeslot, meeting.start, meeting.end);
+        return meeting;
+    }
+
+    async acceptRescheduledMeeting(meeting: Meeting) {
+        meeting.meetingStatus = await this.meetingStatusRepo.findOne({
+            where: {
+                name: "Upcoming"
+            }
+        });
+        meeting.start = meeting.rescheduledStart;
+        meeting.end = meeting.rescheduledEnd;
+        meeting = await this.meetingRepo.save(meeting);
+        return meeting;
+    }
+
+    async rejectRescheduledMeeting(meeting: Meeting) {
+        meeting.meetingStatus = await this.meetingStatusRepo.findOne({
+            where: {
+                name: "Upcoming"
+            }
+        });
+        meeting.rescheduledStart = null;
+        meeting.rescheduledEnd = null;
+        meeting = await this.meetingRepo.save(meeting);
         return meeting;
     }
 
@@ -335,6 +369,39 @@ export class OrderService {
             return false;
         }
     }
+
+    // async getAllOrdersWithFirstMeeingStartRange(startTime:Date, endTime:Date):Promise<Order[]> {
+    //     // const order = await this.orderRepo.find({
+    //     //     where: { id: orderId },
+    //     //     relations: {
+    //     //         mentee: { user: true },
+    //     //         mentor: { user: true },
+    //     //         meeting: true
+    //     //     },
+    //     // });
+    //     // if (order.mentee.user.id == userId || order.mentor.user.id == userId){
+    //     //     return true;
+    //     // }
+    //     // else{
+    //     //     return false;
+    //     // }
+
+    //     const meetings = await this.meetingRepo.find({
+    //         where 
+    //     })  
+    // }
+
+    getFirstMeetingStartTimeFromOrder(order:Order):Date{
+        const meetings = order.meeting;
+        var minDate = new Date(3000, 1, 1); //1000 years later
+        meetings.forEach(meeting => {
+            if(meeting.start < minDate){
+                minDate = meeting.start;
+            }
+        });
+        return minDate;
+    }
+
 
     private getStartEnd(duration, start: string) {
         const actualStart = new Date(start);

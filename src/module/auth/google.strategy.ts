@@ -3,6 +3,7 @@ import { Strategy, VerifyCallback } from 'passport-google-oauth20';
 import { config } from 'dotenv';
 
 import { Injectable } from '@nestjs/common';
+import { envConfigObj } from '@/config';
 
 config();
 
@@ -11,9 +12,9 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
 
   constructor() {
     super({
-      clientID: process.env.GOOGLE_CLIENT_ID,
-      clientSecret: process.env.GOOGLE_SECRET,
-      callbackURL: 'http://localhost:3000/auth/google/callback',
+      clientID: envConfigObj().googleSSO.clientId,
+      clientSecret: envConfigObj().googleSSO.secret,
+      callbackURL: envConfigObj().general.host + '/auth/google/callback',
       scope: ['email', 'profile'],
     });
   }

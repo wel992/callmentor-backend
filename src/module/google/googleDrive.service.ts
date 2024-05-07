@@ -140,6 +140,7 @@ export class GoogleDriveService {
      * If the file is a Google Docs, download it as docx;
      * If the file is a Google Sheets, download it as xlsx;
      * If the file is a Google Slides, download it as pptx;
+     * Else, download it as is.
      * @param fileId
      * @param newName
      * @returns
@@ -147,7 +148,7 @@ export class GoogleDriveService {
     public async downloadFile(fileId: string): Promise<any> {
         const result = await this.drive.files.get({
             fileId: fileId,
-            fields: 'exportLinks, name, mimeType, parents',
+            fields: 'exportLinks, name, mimeType, parents, webContentLink',
         });
         //console.log(result.data)
         let exportMimeType = '';
@@ -155,21 +156,21 @@ export class GoogleDriveService {
             case 'application/vnd.google-apps.document':
                 exportMimeType =
                     'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-                break;
+                return result.data.exportLinks[exportMimeType];
             case 'application/vnd.google-apps.spreadsheet':
                 exportMimeType =
                     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-                break;
+                return result.data.exportLinks[exportMimeType];
             case 'application/vnd.google-apps.presentation':
                 exportMimeType =
                     'application/vnd.openxmlformats-officedocument.presentationml.presentation';
-                break;
+                return result.data.exportLinks[exportMimeType];
             default:
-                throw BadRequestException;
+                return result.data.webContentLink;
         }
 
         //Use export links instead of export method in the API. The export API always returns empty byte array somehow.
-        return result.data.exportLinks[exportMimeType];
+        
         // if(exportMimeType == ""){
         //     throw BadRequestException;
         // }

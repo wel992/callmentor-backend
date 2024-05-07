@@ -139,7 +139,7 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
     private async authorizeFromJWT(jwt: string): Promise<CurrentUserType> {
         jwt = jwt.slice(7);
         const payload = this.jwtService.verify(jwt, {
-            secret: process.env.JWT_SECRET,
+            secret: envConfigObj().jwt.secret,
         });
         if (payload && payload.id) {
             return this.authService.authorize({ id: payload.id });
