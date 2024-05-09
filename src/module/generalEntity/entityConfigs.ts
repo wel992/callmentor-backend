@@ -63,6 +63,8 @@ export const entityConfigs = {
                 'mentor.user.avatar',
                 'jobOffer',
                 'mentor.field',
+                'mentor.expertise',
+                'mentor.language',
             ],
             sortableColumns: ['id'],
             defaultSortBy: [['id', 'DESC']],
