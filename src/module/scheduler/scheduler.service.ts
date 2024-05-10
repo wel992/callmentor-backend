@@ -14,6 +14,7 @@ import { OrderService } from '../order/order.service';
 import { now } from 'moment';
 import { MeetingStatus } from '@/entity/meetingStatus.entity';
 import { Meeting } from '@/entity/meeting.entity';
+import { OrderStatus } from '@/entity/orderStatus.entity';
 
 @Injectable()
 export class SchedulerService {
@@ -37,6 +38,8 @@ export class SchedulerService {
         private readonly meetingRepo: Repository<Meeting>,
         @InjectRepository(MeetingStatus)
         private readonly meetingStatusRepo: Repository<MeetingStatus>,
+        @InjectRepository(OrderStatus)
+        private readonly orderStatusRepo: Repository<OrderStatus>,
     ) {}
 
     //For testing only.
@@ -283,15 +286,16 @@ export class SchedulerService {
         this.logger.log(
             'Started soft delete old time slots job.'
         );
-        const now = new Date();
-        const oneDayAgo = new Date();
+        var halfHourAgo = new Date();
+        halfHourAgo.setMinutes(halfHourAgo.getMinutes() - 30);
+        var oneDayAgo = new Date();
         oneDayAgo.setDate(oneDayAgo.getDate() - 1);
         const recordsToBeDeleted = await this.timeslotRepo.find({
-            where: { end: Between(oneDayAgo, now), deletedAt: null },
+            where: { start: Between(oneDayAgo, halfHourAgo), deletedAt: null },
         });
         const numOfRecordsToBeDeleted = recordsToBeDeleted.length;
         recordsToBeDeleted.forEach(record => {
-            record.deletedAt = now;
+            record.deletedAt = new Date();
         });
         this.timeslotRepo.save(recordsToBeDeleted);
         this.logger.log(
@@ -327,6 +331,52 @@ export class SchedulerService {
             }
         });
         this.logger.log('Executed 30 minutes order ended scan job.');
+    }
+
+    //At 0 and 30 minutes past the hour
+    //Check unpaid order over 20 minutes and cancel them
+    @Cron('0 */30 * * * *')
+    async scanAndCancelUnpaidOrder() {
+        this.logger.log('Started 30 minutes cancel unpaid order job.');
+        const twentyMinutesAgo = new Date();
+        twentyMinutesAgo.setMinutes(twentyMinutesAgo.getMinutes() - 20);
+        const unpaidOrderStatusId = await this.orderStatusRepo.findOne({
+            where :{
+                name: "Unpaid"
+            }
+        });
+        const orders = await this.orderRepo.find({
+            where:{
+                createdAt: LessThan(twentyMinutesAgo),
+                orderStatus: unpaidOrderStatusId
+            }
+        });
+        orders.forEach(order => {
+            //Cancel, 
+            this.orderServices.cancelOrder(order, order.meeting);
+            //Notify mentor and mentee
+            const notificationContent =
+                'An order has been automatically cancelled by Callmentor. The mentee did not finish the payment within allowable time.';
+            this.realtimeService.publishNotificationToUserViaSocket(
+                order.mentee.userId,
+                notificationContent
+            );
+            this.notificationService.writeNotification(
+                order.mentee.userId,
+                order.mentee.user.email,
+                notificationContent
+            );
+            this.realtimeService.publishNotificationToUserViaSocket(
+                order.mentor.userId,
+                notificationContent
+            );
+            this.notificationService.writeNotification(
+                order.mentor.userId,
+                order.mentor.user.email,
+                notificationContent
+            );
+        });
+        this.logger.log('Executed 30 minutes cancel unpaid order job.');
     }
 
 

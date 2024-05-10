@@ -27,14 +27,14 @@ class Timeslot {
     mentorId: number;
 
     @Column({
-        default: () => 'GETDATE()',
+        default: null,
     })
     start: Date;
 
     @Column({
-        default: () => 'GETDATE()',
+        default: true,
     })
-    end: Date;
+    isAvailable: boolean;
 
     @ManyToMany(() => Service, service => service.timeslotsAvailable, {
         createForeignKeyConstraints: false,

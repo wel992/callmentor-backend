@@ -18,6 +18,8 @@ import { RealtimeModule } from '../realtime/realtime.module';
 import { NotificationModule } from '../notification/notification.module';
 // import { SchedulerModule } from '../scheduler/scheduler.module';
 import { ScheduleModule } from '@nestjs/schedule';
+import { ServiceModule } from '../service/service.module';
+import { ServiceService } from '../service/service.service';
 
 @Module({
     imports: [
@@ -37,8 +39,8 @@ import { ScheduleModule } from '@nestjs/schedule';
         GeneralEntityModule,
         RealtimeModule,
         NotificationModule,
-        // SchedulerModule,
-        ScheduleModule
+        ScheduleModule,
+        ServiceModule,
     ],
     controllers: [OrderController],
     providers: [OrderService],
