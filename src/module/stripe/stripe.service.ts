@@ -87,6 +87,12 @@ export class StripeService {
                         requested: true,
                     },
                 },
+                business_profile: {
+                    url: 'https://call-mentor.com',
+                    product_description: 'Provide educational services such as resume review/rewrite, mock interview, etc.',
+                    mcc: '8299'
+                    
+                },
                 settings: {
                     payouts: {
                         schedule: {
