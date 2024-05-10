@@ -24,6 +24,7 @@ Computer Networking
 Computer Software/Engineering
 Computer/Network Security
 Construction
+Consulting
 Consumer Electronics
 Consumer Goods
 Consumer Services

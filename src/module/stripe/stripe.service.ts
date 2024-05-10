@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
+import {
+    BadRequestException,
+    Injectable,
+    InternalServerErrorException,
+} from '@nestjs/common';
 import { envConfigObj } from '@/config';
 import Stripe from 'stripe';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -6,6 +10,7 @@ import { Mentor } from '@/entity/mentor.entity';
 import { Repository, ReturnDocument } from 'typeorm';
 import { CurrentUserType } from '@/decorators/currentUserType';
 import { User } from '@/entity/user.entity';
+import { MentorStatus } from '@/entity/mentorStatus.entity';
 
 @Injectable()
 export class StripeService {
@@ -13,8 +18,9 @@ export class StripeService {
     constructor(
         @InjectRepository(Mentor)
         private readonly mentorRepo: Repository<Mentor>,
-    ) 
-    {
+        @InjectRepository(MentorStatus)
+        private readonly mentorStatusRepo: Repository<MentorStatus>
+    ) {
         this.stripe = new Stripe(envConfigObj().stripe.secret);
     }
 
@@ -55,79 +61,82 @@ export class StripeService {
      * This method creates a connect account on Stripe. Should be done After a new mentor is registered.
      * Return the url link from Stripe for user on-boarding form.
      */
-    public async createStripeConnectAccount(currentUser: CurrentUserType):Promise<string>{
-        const mentorRec = await this.mentorRepo.findOne({where:{userId : currentUser.id}});
-        //The user is not a mentor???
-        if(!mentorRec){
-            throw BadRequestException
-        }
-        const createResult = await this.stripe.accounts.create({
-            country: 'CA',
-            type: 'express',
-            email: currentUser.email,
-            business_type: 'individual',
-            capabilities:{
-                card_payments:{
-                    requested:true
-                },
-                transfers:{
-                    requested:true
-                }
-            },
-            settings:{
-                payouts:{
-                    schedule:{
-                        interval: 'manual' // This turns off automatic payoff. Need to schedule payout manually by our scheduler.
-                    }
-                }
-            }
+    public async createStripeConnectAccountIfNotExist(
+        currentUser: CurrentUserType
+    ): Promise<string> {
+        const mentorRec = await this.mentorRepo.findOne({
+            where: { userId: currentUser.id },
         });
-        //If account id is generated, write the record to the database
-        if(!createResult.id){
-            throw InternalServerErrorException;
+        //The user is not a mentor???
+        if (!mentorRec) {
+            throw BadRequestException;
         }
-        mentorRec.stripeId = createResult.id;
-        this.mentorRepo.save(mentorRec);
+
+        // if the user does not have a stripe account, create one
+        if (!mentorRec.stripeId) {
+            const createResult = await this.stripe.accounts.create({
+                country: 'CA',
+                type: 'express',
+                email: currentUser.email,
+                business_type: 'individual',
+                capabilities: {
+                    card_payments: {
+                        requested: true,
+                    },
+                    transfers: {
+                        requested: true,
+                    },
+                },
+                settings: {
+                    payouts: {
+                        schedule: {
+                            interval: 'manual', // This turns off automatic payoff. Need to schedule payout manually by our scheduler.
+                        },
+                    },
+                },
+            });
+            //If account id is generated, write the record to the database
+            if (!createResult.id) {
+                throw InternalServerErrorException;
+            }
+            mentorRec.stripeId = createResult.id;
+            await this.mentorRepo.save(mentorRec);
+        }
 
         //Next generate the onboard link for the user to setup proper infomation including
         //bank info.
-        const accountLinkRes = await this.stripe.accountLinks.create({
-            account: createResult.id,
-            type: 'account_onboarding',
-            return_url: envConfigObj().general.host + '/stripe/callback', 
-            refresh_url: envConfigObj().general.host + '/stripe/refresh', 
+        const url = await this.refreshAccountLink(currentUser);
+
+        return url;
+    }
+
+    public async getStripeUserAccount(currentUser: CurrentUserType) {
+        const mentorRec = await this.mentorRepo.findOne({
+            where: { userId: currentUser.id },
         });
-
-        if(!accountLinkRes.url){
-            throw InternalServerErrorException;
-        }
-
-        return accountLinkRes.url;
-    }
-
-    public async getStripeUserAccount(currentUser: CurrentUserType){
-        const mentorRec = await this.mentorRepo.findOne({where:{userId : currentUser.id}});
         //The user is not a mentor???
-        if(!mentorRec || !mentorRec.stripeId){
-            throw BadRequestException
+        if (!mentorRec || !mentorRec.stripeId) {
+            throw BadRequestException;
         }
-        return this.stripe.accounts.retrieve(mentorRec.stripeId)
+        return this.stripe.accounts.retrieve(mentorRec.stripeId);
     }
 
-    public async getStripeUserAccountByStripeId(stripeId: string){
-        return this.stripe.accounts.retrieve(stripeId)
+    public async getStripeUserAccountByStripeId(stripeId: string) {
+        return this.stripe.accounts.retrieve(stripeId);
     }
 
     /**
      * Get a new account link for the user, when the previous one expired or lost
-     */ 
-    public async refreshAccountLink(currentUser: CurrentUserType){
-        const mentorRec = await this.mentorRepo.findOne({where:{userId : currentUser.id}});
+     */
+    public async refreshAccountLink(currentUser: CurrentUserType) {
+        const mentorRec = await this.mentorRepo.findOne({
+            where: { userId: currentUser.id },
+        });
         //The user is not a mentor???
-        if(!mentorRec || !mentorRec.stripeId){
-            throw BadRequestException
+        if (!mentorRec || !mentorRec.stripeId) {
+            throw BadRequestException;
         }
-        
+
         const accountLinkRes = await this.stripe.accountLinks.create({
             account: mentorRec.stripeId,
             type: 'account_onboarding',
@@ -135,24 +144,63 @@ export class StripeService {
             refresh_url: envConfigObj().general.host + '/stripe/refresh', //REMEMBER TO CHANGE IT!!!!!!!!
         });
 
-        if(!accountLinkRes.url){
+        if (!accountLinkRes.url) {
             throw InternalServerErrorException;
         }
 
         return accountLinkRes.url;
     }
 
+    public async callbackAccountLink(currentUser: CurrentUserType) {
+        //Stripe will issue a redirect back to this URL when the user completes the Connect Onboarding flow,
+        //or clicks Save for later at any point in the flow.
+        //It does not mean that all information has been collected,
+        //or that there are no outstanding requirements on the account.
+        //It only means the flow was entered and exited properly.
+        //No state is passed with this URL.
+        //After a user is redirected to your return_url,
+        //check the state of the requirements attribute on their account.
+        const stripeAccount = await this.getStripeUserAccount(currentUser);
+        let passedOnBoarding = true;
+        for (const property in stripeAccount.requirements) {
+            if (
+                stripeAccount.requirements[property] &&
+                stripeAccount.requirements[property].length != 0
+            ) {
+                //Some requirements are not met yet. Need to continue the onboarding session using AccountLinkRefresh api.
+                passedOnBoarding = false;
+                break;
+            }
+        }
+
+        if (passedOnBoarding) {
+            //From now on this mentor can accept money transfer
+            //Update mento registration status
+            const mentorRec = await this.mentorRepo.findOne({
+                where: { userId: currentUser.id },
+            });
+            //The user is not a mentor???
+            if (!mentorRec || !mentorRec.stripeId) {
+                throw BadRequestException;
+            }
+            mentorRec.mentorStatus = await this.mentorStatusRepo.findOne({
+                where: { name: 'Done' },
+            });
+            await this.mentorRepo.save(mentorRec);
+        }
+    }
+
     /**
      * Transfer the money to mentor's stripe account. The money will not be deposited to the mentor.
-     * @param amount 
-     * @param mentorId 
-     * @returns 
+     * @param amount
+     * @param mentorId
+     * @returns
      */
     public async sendMoneyToMentor(amount, userId) {
-        const mentorRec = await this.mentorRepo.findOne({where:{userId : userId}});
+        const mentorRec = await this.mentorRepo.findOne({ where: { userId: userId } });
         //The user is not a mentor???
-        if(!mentorRec || !mentorRec.stripeId){
-            throw BadRequestException
+        if (!mentorRec || !mentorRec.stripeId) {
+            throw BadRequestException;
         }
         return await this.stripe.transfers.create({
             amount,
@@ -165,19 +213,21 @@ export class StripeService {
 
     /**
      * Send all available balance of a user to the bank account using payout option.
-     * @param userId 
-     * @returns 
+     * @param userId
+     * @returns
      */
     public async sendAllPayoutToMentor(userId) {
-        const mentorRec = await this.mentorRepo.findOne({where:{userId : userId}});
+        const mentorRec = await this.mentorRepo.findOne({ where: { userId: userId } });
         //The user is not a mentor???
-        if(!mentorRec || !mentorRec.stripeId){
-            throw BadRequestException
+        if (!mentorRec || !mentorRec.stripeId) {
+            throw BadRequestException;
         }
 
-        const balance = await this.stripe.balance.retrieve({stripeAccount: mentorRec.stripeId})
-        const availableBalance = balance.available[0].amount
-        if(availableBalance > 0){
+        const balance = await this.stripe.balance.retrieve({
+            stripeAccount: mentorRec.stripeId,
+        });
+        const availableBalance = balance.available[0].amount;
+        if (availableBalance > 0) {
             await this.stripe.payouts.create({
                 amount: availableBalance,
                 //Note that each Stripe account has a currency attribute that we can query.
@@ -192,49 +242,53 @@ export class StripeService {
 
     /**
      * Generate a ont-time express dashboard login link for a given user id.
-     * @param userId 
-     * @returns 
+     * @param userId
+     * @returns
      */
-    public async generateOneTimeDashboardLoginLinkFromUserId(userId:number):Promise<string> {
-        const mentorRec = await this.mentorRepo.findOne({where:{userId : userId}});
+    public async generateOneTimeDashboardLoginLinkFromUserId(
+        userId: number
+    ): Promise<string> {
+        const mentorRec = await this.mentorRepo.findOne({ where: { userId: userId } });
         //The user is not a mentor???
-        if(!mentorRec || !mentorRec.stripeId){
-            throw BadRequestException
+        if (!mentorRec || !mentorRec.stripeId) {
+            throw BadRequestException;
         }
-        const accountLinkObj = await this.stripe.accounts.createLoginLink(mentorRec.stripeId)
+        const accountLinkObj = await this.stripe.accounts.createLoginLink(
+            mentorRec.stripeId
+        );
         return accountLinkObj.url;
     }
 
     /**
      * Generate a ont-time express dashboard login link for a given Stripe account id.
-     * @param userId 
-     * @returns 
+     * @param userId
+     * @returns
      */
-    public async generateOneTimeDashboardLoginLinkFromStripeId(stripeId:string):Promise<string> {
-        const accountLinkObj = await this.stripe.accounts.createLoginLink(stripeId)
+    public async generateOneTimeDashboardLoginLinkFromStripeId(
+        stripeId: string
+    ): Promise<string> {
+        const accountLinkObj = await this.stripe.accounts.createLoginLink(stripeId);
         return accountLinkObj.url;
     }
 
-
     /**
      * Untested. Create a refund with full amount back to the mentee, with the checkout seesion id attached.
-     * @param sessionId 
+     * @param sessionId
      */
-    public async menteeRefund(sessionId:string, refundRatio:number = 1){
-        if(refundRatio > 1 || refundRatio <= 0){
+    public async menteeRefund(sessionId: string, refundRatio: number = 1) {
+        if (refundRatio > 1 || refundRatio <= 0) {
             throw BadRequestException;
         }
-        const session =  await this.stripe.checkout.sessions.retrieve(sessionId,
-            {
-              expand: ['payment_intent.latest_charge'],
-            });
+        const session = await this.stripe.checkout.sessions.retrieve(sessionId, {
+            expand: ['payment_intent.latest_charge'],
+        });
         const payment_intent = session.payment_intent as Stripe.PaymentIntent;
         const charge = payment_intent.latest_charge as Stripe.Charge;
         return this.stripe.refunds.create({
             amount: charge.amount * refundRatio,
             charge: charge.id,
             //payment_intent: payment_intent.id,
-            reason: "requested_by_customer",
-        })
+            reason: 'requested_by_customer',
+        });
     }
 }
