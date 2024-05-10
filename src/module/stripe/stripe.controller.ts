@@ -11,9 +11,8 @@ export class StripeController {
     constructor(private readonly stripeService: StripeService) {}
 
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
-    @Get('/callback')
-    @Redirect()
-    async AccountLinkCallBack(currentUser: CurrentUserType) {
+    @Get('/check')
+    async AccountLinkCheck(currentUser: CurrentUserType) {
         await this.stripeService.callbackAccountLink(currentUser);
         return {
             url: `${envConfigObj().general.frontendHost}/#/mentor/review`,
@@ -21,9 +20,16 @@ export class StripeController {
     }
 
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
-    @Get('/accountLink')
-    @Redirect()
+    @Get('/refresh')
     async AccountLinkRefresh(@CurrentUser() user: CurrentUserType) {
+        return {
+            url: await this.stripeService.refreshAccountLink(user),
+        };
+    }
+
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
+    @Get('/accountLink')
+    async getAccountLink(@CurrentUser() user: CurrentUserType) {
         //Your refresh_url should trigger a method on your server to call Account Links again,
         //with the same parameters, and redirect the user back into the Connect Onboarding flow to create a seamless experience.
         return {
@@ -38,9 +44,8 @@ export class StripeController {
      */
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
     @Get('/expressDashboard')
-    @Redirect()
-    async GetExpressDashboard(currentUser: CurrentUserType) {
-        const stripeAccount = await this.stripeService.getStripeUserAccount(currentUser);
+    async GetExpressDashboard(@CurrentUser() user: CurrentUserType) {
+        const stripeAccount = await this.stripeService.getStripeUserAccount(user);
         return {
             url: await this.stripeService.generateOneTimeDashboardLoginLinkFromStripeId(
                 stripeAccount.id
