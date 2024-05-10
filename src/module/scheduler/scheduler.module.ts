@@ -12,10 +12,11 @@ import { Report } from '@/entity/report.entity';
 import { OrderModule } from '../order/order.module';
 import { MeetingStatus } from '@/entity/meetingStatus.entity';
 import { Meeting } from '@/entity/meeting.entity';
+import { OrderStatus } from '@/entity/orderStatus.entity';
 
 @Module({
     imports: [
-        TypeOrmModule.forFeature([Timeslot, Mentor, Order, Report, Meeting, MeetingStatus]),
+        TypeOrmModule.forFeature([Timeslot, Mentor, Order, Report, Meeting, MeetingStatus, OrderStatus]),
         RealtimeModule,
         NotificationModule,
         MeetingModule,

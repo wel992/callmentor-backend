@@ -22,10 +22,8 @@ import { FileService } from '../file/file.service';
 import { LoggedInGuard } from '@/guards/loggedIn.guard';
 import { StripeService } from '../stripe/stripe.service';
 import { GeneralEntityService } from '../generalEntity/generalEntity.service';
-import { ObjectLiteral } from 'typeorm';
 import { RealtimeService } from '../realtime/realtime.service';
 import { NotificationService } from '../notification/notification.service';
-import { SchedulerRegistry, Cron } from '@nestjs/schedule';
 // import { SchedulerService } from '../scheduler/scheduler.service';
 
 @Controller('order')
@@ -39,8 +37,7 @@ export class OrderController {
         private readonly generalEntityService: GeneralEntityService,
         private readonly realtimeService: RealtimeService,
         private readonly notificationService: NotificationService,
-        private readonly schedulerRegistry: SchedulerRegistry,
-        // private readonly schedulerService: SchedulerService
+        // 
     ) {}
 
     @Post('/cart')
@@ -122,12 +119,13 @@ export class OrderController {
                 await this.zoomMeetingService.createMeeting(zoomMeetingInfo);
             const meeting = await this.orderService.createMeeting(
                 order,
-                m.timeslot,
+                mentor.id,
                 zoomMeeting,
                 m.start,
                 m.end
             );
 
+        
             //NOT IN USE
             //Create a scheduled reminder to notify mentor && mentee half hour before the meeting.
             //THE NOTIFICATION CONTENT NEED TO BE UPDATED LATER!!!!
@@ -146,7 +144,7 @@ export class OrderController {
 
         //THE NOTIFICATION CONTENT NEED TO BE UPDATED LATER!!!!
         const createdOrderNotificationContent =
-            'Aha! ' +
+            '' +
             user.firstName +
             ' ' +
             user.lastName +

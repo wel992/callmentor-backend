@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
 import { Mentor } from '@/entity/mentor.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository, MoreThanOrEqual } from 'typeorm';
@@ -16,6 +16,8 @@ import { OrderStatus } from '@/entity/orderStatus.entity';
 import { File } from '@/entity/file.entity';
 import { promises } from 'dns';
 import { start } from 'repl';
+import { elementAt } from 'rxjs';
+import { ServiceService } from '../service/service.service';
 
 @Injectable()
 export class OrderService {
@@ -33,7 +35,8 @@ export class OrderService {
         @InjectRepository(MeetingStatus)
         private readonly meetingStatusRepo: Repository<MeetingStatus>,
         @InjectRepository(OrderStatus)
-        private readonly orderStatusRepo: Repository<OrderStatus>
+        private readonly orderStatusRepo: Repository<OrderStatus>,
+        private readonly serviceService: ServiceService,
     ) {}
 
     async generateCart(body: { from: string; cart: number[] }): Promise<CartItemDto[]> {
@@ -95,33 +98,33 @@ export class OrderService {
         return await this.orderRepo.save(order);
     }
 
-    generateGoogleCalendarEvent(
-        mentor: Mentor,
-        currentUser: CurrentUserType,
-        service: Service,
-        timeslot: Timeslot
-    ): calendar_v3.Schema$Event {
-        return {
-            summary: service.serviceType.name,
-            description: service.description,
-            start: {
-                dateTime: moment(timeslot.start).format(),
-                timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-            },
-            end: {
-                dateTime: moment(timeslot.end).format(),
-                timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-            },
-            conferenceData: {
-                createRequest: {
-                    conferenceSolutionKey: {
-                        type: 'hangoutsMeet',
-                    },
-                    requestId: `dfsdfsdf`,
-                },
-            },
-        };
-    }
+    // generateGoogleCalendarEvent(
+    //     mentor: Mentor,
+    //     currentUser: CurrentUserType,
+    //     service: Service,
+    //     timeslot: Timeslot
+    // ): calendar_v3.Schema$Event {
+    //     return {
+    //         summary: service.serviceType.name,
+    //         description: service.description,
+    //         start: {
+    //             dateTime: moment(timeslot.start).format(),
+    //             timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    //         },
+    //         end: {
+    //             dateTime: moment(timeslot.end).format(),
+    //             timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    //         },
+    //         conferenceData: {
+    //             createRequest: {
+    //                 conferenceSolutionKey: {
+    //                     type: 'hangoutsMeet',
+    //                 },
+    //                 requestId: `dfsdfsdf`,
+    //             },
+    //         },
+    //     };
+    // }
 
     generateZoomMeetingInfo(service: Service, start: Date) {
         return {
@@ -134,7 +137,7 @@ export class OrderService {
 
     async createMeeting(
         order: Order,
-        timeslot: Timeslot,
+        mentorId: number,
         zoomMeeting: ZoomMeeting,
         start: Date,
         end: Date
@@ -149,10 +152,10 @@ export class OrderService {
                 name: 'Upcoming',
             },
         });
+        //New. Mark slots as unavailable in timeslot entity
+        await this.serviceService.bookTimeSlots(start, end, mentorId);
+        //Update meeting entity
         meeting = await this.meetingRepo.save(meeting);
-
-        await this.timeslotSplit(timeslot, start, end);
-
         return meeting;
     }
 
@@ -254,12 +257,11 @@ export class OrderService {
             const meetingConfig = config.find(
                 c => c.type === m.type && c.name === m.name
             );
-            const timeslot = await this.timeslotRepo.findOne({
-                where: { id: m.data.timeslot.id },
-                relations: { servicesAccepted: true },
-            });
+            // const timeslot = await this.timeslotRepo.findOne({
+            //     where: { id: m.data.timeslot.id },
+            //     relations: { servicesAccepted: true },
+            // });
             meetings.push({
-                timeslot,
                 ...this.getStartEnd(meetingConfig.duration || 60, m.data.start),
             });
         }
@@ -289,8 +291,11 @@ export class OrderService {
         meetings.forEach(meeting => {
             meeting.meetingStatusId = 3; //Cancelled
         });
-        this.orderRepo.save(order);
-        this.meetingRepo.save(meetings);
+        await this.orderRepo.save(order);
+        await this.meetingRepo.save(meetings);
+        meetings.forEach(async meeting => {
+            await this.serviceService.releaseTimeSlot(meeting.start, meeting.end, order.mentorId);
+        });
     }
 
     async approveOrder(order: Order, meetings: Meeting[]) {
@@ -312,10 +317,10 @@ export class OrderService {
     }
 
     async rescheduleMeeting(meeting: Meeting, newTimeslotId: number, newStart: string) {
-        const newTimeslot = await this.timeslotRepo.findOne({
-            where: { id: newTimeslotId },
-            relations: { servicesAccepted: true },
-        });
+        // const newTimeslot = await this.timeslotRepo.findOne({
+        //     where: { id: newTimeslotId },
+        //     relations: { servicesAccepted: true },
+        // });
         const startDate = new Date(newStart);
         const millDuration = meeting.end.getTime() - meeting.start.getTime();
         meeting.rescheduledStart = startDate;
@@ -325,12 +330,18 @@ export class OrderService {
                 name: "Rescheduling"
             }
         });
+
+        await this.serviceService.bookTimeSlots(meeting.rescheduledStart, meeting.rescheduledEnd, meeting.order.mentorId)
         meeting = await this.meetingRepo.save(meeting);
-        await this.timeslotSplit(newTimeslot, meeting.start, meeting.end);
+        //await this.timeslotSplit(newTimeslot, meeting.start, meeting.end);
+
         return meeting;
     }
 
     async acceptRescheduledMeeting(meeting: Meeting) {
+        //Release timeslot for the old time
+        await this.serviceService.releaseTimeSlot(meeting.start, meeting.end, meeting.order.mentorId)
+
         meeting.meetingStatus = await this.meetingStatusRepo.findOne({
             where: {
                 name: "Upcoming"
@@ -343,6 +354,8 @@ export class OrderService {
     }
 
     async rejectRescheduledMeeting(meeting: Meeting) {
+        //Release timeslot for the new time
+        await this.serviceService.releaseTimeSlot(meeting.rescheduledStart, meeting.rescheduledEnd, meeting.order.mentorId)
         meeting.meetingStatus = await this.meetingStatusRepo.findOne({
             where: {
                 name: "Upcoming"
@@ -412,35 +425,37 @@ export class OrderService {
         };
     }
 
-    private async timeslotSplit(
-        timeslot: Timeslot,
-        meetingStart: Date,
-        meetingEnd: Date
-    ) {
-        const timeslots = [
-            {
-                mentorId: timeslot.mentorId,
-                start: timeslot.start,
-                end: meetingStart,
-                servicesAccepted: timeslot.servicesAccepted,
-            },
-            {
-                mentorId: timeslot.mentorId,
-                start: meetingEnd,
-                end: timeslot.end,
-                servicesAccepted: timeslot.servicesAccepted,
-            },
-        ];
+    
 
-        for (const t of timeslots) {
-            if (t.start.getTime() < t.end.getTime()) {
-                await this.timeslotRepo.save(t);
-            }
-        }
+    // private async timeslotSplit(
+    //     timeslot: Timeslot,
+    //     meetingStart: Date,
+    //     meetingEnd: Date
+    // ) {
+    //     const timeslots = [
+    //         {
+    //             mentorId: timeslot.mentorId,
+    //             start: timeslot.start,
+    //             end: meetingStart,
+    //             servicesAccepted: timeslot.servicesAccepted,
+    //         },
+    //         {
+    //             mentorId: timeslot.mentorId,
+    //             start: meetingEnd,
+    //             end: timeslot.end,
+    //             servicesAccepted: timeslot.servicesAccepted,
+    //         },
+    //     ];
 
-        // delete original timeslot
-        await this.timeslotRepo.softDelete(timeslot.id);
-    }
+    //     for (const t of timeslots) {
+    //         if (t.start.getTime() < t.end.getTime()) {
+    //             await this.timeslotRepo.save(t);
+    //         }
+    //     }
+
+    //     // delete original timeslot
+    //     await this.timeslotRepo.softDelete(timeslot.id);
+    // }
 
     private resumeReviewPrice = (wordCount, price) => {
         const over = wordCount - 500;

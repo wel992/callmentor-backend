@@ -94,8 +94,8 @@ export class StripeService {
         const accountLinkRes = await this.stripe.accountLinks.create({
             account: createResult.id,
             type: 'account_onboarding',
-            return_url: envConfigObj().general.host + '/stripe/callback', //REMEMBER TO CHANGE IT!!!!!!!!
-            refresh_url: envConfigObj().general.host + '/stripe/refresh', //REMEMBER TO CHANGE IT!!!!!!!!
+            return_url: envConfigObj().general.host + '/stripe/callback', 
+            refresh_url: envConfigObj().general.host + '/stripe/refresh', 
         });
 
         if(!accountLinkRes.url){
