@@ -340,7 +340,7 @@ export class SchedulerService {
         this.logger.log('Started 30 minutes cancel unpaid order job.');
         const twentyMinutesAgo = new Date();
         twentyMinutesAgo.setMinutes(twentyMinutesAgo.getMinutes() - 20);
-        const unpaidOrderStatusId = await this.orderStatusRepo.findOne({
+        const unpaidOrderStatus = await this.orderStatusRepo.findOne({
             where :{
                 name: "Unpaid"
             }
@@ -348,7 +348,12 @@ export class SchedulerService {
         const orders = await this.orderRepo.find({
             where:{
                 createdAt: LessThan(twentyMinutesAgo),
-                orderStatus: unpaidOrderStatusId
+                orderStatusId: unpaidOrderStatus.id
+            },
+            relations:{
+                meeting: true,
+                mentee: { user: true }, 
+                mentor: { user: true }
             }
         });
         orders.forEach(order => {
@@ -375,6 +380,7 @@ export class SchedulerService {
                 order.mentor.user.email,
                 notificationContent
             );
+            this.logger.log('Cancelled order ' + order.id + ' due to 20 minutes unpaid.');
         });
         this.logger.log('Executed 30 minutes cancel unpaid order job.');
     }
