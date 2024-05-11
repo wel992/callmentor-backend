@@ -202,14 +202,17 @@ export class StripeService {
      * @param mentorId
      * @returns
      */
-    public async sendMoneyToMentor(amount, userId) {
-        const mentorRec = await this.mentorRepo.findOne({ where: { userId: userId } });
+    public async sendMoneyToMentor(amount, mentorId) {
+        const mentorRec = await this.mentorRepo.findOne({ where: { id: mentorId } });
         //The user is not a mentor???
         if (!mentorRec || !mentorRec.stripeId) {
             throw BadRequestException;
         }
+        console.log(amount);
+        console.log(mentorRec.stripeId);
+        const amountInCent = Math.round(amount * 100);
         return await this.stripe.transfers.create({
-            amount,
+            amount: amountInCent,
             //Note that each Stripe account has a currency attribute that we can query.
             currency: 'cad',
             //The ID of a connected Stripe account

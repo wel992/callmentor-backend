@@ -393,7 +393,7 @@ export class SchedulerService {
     async dailyTransferMoneyForMentor() {
         this.logger.log('Started daily money transfer job...');
         const allEndedOrders = await this.orderRepo.find({where:{orderStatusId: In([3])}}) //Find orders with Ended status
-        var dateOffset = (24*60*60*1000) * 3; //3 days
+        var dateOffset = (24*60*60*1000) * 7; //7 days
         var threeDaysAgo = new Date();
         threeDaysAgo.setTime(threeDaysAgo.getTime() - dateOffset); //Three days ago
         allEndedOrders.forEach(async order => {
@@ -402,8 +402,11 @@ export class SchedulerService {
                 const report = await this.reportRepo.findOne({where:{orderId: order.id}});
                 //If there is no report or the report status is resolved.
                 if(!report || report.reportStatusId == 2){
-                    //Issue the transfer
-                    await this.stripeServices.sendMoneyToMentor(order.totalPrice, order.mentorId); //Send 80% of the total price to mentor
+                    if(order.totalPrice > 0){
+                        //Issue the transfer
+                        await this.stripeServices.sendMoneyToMentor(order.totalPrice, order.mentorId); 
+                    }
+                    
                     //Mark this order from Ended to Completed
                     order.orderStatusId = 7 //completed
                     this.orderRepo.save(order);
