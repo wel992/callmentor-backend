@@ -7,6 +7,7 @@ import Timeslot from '@/entity/timeslot.entity';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
+import * as moment from 'moment';
 
 @Injectable()
 export class ServiceService {
@@ -45,12 +46,12 @@ export class ServiceService {
         return services;
     }
 
-    isValidTimeForTimeSlot(time:string){
+    isValidTimeForTimeSlot(time: string) {
         const timeDate = new Date(time);
-        if(timeDate.getMinutes() != 0 && timeDate.getMinutes() != 30) {
+        if (timeDate.getMinutes() != 0 && timeDate.getMinutes() != 30) {
             return false;
         }
-        if(timeDate.getSeconds() != 0) {
+        if (timeDate.getSeconds() != 0) {
             return false;
         }
         return true;
@@ -58,55 +59,53 @@ export class ServiceService {
 
     /**
      * Check if the mentor and the user are the same person.
-     * @param userid 
-     * @param mentorId 
-     * @returns 
+     * @param userid
+     * @param mentorId
+     * @returns
      */
-    async isMentorMatch(userid: number, mentorId: number):Promise<boolean>{
+    async isMentorMatch(userid: number, mentorId: number): Promise<boolean> {
         const mentorRecord = await this.mentorRepo.findOne({
-            where:{
-                id: mentorId
-            }
+            where: {
+                id: mentorId,
+            },
         });
-        if(mentorRecord && mentorRecord.userId == userid){
+        if (mentorRecord && mentorRecord.userId == userid) {
             return true;
-        }
-        else{
+        } else {
             return false;
         }
     }
 
     /**
      * Check if series to service ids indeed belong to the specified mentor
-     * @param mentorId 
-     * @param serviceAccepted 
-     * @returns 
+     * @param mentorId
+     * @param serviceAccepted
+     * @returns
      */
-    async isServicesMatch(mentorId: number, serviceAccepted: any[]):Promise<boolean>{
-        var isServicesMatch = true;
-        const serviceIds = serviceAccepted.map((obj) => obj.id);
+    async isServicesMatch(mentorId: number, serviceAccepted: any[]): Promise<boolean> {
+        let isServicesMatch = true;
+        const serviceIds = serviceAccepted.map(obj => obj.id);
         const services = await this.serviceRepo.find({
-            where:{
-                id: In(serviceIds)
-            }
+            where: {
+                id: In(serviceIds),
+            },
         });
         services.forEach(service => {
-            if(service.mentorId != mentorId){
+            if (service.mentorId != mentorId) {
                 isServicesMatch = false;
             }
         });
         return isServicesMatch;
-
     }
 
-    async addTimeSlot(mentorId:number, startTimes:Date[], services: Service[]){
+    async addTimeSlot(mentorId: number, startTimes: Date[], services: Service[]) {
         // const services = await this.serviceRepo.find({
         //     where :{
         //         mentorId: mentorId,
         //         serviceTypeId: In(serviceTypeIds)
         //     }
         // });
-        var newTimeSlots = [];
+        const newTimeSlots = [];
         startTimes.forEach(async startTime => {
             const newTimeSlot = new Timeslot();
             newTimeSlot.mentorId = mentorId;
@@ -115,26 +114,26 @@ export class ServiceService {
             newTimeSlots.push(newTimeSlot);
         });
         await this.timeslotRepo.save(newTimeSlots);
-        return {isSuccess: true};
+        return { isSuccess: true };
     }
 
-    async deleteTimeSlot(mentorId:number, startTimes:Date[]){
+    async deleteTimeSlot(mentorId: number, startTimes: Date[]) {
         const slots = await this.timeslotRepo.find({
-            where:{
+            where: {
                 start: In(startTimes),
-                mentorId: mentorId
-            }
+                mentorId: mentorId,
+            },
         });
         slots.forEach(async slot => {
-            if(slot.isAvailable){
+            if (slot.isAvailable) {
                 slot.deletedAt = new Date(); //Only delete timeslots that are available.
             }
         });
-        await this.timeslotRepo.remove(slots);  
-        return {isSuccess: true};
+        await this.timeslotRepo.remove(slots);
+        return { isSuccess: true };
     }
 
-    async updateTimeSlot(mentorId:number, startTimes:Date[], services: Service[]){
+    async updateTimeSlot(mentorId: number, startTimes: Date[], services: Service[]) {
         // const services = await this.serviceRepo.find({
         //     where :{
         //         mentorId: mentorId,
@@ -142,39 +141,38 @@ export class ServiceService {
         //     }
         // });
         const slots = await this.timeslotRepo.find({
-            where:{
+            where: {
                 start: In(startTimes),
                 mentorId: mentorId,
-            }
+            },
         });
         slots.forEach(async slot => {
             slot.servicesAccepted = services;
         });
         await this.timeslotRepo.save(slots);
+        return { isSuccess: true };
     }
 
     //Release time slot and make them available again, if an order is cancelled.
-    async releaseTimeSlot(start: Date, end: Date, mentorId:number){
-        if(start.getMinutes() != 0 && start.getMinutes() != 30) {
-            throw new BadRequestException("The start time must be on the hour or half past.");
+    async releaseTimeSlot(start: Date, end: Date, mentorId: number) {
+        if (start.getMinutes() != 0 && start.getMinutes() != 30) {
+            throw new BadRequestException(
+                'The start time must be on the hour or half past.'
+            );
         }
-        if(start.getSeconds() != 0) {
-            throw new BadRequestException("The start time must be on the hour or half past.");
+        if (start.getSeconds() != 0) {
+            throw new BadRequestException(
+                'The start time must be on the hour or half past.'
+            );
         }
 
-        var startDateSet = [];
-        var currentStartDate = start;
-        var endDate = end;
-        while(currentStartDate < endDate){
-            startDateSet.push(currentStartDate);
-            currentStartDate.setMinutes(currentStartDate.getMinutes() + 30); // Add 30 min
-        }
+        const startDateSet = this.getStartDateSet(start, end);
 
         const slots = await this.timeslotRepo.find({
-            where:{
+            where: {
                 start: In(startDateSet),
                 mentorId: mentorId,
-            }
+            },
         });
         slots.forEach(async slot => {
             slot.isAvailable = true; //Make the slots available.
@@ -182,35 +180,45 @@ export class ServiceService {
         await this.timeslotRepo.save(slots);
     }
 
-    async bookTimeSlots(start: Date, end: Date, mentorId: number){
+    async bookTimeSlots(start: Date, end: Date, mentorId: number) {
+        if (start.getMinutes() != 0 && start.getMinutes() != 30) {
+            throw new BadRequestException(
+                'The start time must be on the hour or half past.'
+            );
+        }
+        if (start.getSeconds() != 0) {
+            throw new BadRequestException(
+                'The start time must be on the hour or half past.'
+            );
+        }
 
-        if(start.getMinutes() != 0 && start.getMinutes() != 30) {
-            throw new BadRequestException("The start time must be on the hour or half past.");
-        }
-        if(start.getSeconds() != 0) {
-            throw new BadRequestException("The start time must be on the hour or half past.");
-        }
-
-        var startDateSet = [];
-        var currentStartDate = start;
-        var endDate = end;
-        while(currentStartDate < endDate){
-            startDateSet.push(currentStartDate);
-            currentStartDate.setMinutes(currentStartDate.getMinutes() + 30); // Add 30 min
-        }
+        const startDateSet = this.getStartDateSet(start, end);
 
         const slots = await this.timeslotRepo.find({
-            where:{
+            where: {
                 start: In(startDateSet),
-                mentorId: mentorId
-            }
+                mentorId: mentorId,
+            },
         });
-        if(slots.filter((element) => !element.isAvailable).length > 0){
-            throw new BadRequestException("Operation failed. At least one of the timeslot is not available.");
+        if (slots.filter(element => !element.isAvailable).length > 0) {
+            throw new BadRequestException(
+                'Operation failed. At least one of the timeslot is not available.'
+            );
         }
         slots.forEach(slot => {
             slot.isAvailable = false; //Make the slots unavailable.
         });
         await this.timeslotRepo.save(slots);
+    }
+
+    getStartDateSet(start: string | Date, end: string | Date) {
+        const startDateSet = [];
+        let currentStartDate = moment(start);
+        const endOfStart = moment(end).subtract(30, 'minutes');
+        while (currentStartDate.isSameOrBefore(endOfStart)) {
+            startDateSet.push(currentStartDate.toDate());
+            currentStartDate = currentStartDate.add(30, 'minutes'); // Add 30 min
+        }
+        return startDateSet;
     }
 }
