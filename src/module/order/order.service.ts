@@ -286,8 +286,11 @@ export class OrderService {
         return order;
     }
 
-    async cancelOrder(order: Order, meetings: Meeting[]) {
+    async cancelOrder(order: Order, meetings: Meeting[], softDelete:boolean = false) {
         order.orderStatusId = 4; //Cancelled
+        if(softDelete){
+            order.deletedAt = new Date(); // Soft delete the order, mostly because it has been cancelled due to unpaid.
+        }
         meetings.forEach(meeting => {
             meeting.meetingStatusId = 3; //Cancelled
         });

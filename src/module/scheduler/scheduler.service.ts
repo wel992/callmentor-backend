@@ -358,7 +358,7 @@ export class SchedulerService {
         });
         orders.forEach(order => {
             //Cancel, 
-            this.orderServices.cancelOrder(order, order.meeting);
+            this.orderServices.cancelOrder(order, order.meeting, true);
             //Notify mentor and mentee
             const notificationContent =
                 'An order has been automatically cancelled by Callmentor. The mentee did not finish the payment within allowable time.';
