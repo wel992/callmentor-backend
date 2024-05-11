@@ -73,7 +73,8 @@ export class FileController {
         file: UploadedFileMetadata,
         @CurrentUser() user: CurrentUserType
     ) {
-        const originalname = file.originalname;
+        const originalname = Buffer.from(file.originalname, 'latin1').toString('utf8')
+        console.log('ori: ' + originalname);
         // Generating a 32 random chars long string
         const randomName =
             Array(16)
