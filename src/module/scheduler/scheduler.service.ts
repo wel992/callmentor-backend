@@ -230,12 +230,16 @@ export class SchedulerService {
 
     //At 0 and 30 minutes past the hour
     //Notify the mentor if the first meeting is 24 hours ahead, but the mentor has not approve the order yet.
+    //Notify the mentor if the first meeting is 24 hours ahead if the mentor has it approved.
     @Cron('0 */30 * * * *')
-    async scanAndNotifyMentorOrder24HoursBeforeIfNotApproved() {
-        this.logger.log('Started 30 minutes scan and remind mentor to approved orders before 24 hours job.');
-        const halfDayLater = new Date();
-        halfDayLater.setHours(halfDayLater.getHours() + 24);
-
+    async scanAndNotifyMentorOrder24HoursToApproveOrUpcoming() {
+        this.logger.log('Started 30 minutes scan and remind mentor an upcoming meeting, or to approved orders before 24 hours job.');
+        const oneDayLater15MinLater = new Date();
+        oneDayLater15MinLater.setHours(oneDayLater15MinLater.getHours() + 24);
+        oneDayLater15MinLater.setMinutes(oneDayLater15MinLater.getMinutes() + 15);
+        const oneDayLater15MinEarlier = new Date();
+        oneDayLater15MinEarlier.setHours(oneDayLater15MinEarlier.getHours() + 24);
+        oneDayLater15MinEarlier.setMinutes(oneDayLater15MinEarlier.getMinutes() - 15);
         const includedMeetingStatus = await this.meetingStatusRepo.find({
             where:{
                 name: In(["Upcoming", "Rescheduling"])
@@ -245,7 +249,7 @@ export class SchedulerService {
         const meetingsNotEnded = await this.meetingRepo.find({
             where:{
                 meetingStatusId: In(includedMeetingStatusId),
-                start: LessThan(halfDayLater)
+                start: Between(oneDayLater15MinEarlier, oneDayLater15MinLater)
             }
         });
         var ordersIdToBeExamine = new Set(meetingsNotEnded.map((meeting) => meeting.orderId)); //Remove duplicates
@@ -261,10 +265,24 @@ export class SchedulerService {
             }
         });
         ordersToBeExamine.forEach(order => {
-            if(this.orderServices.getFirstMeetingStartTimeFromOrder(order) < halfDayLater && order.orderStatus.name == "Pending Approval"){
+            if(this.orderServices.getFirstMeetingStartTimeFromOrder(order) < oneDayLater15MinLater && this.orderServices.getFirstMeetingStartTimeFromOrder(order) > oneDayLater15MinEarlier && order.orderStatus.name == "Pending Approval"){
                 //Notify mentor
                 const notificationContent =
-                    'There is an order pending approval. It is only 24 hours away from the first meeting of that order. Please review the order and approve it. Otherwise the order will be automatically cancelled at 12 hours before the start of the first scheduled meeting.';
+                    'There is an order with ' + order.mentee.user.firstName + ' ' + order.mentee.user.lastName + ' pending approval. It is only 24 hours away from the first meeting of that order. Please review the order and approve it. Otherwise the order will be automatically cancelled at 12 hours before the start of the first scheduled meeting.';
+                this.realtimeService.publishNotificationToUserViaSocket(
+                    order.mentor.userId,
+                    notificationContent
+                );
+                this.notificationService.writeNotification(
+                    order.mentor.userId,
+                    order.mentor.user.email,
+                    notificationContent
+                );
+            }
+            if(this.orderServices.getFirstMeetingStartTimeFromOrder(order) < oneDayLater15MinLater && this.orderServices.getFirstMeetingStartTimeFromOrder(order) > oneDayLater15MinEarlier && order.orderStatus.name == "Upcoming"){
+                //Notify mentor
+                const notificationContent =
+                    'This is a reminder from Callmentor. Your meeting with ' + order.mentee.user.firstName + ' ' + order.mentee.user.lastName + ' will start in 24 hours.';
                 this.realtimeService.publishNotificationToUserViaSocket(
                     order.mentor.userId,
                     notificationContent
@@ -276,7 +294,7 @@ export class SchedulerService {
                 );
             }
         });
-        this.logger.log('Executed 30 minutes scan and remind mentor to approved orders before 24 hours job.');
+        this.logger.log('Executed 30 minutes scan and remind mentor an upcoming meeting, or to approved orders before 24 hours job.');
     }
 
     //Run Daily at 00:00 UTC
