@@ -290,15 +290,28 @@ export class OrderService {
         const order: any = {
             id: orderId,
         };
-        order.orderStatusId = 4; //Cancelled
+        order.orderStatus = await this.orderStatusRepo.findOne({
+            where: {
+                name: 'Cancelled',
+            },
+        }); //Cancelled
         if (softDelete) {
             order.deletedAt = new Date(); // Soft delete the order, mostly because it has been cancelled due to unpaid.
         }
+        const cancelledMeetingStatus = await this.meetingStatusRepo.findOne({
+            where: {
+                name: 'Cancelled',
+            },
+        });
+        const meetingsToSave = [];
         meetings.forEach(meeting => {
-            meeting.meetingStatusId = 3; //Cancelled
+            meetingsToSave.push({
+                id: meeting.id,
+                meetingStatus: cancelledMeetingStatus, //Cancelled
+            });
         });
         await this.orderRepo.save(order);
-        await this.meetingRepo.save(meetings);
+        await this.meetingRepo.save(meetingsToSave);
         meetings.forEach(async meeting => {
             await this.serviceService.releaseTimeSlot(
                 meeting.start,
@@ -312,24 +325,50 @@ export class OrderService {
         const order: any = {
             id: orderId,
         };
-        order.orderStatusId = 2; //Upcoming
+        order.orderStatus = await this.orderStatusRepo.findOne({
+            where: {
+                name: 'Upcoming',
+            },
+        }); //Upcoming
+        const upcomingMeetingStatus = await this.meetingStatusRepo.findOne({
+            where: {
+                name: 'Upcoming',
+            },
+        });
+        const meetingsToSave = [];
         meetings.forEach(meeting => {
-            meeting.meetingStatusId = 1; // Upcoming. Probably unchanged
+            meetingsToSave.push({
+                id: meeting.id,
+                meetingStatus: upcomingMeetingStatus, // Upcoming
+            });
         });
         await this.orderRepo.save(order);
-        await this.meetingRepo.save(meetings);
+        await this.meetingRepo.save(meetingsToSave);
     }
 
     async rejectOrder(orderId: number, meetings: Meeting[]) {
         const order: any = {
             id: orderId,
         };
-        order.orderStatusId = 6; //Rejected
+        order.orderStatus = await this.orderStatusRepo.findOne({
+            where: {
+                name: 'Rejected',
+            },
+        }); //Rejected
+        const cancelledMeetingStatus = await this.meetingStatusRepo.findOne({
+            where: {
+                name: 'Cancelled',
+            },
+        });
+        const meetingsToSave = [];
         meetings.forEach(meeting => {
-            meeting.meetingStatusId = 3; //Cancelled
+            meetingsToSave.push({
+                id: meeting.id,
+                meetingStatus: cancelledMeetingStatus, //Cancelled
+            });
         });
         this.orderRepo.save(order);
-        this.meetingRepo.save(meetings);
+        this.meetingRepo.save(meetingsToSave);
     }
 
     async rescheduleMeeting(meeting: Meeting, newTimeslotId: number, newStart: string) {
