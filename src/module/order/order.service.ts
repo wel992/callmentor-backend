@@ -36,7 +36,7 @@ export class OrderService {
         private readonly meetingStatusRepo: Repository<MeetingStatus>,
         @InjectRepository(OrderStatus)
         private readonly orderStatusRepo: Repository<OrderStatus>,
-        private readonly serviceService: ServiceService,
+        private readonly serviceService: ServiceService
     ) {}
 
     async generateCart(body: { from: string; cart: number[] }): Promise<CartItemDto[]> {
@@ -166,7 +166,7 @@ export class OrderService {
                 mentee: { user: true },
                 mentor: { user: true },
                 orderStatus: true,
-                meeting: {meetingStatus:true}
+                meeting: { meetingStatus: true },
             },
         });
         // if (order.userId !== currentUser.id) {
@@ -193,7 +193,7 @@ export class OrderService {
             where: { id: meetingId },
             relations: {
                 order: { mentee: { user: true }, mentor: { user: true } },
-                meetingStatus: true
+                meetingStatus: true,
             },
         });
         return meeting;
@@ -286,9 +286,12 @@ export class OrderService {
         return order;
     }
 
-    async cancelOrder(order: Order, meetings: Meeting[], softDelete:boolean = false) {
+    async cancelOrder(orderId: number, meetings: Meeting[], softDelete: boolean = false) {
+        const order: any = {
+            id: orderId,
+        };
         order.orderStatusId = 4; //Cancelled
-        if(softDelete){
+        if (softDelete) {
             order.deletedAt = new Date(); // Soft delete the order, mostly because it has been cancelled due to unpaid.
         }
         meetings.forEach(meeting => {
@@ -297,20 +300,30 @@ export class OrderService {
         await this.orderRepo.save(order);
         await this.meetingRepo.save(meetings);
         meetings.forEach(async meeting => {
-            await this.serviceService.releaseTimeSlot(meeting.start, meeting.end, order.mentorId);
+            await this.serviceService.releaseTimeSlot(
+                meeting.start,
+                meeting.end,
+                order.mentorId
+            );
         });
     }
 
-    async approveOrder(order: Order, meetings: Meeting[]) {
+    async approveOrder(orderId: number, meetings: Meeting[]) {
+        const order: any = {
+            id: orderId,
+        };
         order.orderStatusId = 2; //Upcoming
         meetings.forEach(meeting => {
             meeting.meetingStatusId = 1; // Upcoming. Probably unchanged
         });
-        this.orderRepo.save(order);
-        this.meetingRepo.save(meetings);
+        await this.orderRepo.save(order);
+        await this.meetingRepo.save(meetings);
     }
 
-    async rejectOrder(order: Order, meetings: Meeting[]) {
+    async rejectOrder(orderId: number, meetings: Meeting[]) {
+        const order: any = {
+            id: orderId,
+        };
         order.orderStatusId = 6; //Rejected
         meetings.forEach(meeting => {
             meeting.meetingStatusId = 3; //Cancelled
@@ -330,11 +343,15 @@ export class OrderService {
         meeting.rescheduledEnd = new Date(startDate.getTime() + millDuration);
         meeting.meetingStatus = await this.meetingStatusRepo.findOne({
             where: {
-                name: "Rescheduling"
-            }
+                name: 'Rescheduling',
+            },
         });
 
-        await this.serviceService.bookTimeSlots(meeting.rescheduledStart, meeting.rescheduledEnd, meeting.order.mentorId)
+        await this.serviceService.bookTimeSlots(
+            meeting.rescheduledStart,
+            meeting.rescheduledEnd,
+            meeting.order.mentorId
+        );
         meeting = await this.meetingRepo.save(meeting);
         //await this.timeslotSplit(newTimeslot, meeting.start, meeting.end);
 
@@ -343,12 +360,16 @@ export class OrderService {
 
     async acceptRescheduledMeeting(meeting: Meeting) {
         //Release timeslot for the old time
-        await this.serviceService.releaseTimeSlot(meeting.start, meeting.end, meeting.order.mentorId)
+        await this.serviceService.releaseTimeSlot(
+            meeting.start,
+            meeting.end,
+            meeting.order.mentorId
+        );
 
         meeting.meetingStatus = await this.meetingStatusRepo.findOne({
             where: {
-                name: "Upcoming"
-            }
+                name: 'Upcoming',
+            },
         });
         meeting.start = meeting.rescheduledStart;
         meeting.end = meeting.rescheduledEnd;
@@ -358,11 +379,15 @@ export class OrderService {
 
     async rejectRescheduledMeeting(meeting: Meeting) {
         //Release timeslot for the new time
-        await this.serviceService.releaseTimeSlot(meeting.rescheduledStart, meeting.rescheduledEnd, meeting.order.mentorId)
+        await this.serviceService.releaseTimeSlot(
+            meeting.rescheduledStart,
+            meeting.rescheduledEnd,
+            meeting.order.mentorId
+        );
         meeting.meetingStatus = await this.meetingStatusRepo.findOne({
             where: {
-                name: "Upcoming"
-            }
+                name: 'Upcoming',
+            },
         });
         meeting.rescheduledStart = null;
         meeting.rescheduledEnd = null;
@@ -370,7 +395,7 @@ export class OrderService {
         return meeting;
     }
 
-    async hasAccessToOrder(orderId: number, userId: number):Promise<boolean> {
+    async hasAccessToOrder(orderId: number, userId: number): Promise<boolean> {
         const order = await this.orderRepo.findOne({
             where: { id: orderId },
             relations: {
@@ -378,10 +403,9 @@ export class OrderService {
                 mentor: { user: true },
             },
         });
-        if (order.mentee.user.id == userId || order.mentor.user.id == userId){
+        if (order.mentee.user.id == userId || order.mentor.user.id == userId) {
             return true;
-        }
-        else{
+        } else {
             return false;
         }
     }
@@ -403,21 +427,20 @@ export class OrderService {
     //     // }
 
     //     const meetings = await this.meetingRepo.find({
-    //         where 
-    //     })  
+    //         where
+    //     })
     // }
 
-    getFirstMeetingStartTimeFromOrder(order:Order):Date{
+    getFirstMeetingStartTimeFromOrder(order: Order): Date {
         const meetings = order.meeting;
-        var minDate = new Date(3000, 1, 1); //1000 years later
+        let minDate = new Date(3000, 1, 1); //1000 years later
         meetings.forEach(meeting => {
-            if(meeting.start < minDate){
+            if (meeting.start < minDate) {
                 minDate = meeting.start;
             }
         });
         return minDate;
     }
-
 
     private getStartEnd(duration, start: string) {
         const actualStart = new Date(start);
@@ -427,8 +450,6 @@ export class OrderService {
             end: actualEnd,
         };
     }
-
-    
 
     // private async timeslotSplit(
     //     timeslot: Timeslot,

@@ -8,6 +8,9 @@ export const entityConfigs = {
             sortableColumns: ['id', 'email', 'firstName', 'lastName'],
             defaultSortBy: [['id', 'DESC']],
             searchableColumns: ['email', 'firstName', 'lastName'],
+            filterableColumns: {
+                id: [FilterOperator.IN],
+            },
         },
         reportableColumns: ['avatarId', 'email', 'firstName', 'lastName', 'userRoles'],
         noneditableColumns: [
@@ -45,6 +48,7 @@ export const entityConfigs = {
                 'field.name',
             ],
             filterableColumns: {
+                id: [FilterOperator.IN],
                 userId: [FilterOperator.EQ],
             },
         },
@@ -73,6 +77,9 @@ export const entityConfigs = {
                 'mentor.user.firstName',
                 'mentor.user.lastName',
             ],
+            filterableColumns: {
+                id: [FilterOperator.IN],
+            },
         },
         reportableColumns: ['id'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
@@ -127,6 +134,7 @@ export const entityConfigs = {
                 'expertise.name',
             ],
             filterableColumns: {
+                id: [FilterOperator.IN],
                 userId: [FilterOperator.EQ],
                 'serviceForSearch.serviceTypeId': [FilterOperator.IN],
                 locationId: [FilterOperator.IN],
@@ -169,6 +177,9 @@ export const entityConfigs = {
             sortableColumns: ['id', 'name'],
             defaultSortBy: [['id', 'ASC']],
             searchableColumns: ['name'],
+            filterableColumns: {
+                id: [FilterOperator.IN],
+            },
         },
         reportableColumns: ['name'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
@@ -179,6 +190,9 @@ export const entityConfigs = {
             sortableColumns: ['id', 'name'],
             defaultSortBy: [['id', 'ASC']],
             searchableColumns: ['name'],
+            filterableColumns: {
+                id: [FilterOperator.IN],
+            },
         },
         reportableColumns: ['name', 'location', 'size'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
@@ -192,6 +206,9 @@ export const entityConfigs = {
             sortableColumns: ['id', 'name'],
             defaultSortBy: [['id', 'ASC']],
             searchableColumns: ['name'],
+            filterableColumns: {
+                id: [FilterOperator.IN],
+            },
         },
         reportableColumns: ['name'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
@@ -201,6 +218,9 @@ export const entityConfigs = {
             sortableColumns: ['id', 'name'],
             defaultSortBy: [['id', 'ASC']],
             searchableColumns: ['name'],
+            filterableColumns: {
+                id: [FilterOperator.IN],
+            },
         },
         reportableColumns: ['name'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
@@ -210,6 +230,9 @@ export const entityConfigs = {
             sortableColumns: ['id', 'name'],
             defaultSortBy: [['id', 'ASC']],
             searchableColumns: ['name'],
+            filterableColumns: {
+                id: [FilterOperator.IN],
+            },
         },
         reportableColumns: ['name'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
@@ -219,6 +242,9 @@ export const entityConfigs = {
             sortableColumns: ['id', 'city'],
             defaultSortBy: [['id', 'ASC']],
             searchableColumns: ['city'],
+            filterableColumns: {
+                id: [FilterOperator.IN],
+            },
         },
         reportableColumns: ['city'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
@@ -228,6 +254,9 @@ export const entityConfigs = {
             sortableColumns: ['id', 'name', 'order'],
             defaultSortBy: [['order', 'ASC']],
             searchableColumns: ['name'],
+            filterableColumns: {
+                id: [FilterOperator.IN],
+            },
         },
         reportableColumns: ['name', 'workflowConfig'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
@@ -237,6 +266,9 @@ export const entityConfigs = {
             sortableColumns: ['id', 'name'],
             defaultSortBy: [['id', 'ASC']],
             searchableColumns: ['name'],
+            filterableColumns: {
+                id: [FilterOperator.IN],
+            },
         },
         reportableColumns: ['name', 'emailPostfix'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
@@ -246,6 +278,9 @@ export const entityConfigs = {
             sortableColumns: ['id', 'name'],
             defaultSortBy: [['id', 'ASC']],
             searchableColumns: ['name'],
+            filterableColumns: {
+                id: [FilterOperator.IN],
+            },
         },
         reportableColumns: ['name'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
@@ -257,6 +292,7 @@ export const entityConfigs = {
             defaultSortBy: [['id', 'ASC']],
             searchableColumns: ['serviceType.name', 'description', 'duration', 'price'],
             filterableColumns: {
+                id: [FilterOperator.IN],
                 mentorId: [FilterOperator.EQ],
                 isAvailable: [FilterOperator.EQ],
                 'timeslotsAvailable.start': [FilterOperator.GTE],
@@ -276,11 +312,14 @@ export const entityConfigs = {
             defaultSortBy: [['start', 'DESC']],
             searchableColumns: ['start', 'end'],
             filterableColumns: {
+                id: [FilterOperator.IN],
                 start: [FilterOperator.BTW],
                 end: [FilterOperator.BTW],
                 'servicesAccepted.id': [FilterOperator.EQ],
                 mentorId: [FilterOperator.EQ],
+                isAvailable: [FilterOperator.EQ],
             },
+            maxLimit: 1500,
         },
         reportableColumns: ['start', 'end'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
@@ -294,6 +333,9 @@ export const entityConfigs = {
             sortableColumns: ['id', 'name'],
             defaultSortBy: [['id', 'ASC']],
             searchableColumns: ['name'],
+            filterableColumns: {
+                id: [FilterOperator.IN],
+            },
         },
         reportableColumns: ['name'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
@@ -303,6 +345,9 @@ export const entityConfigs = {
             sortableColumns: ['id', 'name'],
             defaultSortBy: [['id', 'ASC']],
             searchableColumns: ['name'],
+            filterableColumns: {
+                id: [FilterOperator.IN],
+            },
         },
         reportableColumns: ['name'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
@@ -329,6 +374,7 @@ export const entityConfigs = {
             defaultSortBy: [['meeting.start', 'ASC']],
             searchableColumns: [],
             filterableColumns: {
+                id: [FilterOperator.IN],
                 mentorId: [FilterOperator.EQ],
                 menteeId: [FilterOperator.EQ],
                 'orderStatus.name': [FilterOperator.EQ, FilterOperator.IN],
@@ -351,6 +397,7 @@ export const entityConfigs = {
             defaultSortBy: [['start', 'ASC']],
             searchableColumns: [],
             filterableColumns: {
+                id: [FilterOperator.IN],
                 orderId: [FilterOperator.EQ],
                 start: [FilterOperator.BTW, FilterOperator.GTE],
                 'meetingStatus.name': [FilterOperator.EQ, FilterOperator.IN],
@@ -365,6 +412,9 @@ export const entityConfigs = {
             sortableColumns: ['id', 'name'],
             defaultSortBy: [['id', 'ASC']],
             searchableColumns: ['name'],
+            filterableColumns: {
+                id: [FilterOperator.IN],
+            },
         },
         reportableColumns: ['name'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
@@ -374,6 +424,9 @@ export const entityConfigs = {
             sortableColumns: ['id', 'name'],
             defaultSortBy: [['id', 'ASC']],
             searchableColumns: ['name'],
+            filterableColumns: {
+                id: [FilterOperator.IN],
+            },
         },
         reportableColumns: ['name'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
@@ -383,6 +436,9 @@ export const entityConfigs = {
             sortableColumns: ['id', 'name'],
             defaultSortBy: [['id', 'ASC']],
             searchableColumns: ['name'],
+            filterableColumns: {
+                id: [FilterOperator.IN],
+            },
         },
         reportableColumns: ['name'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
@@ -392,6 +448,9 @@ export const entityConfigs = {
             sortableColumns: ['id', 'name'],
             defaultSortBy: [['id', 'ASC']],
             searchableColumns: ['name'],
+            filterableColumns: {
+                id: [FilterOperator.IN],
+            },
         },
         reportableColumns: ['name'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
@@ -403,6 +462,7 @@ export const entityConfigs = {
             defaultSortBy: [['startDate', 'DESC']],
             searchableColumns: ['description'],
             filterableColumns: {
+                id: [FilterOperator.IN],
                 userId: [FilterOperator.EQ],
             },
         },
@@ -416,6 +476,7 @@ export const entityConfigs = {
             defaultSortBy: [['startDate', 'DESC']],
             searchableColumns: ['description'],
             filterableColumns: {
+                id: [FilterOperator.IN],
                 userId: [FilterOperator.EQ],
             },
         },
@@ -428,6 +489,7 @@ export const entityConfigs = {
             defaultSortBy: [['createdAt', 'DESC']],
             searchableColumns: ['notificationContent'],
             filterableColumns: {
+                id: [FilterOperator.IN],
                 sendToUserId: [FilterOperator.EQ],
                 // isRead: [FilterOperator.EQ],
             },
@@ -442,6 +504,9 @@ export const entityConfigs = {
             sortableColumns: ['id', 'name'],
             defaultSortBy: [['id', 'ASC']],
             searchableColumns: ['name'],
+            filterableColumns: {
+                id: [FilterOperator.IN],
+            },
         },
         reportableColumns: ['name'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
