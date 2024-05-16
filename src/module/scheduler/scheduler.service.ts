@@ -15,6 +15,7 @@ import { now } from 'moment';
 import { MeetingStatus } from '@/entity/meetingStatus.entity';
 import { Meeting } from '@/entity/meeting.entity';
 import { OrderStatus } from '@/entity/orderStatus.entity';
+import { ReportStatus } from '@/entity/reportStatus.entity';
 
 @Injectable()
 export class SchedulerService {
@@ -34,6 +35,8 @@ export class SchedulerService {
         private readonly orderRepo: Repository<Order>,
         @InjectRepository(Report)
         private readonly reportRepo: Repository<Report>,
+        @InjectRepository(ReportStatus)
+        private readonly reportStatusRepo: Repository<ReportStatus>,
         @InjectRepository(Meeting)
         private readonly meetingRepo: Repository<Meeting>,
         @InjectRepository(MeetingStatus)
@@ -368,9 +371,19 @@ export class SchedulerService {
     async scanAndMarkOrderAsEnded() {
         this.logger.log('Started 30 minutes order ended scan job.');
         const nowTime = new Date();
+        const upcomingOrderStatus = await this.orderStatusRepo.findOne({
+            where: {
+                name: "Upcoming",
+            },
+        });
+        const endedOrderStatus = await this.orderStatusRepo.findOne({
+            where: {
+                name: "Ended",
+            },
+        });
         const allOrders = await this.orderRepo.find({
-            where: { orderStatusId: In([2, 5]) },
-        }); //Upcoming, Pending Approval
+            where: { orderStatusId: upcomingOrderStatus.id },
+        }); //Upcoming
         allOrders.forEach(async order => {
             const orderDetail = await this.orderServices.getOrderDetails(order.id);
             const meetings = orderDetail.meetings;
@@ -382,7 +395,7 @@ export class SchedulerService {
                 }
             });
             if (orderEnded) {
-                order.orderStatusId = 3; //Ended
+                order.orderStatus = endedOrderStatus; //Ended
                 order.endedAt = nowTime;
                 this.orderRepo.save(order);
                 this.logger.log('Order No.' + order.id + ' has ended.');
@@ -448,8 +461,23 @@ export class SchedulerService {
     @Cron('0 0 0 * * *')
     async dailyTransferMoneyForMentor() {
         this.logger.log('Started daily money transfer job...');
+        const endedOrderStatus = await this.orderStatusRepo.findOne({
+            where: {
+                name: "Ended",
+            },
+        });
+        const completedOrderStatus = await this.orderStatusRepo.findOne({
+            where: {
+                name: "Completed",
+            },
+        });
+        const resolvedReportStatus = await this.reportStatusRepo.findOne({
+            where: {
+                name: "resolved",
+            },
+        });
         const allEndedOrders = await this.orderRepo.find({
-            where: { orderStatusId: In([3]) },
+            where: { orderStatusId: endedOrderStatus.id },
         }); //Find orders with Ended status
         const dateOffset = 24 * 60 * 60 * 1000 * 7; //7 days
         const threeDaysAgo = new Date();
@@ -461,7 +489,7 @@ export class SchedulerService {
                     where: { orderId: order.id },
                 });
                 //If there is no report or the report status is resolved.
-                if (!report || report.reportStatusId == 2) {
+                if (!report || report.reportStatusId == resolvedReportStatus.id) {
                     if (order.totalPrice > 0) {
                         //Issue the transfer
                         await this.stripeServices.sendMoneyToMentor(
@@ -471,7 +499,7 @@ export class SchedulerService {
                     }
 
                     //Mark this order from Ended to Completed
-                    order.orderStatusId = 7; //completed
+                    order.orderStatus = completedOrderStatus; //completed
                     this.orderRepo.save(order);
                     this.logger.log(
                         'Sent ' +
