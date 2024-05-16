@@ -142,4 +142,9 @@ export class Mentor {
         nullable: true,
     })
     stripeId?: string;
+
+    @Column({
+        default: false
+    })
+    ifProvideReferral?: boolean
 }
