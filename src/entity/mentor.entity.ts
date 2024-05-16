@@ -1,4 +1,5 @@
 import {
+    AfterLoad,
     Column,
     CreateDateColumn,
     DeleteDateColumn,
@@ -22,6 +23,7 @@ import { MentorStatus } from './mentorStatus.entity';
 import { Expertise } from './expertise.entity';
 import { Language } from './language.entity';
 import { JobType } from './job-type.entity';
+import { Alias } from 'typeorm/query-builder/Alias';
 
 /**
  * 从业者(导师)
@@ -118,6 +120,31 @@ export class Mentor {
     })
     @JoinTable()
     expertise: Expertise[];
+
+    // @VirtualColumn({
+    //     type: "varchar",
+    //     query: (alias) => 
+    //     `SELECT STRING_AGG(a.name, ',')
+    //     FROM 
+    //     (SELECT name FROM expertise
+    //     JOIN mentor_expertise_expertise AS me ON me.expertiseId = expertise.id
+    //     JOIN mentor on me.mentorId = mentor.id
+    //     WHERE mentor.id = ${alias}.id
+    //     UNION ALL
+    //     SELECT name FROM service_type
+    //     JOIN service AS s ON s.serviceTypeId = service_type.id
+    //     JOIN mentor ON s.mentorId = mentor.id
+    //     WHERE mentor.id = ${alias}.id AND s.isAvailable = 1 
+    //     ) a`
+    // })
+    // tags: string
+
+    tags: string;
+
+    @AfterLoad()
+    updateTags() {
+        this.tags = this.expertise.map((a)=>a.name).concat(this.service.filter((a)=>a.isAvailable).map((a)=> a.serviceType.name)).join(',');
+    }
 
     @ManyToMany(() => Language, {
         createForeignKeyConstraints: false,
