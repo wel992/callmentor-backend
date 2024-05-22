@@ -24,6 +24,7 @@ import { StripeService } from '../stripe/stripe.service';
 import { GeneralEntityService } from '../generalEntity/generalEntity.service';
 import { RealtimeService } from '../realtime/realtime.service';
 import { NotificationService } from '../notification/notification.service';
+import { GoogleWPSService } from '../google/googleWPS.service';
 // import { SchedulerService } from '../scheduler/scheduler.service';
 
 @Controller('order')
@@ -36,7 +37,8 @@ export class OrderController {
         private readonly stripeService: StripeService,
         private readonly generalEntityService: GeneralEntityService,
         private readonly realtimeService: RealtimeService,
-        private readonly notificationService: NotificationService
+        private readonly notificationService: NotificationService,
+        private readonly googleWPSService: GoogleWPSService,
         //
     ) {}
 
@@ -106,8 +108,11 @@ export class OrderController {
             service,
             googleDriveFolderId,
             payment_session.id,
-            price
+            price,
         );
+
+        //Create the google doc containing mentee's comments
+        await this.googleWPSService.createCommentDoc(googleDriveFolderId, orderRequest.comment)
 
         // create meeting(s)
         for (const m of meetings) {
@@ -871,5 +876,11 @@ export class OrderController {
         );
 
         return meeting;
+    }
+
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
+    @Get('/numOfOrders')
+    public async getNumberOfOrdersThisMonth(@CurrentUser() user: CurrentUserType): Promise<number>{
+        return await this.orderService.getNumberOfOrdersFinishedThisMonth(user);
     }
 }

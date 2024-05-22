@@ -9,6 +9,7 @@ import { join } from 'path';
 import 'dotenv/config';
 import { envConfigObj } from '@/config';
 import { ReadStream } from 'fs';
+import { GoogleDriveService } from './googleDrive.service';
 
 /**
  * CURRENTLY NOT IN USE.
@@ -23,7 +24,9 @@ export class GoogleWPSService {
     slides: slides_v1.Slides;
     rootFolderId: string;
 
-    constructor() {
+    constructor(
+        private readonly googleDriveService: GoogleDriveService
+    ) {
         const googleConfig = envConfigObj().google;
 
         const SCOPES = ['https://www.googleapis.com/auth/drive'];
@@ -44,5 +47,23 @@ export class GoogleWPSService {
         const slidesService = slides({ version: 'v1', auth });
         this.slides = slidesService;
         this.rootFolderId = googleConfig.rootFolderId;
+        
+    }
+
+    public async createCommentDoc(folderId: string, comment: string){
+        const newDoc = await this.googleDriveService.createFile("comment", "docs" , folderId);
+        this.docs.documents.batchUpdate({
+            documentId: newDoc.data.id,
+            requestBody:{
+                requests:[{
+                    insertText:{
+                        text: comment,
+                        location:{
+                            index: 1
+                        }
+                    }
+                }]
+            }
+        })
     }
 }

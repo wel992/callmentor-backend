@@ -7,6 +7,7 @@ export class SignupDto {
 
 export class SignupExternalDto {
     email?: string;
+    eduEmail?: string;
     externalLoginId?: string;
     oneTimePassword?: string;
     isMentor?: boolean;

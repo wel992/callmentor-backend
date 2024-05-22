@@ -24,6 +24,9 @@ export class User {
     email: string;
 
     @Column({ nullable: true })
+    eduEmail: string;
+
+    @Column({ nullable: true })
     passwordHashed: string;
 
     @Column({ nullable: true })

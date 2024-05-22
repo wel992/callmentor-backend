@@ -132,6 +132,18 @@ export class StripeService {
     }
 
     /**
+     * Get Mentor's current stripe balance in cents
+     * @param stripeId 
+     * @returns 
+     */
+    public async getStripeBalance(stripeId: string) {
+        const balance = await this.stripe.balance.retrieve({
+            stripeAccount: stripeId,
+        });
+        return balance.available[0].amount;
+    }
+
+    /**
      * Get a new account link for the user, when the previous one expired or lost
      */
     public async refreshAccountLink(currentUser: CurrentUserType) {

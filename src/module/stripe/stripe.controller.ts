@@ -52,4 +52,17 @@ export class StripeController {
             ),
         };
     }
+
+    /**
+     * Return mentor balance in cents. Exception if requested from a mentee.
+     * @param user 
+     * @returns 
+     */
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
+    @Get('/balance')
+    async GetBalance(@CurrentUser() user: CurrentUserType) {
+        const stripeAccount = await this.stripeService.getStripeUserAccount(user);
+        return await this.stripeService.getStripeBalance(stripeAccount.id);
+    }
+    
 }

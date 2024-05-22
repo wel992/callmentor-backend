@@ -1,7 +1,7 @@
 import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
 import { Mentor } from '@/entity/mentor.entity';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository, MoreThanOrEqual } from 'typeorm';
+import { In, Repository, MoreThanOrEqual, Between } from 'typeorm';
 import Timeslot from '@/entity/timeslot.entity';
 import { Service } from '@/entity/service.entity';
 import { CartItemDto, OrderRequest } from './dto/cart.dto';
@@ -36,7 +36,7 @@ export class OrderService {
         private readonly meetingStatusRepo: Repository<MeetingStatus>,
         @InjectRepository(OrderStatus)
         private readonly orderStatusRepo: Repository<OrderStatus>,
-        private readonly serviceService: ServiceService
+        private readonly serviceService: ServiceService,
     ) {}
 
     async generateCart(body: { from: string; cart: number[] }): Promise<CartItemDto[]> {
@@ -81,7 +81,7 @@ export class OrderService {
         service: Service,
         googleDriveFolderId: string,
         payment_session: string,
-        price: number
+        price: number,
     ) {
         const order = new Order();
         order.paymentSession = payment_session;
@@ -479,6 +479,31 @@ export class OrderService {
             }
         });
         return minDate;
+    }
+
+    async getNumberOfOrdersFinishedThisMonth(user: CurrentUserType):Promise<number>{
+        const mentorRecord = await this.mentorRepo.findOneOrFail({
+            where: {
+                userId: user.id,
+            },
+        });
+        const now = new Date();
+        var firstDayOfThisMonth = new Date();
+        firstDayOfThisMonth.setDate(1);
+        firstDayOfThisMonth.setHours(0, 0, 0, 0);
+        const orderCompletedStatus = await this.orderStatusRepo.findOne({
+            where:{
+                name: "Completed"
+            }
+        });
+        const orders = await this.orderRepo.find({
+            where:{
+                mentorId: mentorRecord.id,
+                completedAt: Between(firstDayOfThisMonth, now),
+                orderStatusId: orderCompletedStatus.id
+            }
+        })
+        return orders.length;
     }
 
     private getStartEnd(duration, start: string) {

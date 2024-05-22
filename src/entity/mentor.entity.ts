@@ -1,5 +1,9 @@
 import {
+    AfterInsert,
     AfterLoad,
+    AfterUpdate,
+    BeforeInsert,
+    BeforeUpdate,
     Column,
     CreateDateColumn,
     DeleteDateColumn,
@@ -138,12 +142,13 @@ export class Mentor {
     //     ) a`
     // })
     // tags: string
-
+    @Column({ nullable: true })
     tags: string;
 
-    @AfterLoad()
+    @BeforeUpdate()
+    @BeforeInsert()
     updateTags() {
-        this.tags = this.expertise.map((a)=>a.name).concat(this.service.filter((a)=>a.isAvailable).map((a)=> a.serviceType.name)).join(',');
+        this.tags = this.expertise.map((a)=>a.name).join(',');
     }
 
     @ManyToMany(() => Language, {
