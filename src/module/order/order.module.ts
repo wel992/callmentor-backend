@@ -20,6 +20,7 @@ import { NotificationModule } from '../notification/notification.module';
 import { ScheduleModule } from '@nestjs/schedule';
 import { ServiceModule } from '../service/service.module';
 import { ServiceService } from '../service/service.service';
+import { GoogleWPSService } from '../google/googleWPS.service';
 
 @Module({
     imports: [
@@ -41,6 +42,7 @@ import { ServiceService } from '../service/service.service';
         NotificationModule,
         ScheduleModule,
         ServiceModule,
+        GoogleModule
     ],
     controllers: [OrderController],
     providers: [OrderService],

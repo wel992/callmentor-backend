@@ -500,6 +500,7 @@ export class SchedulerService {
 
                     //Mark this order from Ended to Completed
                     order.orderStatus = completedOrderStatus; //completed
+                    order.completedAt = new Date();
                     this.orderRepo.save(order);
                     this.logger.log(
                         'Sent ' +

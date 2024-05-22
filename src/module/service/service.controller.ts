@@ -27,11 +27,7 @@ export class ServiceController {
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
     @Post('addTimeRange')
     async addTimeRange(@CurrentUser() user: CurrentUserType, @Body() body) {
-        const mentorId = body.mentorId;
-        const mentorMatch = await this.serviceService.isMentorMatch(user.id, mentorId);
-        if (!mentorMatch) {
-            throw UnauthorizedException;
-        }
+        const mentorId = await this.serviceService.getMenotorId(user);
         const servicesMatch = await this.serviceService.isServicesMatch(
             mentorId,
             body.servicesAccepted
@@ -61,12 +57,7 @@ export class ServiceController {
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
     @Post('removeTimeRange')
     async removeTimeRange(@CurrentUser() user: CurrentUserType, @Body() body) {
-        const mentorId = body.mentorId;
-        const mentorMatch = await this.serviceService.isMentorMatch(user.id, mentorId);
-        if (!mentorMatch) {
-            throw UnauthorizedException;
-        }
-
+        const mentorId = await this.serviceService.getMenotorId(user);
         const startDateSet = this.serviceService.getStartDateSet(body.start, body.end);
 
         return await this.serviceService.deleteTimeSlot(mentorId, startDateSet);
@@ -75,11 +66,7 @@ export class ServiceController {
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
     @Post('updateTimeRange')
     async updateTimeRange(@CurrentUser() user: CurrentUserType, @Body() body) {
-        const mentorId = body.mentorId;
-        const mentorMatch = await this.serviceService.isMentorMatch(user.id, mentorId);
-        if (!mentorMatch) {
-            throw UnauthorizedException;
-        }
+        const mentorId = await this.serviceService.getMenotorId(user);
         const servicesMatch = await this.serviceService.isServicesMatch(
             mentorId,
             body.servicesAccepted

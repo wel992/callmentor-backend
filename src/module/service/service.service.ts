@@ -8,6 +8,7 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import * as moment from 'moment';
+import { warn } from 'console';
 
 @Injectable()
 export class ServiceService {
@@ -57,24 +58,24 @@ export class ServiceService {
         return true;
     }
 
-    /**
-     * Check if the mentor and the user are the same person.
-     * @param userid
-     * @param mentorId
-     * @returns
-     */
-    async isMentorMatch(userid: number, mentorId: number): Promise<boolean> {
-        const mentorRecord = await this.mentorRepo.findOne({
-            where: {
-                id: mentorId,
-            },
-        });
-        if (mentorRecord && mentorRecord.userId == userid) {
-            return true;
-        } else {
-            return false;
-        }
-    }
+    // /**
+    //  * Check if the mentor and the user are the same person.
+    //  * @param userid
+    //  * @param mentorId
+    //  * @returns
+    //  */
+    // async isMentorMatch(userid: number, mentorId: number): Promise<boolean> {
+    //     const mentorRecord = await this.mentorRepo.findOne({
+    //         where: {
+    //             id: mentorId,
+    //         },
+    //     });
+    //     if (mentorRecord && mentorRecord.userId == userid) {
+    //         return true;
+    //     } else {
+    //         return false;
+    //     }
+    // }
 
     /**
      * Check if series to service ids indeed belong to the specified mentor
@@ -114,7 +115,18 @@ export class ServiceService {
             newTimeSlots.push(newTimeSlot);
         });
         await this.timeslotRepo.save(newTimeSlots);
-        return { isSuccess: true };
+
+        //Check if there is no other time slots allowing resume rewrite
+        // const warning = checkOddNumberOfResumeTimeslots();
+        // switch(warning){
+        //     case 0:
+        //         return { isSuccess: true };
+        //     case 1:
+        //         const warningMsg = "There is only "
+        //         return { isSuccess: true };
+        // }
+
+        
     }
 
     async deleteTimeSlot(mentorId: number, startTimes: Date[]) {
@@ -211,6 +223,15 @@ export class ServiceService {
         await this.timeslotRepo.save(slots);
     }
 
+    async getMenotorId(user: CurrentUserType): Promise<number> {
+        const mentorRecord = await this.mentorRepo.findOneOrFail({
+                    where: {
+                        userId: user.id,
+                    },
+                });
+        return mentorRecord.id
+    }
+
     getStartDateSet(start: string | Date, end: string | Date) {
         const startDateSet = [];
         let currentStartDate = moment(start);
@@ -220,5 +241,9 @@ export class ServiceService {
             currentStartDate = currentStartDate.add(30, 'minutes'); // Add 30 min
         }
         return startDateSet;
+    }
+
+    private checkOddNumberOfResumeTimeslots(){
+
     }
 }

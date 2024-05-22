@@ -107,4 +107,7 @@ export class Order {
 
     @Column({ default: null })
     endedAt?: Date;
+
+    @Column({ default: null })
+    completedAt?: Date;
 }
