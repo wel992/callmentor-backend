@@ -132,6 +132,7 @@ export const entityConfigs = {
                 'service.serviceType.name',
                 'expertise.id',
                 'expertise.name',
+                'ifProvideReferral',
             ],
             filterableColumns: {
                 id: [FilterOperator.IN],
