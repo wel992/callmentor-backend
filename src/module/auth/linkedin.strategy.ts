@@ -9,27 +9,31 @@ config();
 
 @Injectable()
 export class LinkedinStrategy extends PassportStrategy(Strategy, 'linkedin') {
-
-  constructor() {
-    super({
-      clientID: envConfigObj().linkedInSSO.clientId,
-      clientSecret: envConfigObj().linkedInSSO.secret,
-      callbackURL: envConfigObj().general.host + '/auth/linkedin/callback',
-      scope: ['profile', 'email', 'openid'],
-    });
-  }
-
-  async validate (accessToken: string, refreshToken: string, profile: any, done: VerifyCallback): Promise<any> {
-    const { givenName, familyName, email, picture, id } = profile
-    const user = {
-      email: email,
-      firstName: givenName,
-      lastName: familyName,
-      picture: picture,
-      accessToken, 
-      externalLoginId : id,
-      identityProvider: "LinkedIn"
+    constructor() {
+        super({
+            clientID: envConfigObj().linkedInSSO.clientId,
+            clientSecret: envConfigObj().linkedInSSO.secret,
+            callbackURL: envConfigObj().general.host + '/auth/linkedin/callback',
+            scope: ['profile', 'email', 'openid'],
+        });
     }
-    done(null, user);
-  }
+
+    async validate(
+        accessToken: string,
+        refreshToken: string,
+        profile: any,
+        done: VerifyCallback
+    ): Promise<any> {
+        const { givenName, familyName, email, picture, id } = profile;
+        const user = {
+            email: email,
+            firstName: givenName,
+            lastName: familyName,
+            picture: picture,
+            accessToken,
+            externalLoginId: id,
+            identityProvider: 'LinkedIn',
+        };
+        done(null, user);
+    }
 }

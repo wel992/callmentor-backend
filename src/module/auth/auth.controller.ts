@@ -9,6 +9,7 @@ import {
     ParseIntPipe,
     UnauthorizedException,
     Req,
+    Redirect,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
@@ -22,7 +23,7 @@ import { TokenInfoDto } from './dto/tokenInfo.dto';
 import { Permission } from '@/entity/permission.entity';
 import { RolesGuard } from '@/guards/roles.guard';
 import { CurrentUserType } from '@/decorators/currentUserType';
-
+import { envConfigObj } from '@/config';
 
 /**
  * auth controller
@@ -33,6 +34,13 @@ export class AuthController {
         @Inject(AuthService) private readonly authService: AuthService,
         @Inject(JwtService) private readonly jwtService: JwtService
     ) {}
+
+    // @Get('/test')
+    // @Redirect(envConfigObj().general.frontendHost, 301)
+    // async test() {
+    //     console.log(envConfigObj().general.frontendHost);
+    //     return { url: envConfigObj().general.frontendHost };
+    // }
 
     @Get('/getBaseToken')
     async getBaseToken() {
@@ -131,7 +139,7 @@ export class AuthController {
 
     /**
      * Endpoint to start a "sign-in via Google" challenge
-     * @param req 
+     * @param req
      */
     @Get('/google')
     @UseGuards(AuthGuard('google'))
@@ -139,36 +147,44 @@ export class AuthController {
 
     /**
      * After being authenticated by Google
-     * @param req 
+     * @param req
      */
     @Get('/google/callback')
     @UseGuards(AuthGuard('google'))
+    @Redirect(envConfigObj().general.frontendHost, 301)
     async googleAuthRedirect(@Req() req) {
-        if(req.user){
-            console.log(req.user)
-            const externalLoginRec = await this.authService.getExternalLoginRecord(req.user.id, req.user.identityProvider);
-            if(!externalLoginRec){
+        if (req.user) {
+            console.log(req.user);
+            const externalLoginRec = await this.authService.getExternalLoginRecord(
+                req.user.externalLoginId,
+                req.user.identityProvider
+            );
+            if (!externalLoginRec) {
                 //Require Sign UP
-                return {signUpInfo: req.user}
-            }
-            else{
+                // return { signUpInfo: req.user };
+                return {
+                    url: `${envConfigObj().general.frontendHost}/#/emailValidation?email=${req.user.email}&externalLoginId=${req.user.externalLoginId}&identityProvider=${req.user.identityProvider}`,
+                };
+            } else {
                 const tokenInfo: TokenInfoDto = {
                     id: externalLoginRec.userId,
                 };
+                // return {
+                //     token: await this.jwtService.signAsync(tokenInfo),
+                // };
+                const token = await this.jwtService.signAsync(tokenInfo);
                 return {
-                    token: await this.jwtService.signAsync(tokenInfo),
+                    url: `${envConfigObj().general.frontendHost}/#/externalCallback?token=${token}`,
                 };
             }
-            
-        }
-        else{
+        } else {
             throw UnauthorizedException;
         }
     }
 
     /**
      * Endpoint to start a "sign-in via Linkedin" challenge
-     * @param req 
+     * @param req
      */
     @Get('/linkedin')
     @UseGuards(AuthGuard('linkedin'))
@@ -176,29 +192,37 @@ export class AuthController {
 
     /**
      * After being authenticated by Linkedin
-     * @param req 
+     * @param req
      */
     @Get('/linkedin/callback')
     @UseGuards(AuthGuard('linkedin'))
+    @Redirect(envConfigObj().general.frontendHost, 301)
     async linkedinAuthRedirect(@Req() req) {
-        if(req.user){
-            console.log(req.user)
-            const externalLoginRec = await this.authService.getExternalLoginRecord(req.user.id, req.user.identityProvider);
-            if(!externalLoginRec){
+        if (req.user) {
+            console.log(req.user);
+            const externalLoginRec = await this.authService.getExternalLoginRecord(
+                req.user.externalLoginId,
+                req.user.identityProvider
+            );
+            if (!externalLoginRec) {
                 //Require Sign UP
-                return {signUpInfo: req.user}
-            }
-            else{
+                // return { signUpInfo: req.user };
+                return {
+                    url: `${envConfigObj().general.frontendHost}/#/emailValidation?email=${req.user.email}&externalLoginId=${req.user.externalLoginId}&identityProvider=${req.user.identityProvider}`,
+                };
+            } else {
                 const tokenInfo: TokenInfoDto = {
                     id: externalLoginRec.userId,
                 };
+                // return {
+                //     token: await this.jwtService.signAsync(tokenInfo),
+                // };
+                const token = await this.jwtService.signAsync(tokenInfo);
                 return {
-                    token: await this.jwtService.signAsync(tokenInfo),
+                    url: `${envConfigObj().general.frontendHost}/#/externalCallback?token=${token}`,
                 };
             }
-            
-        }
-        else{
+        } else {
             throw UnauthorizedException;
         }
     }

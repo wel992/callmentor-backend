@@ -148,7 +148,7 @@ export class Mentor {
     @BeforeUpdate()
     @BeforeInsert()
     updateTags() {
-        this.tags = this.expertise.map((a)=>a.name).join(',');
+        this.tags = this.expertise?.map((a)=>a.name).join(',');
     }
 
     @ManyToMany(() => Language, {

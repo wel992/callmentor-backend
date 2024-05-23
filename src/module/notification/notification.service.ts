@@ -43,7 +43,7 @@ export class NotificationService {
         //Send email
         await this.mailerService.sendMail({
             to: targetUserEmail, // list of receivers
-            from: process.env.EMAIL, // sender address
+            from: process.env.EMAIL_SENDER, // sender address
             subject: 'Callmentor Notification', // Subject line
             text: notificationContent,
             html: notificationContent, // HTML body content

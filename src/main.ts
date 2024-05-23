@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { Logger } from '@nestjs/common';
+import { envConfigObj } from './config';
 
 async function bootstrap() {
     const app = await NestFactory.create(AppModule, {
@@ -11,7 +12,7 @@ async function bootstrap() {
     /**
      * Cors Configuration
      */
-    app.enableCors();
+    app.enableCors({ origin: envConfigObj().general.frontendHost });
 
     /**
      * Swagger Configuration

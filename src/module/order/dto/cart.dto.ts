@@ -10,6 +10,7 @@ export interface CartItemDto {
 
 export interface OrderRequest {
     serviceId: number;
+    comment: string;
     checkoutResult: CheckoutResultItem[];
 }
 

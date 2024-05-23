@@ -126,7 +126,7 @@ export class ServiceService {
         //         return { isSuccess: true };
         // }
 
-        
+        return { isSuccess: true };
     }
 
     async deleteTimeSlot(mentorId: number, startTimes: Date[]) {
