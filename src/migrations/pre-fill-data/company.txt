@@ -1,7 +1,3 @@
-3i Group
-3M
-77 Bank
-A2A
 Aareal Bank
 AB Sagax
 ABB
@@ -1250,7 +1246,7 @@ Navient
 NEC
 Nedbank
 Neste
-NestlÃ
+Nestlï¿½
 NetApp
 NetEase
 Netflix
@@ -1996,3 +1992,7 @@ Zscaler
 ZTE
 ZTO Express (Cayman)
 Zurich Insurance Group
+3i Group
+3M
+77 Bank
+A2A
