@@ -430,27 +430,27 @@ export class SchedulerService {
         orders.forEach(order => {
             //Cancel,
             this.orderServices.cancelOrder(order.id, order.meeting, true);
-            //Notify mentor and mentee
-            const notificationContent =
-                'An order has been automatically cancelled by Callmentor. The mentee did not finish the payment within allowable time.';
-            this.realtimeService.publishNotificationToUserViaSocket(
-                order.mentee.userId,
-                notificationContent
-            );
-            this.notificationService.writeNotification(
-                order.mentee.userId,
-                order.mentee.user.email,
-                notificationContent
-            );
-            this.realtimeService.publishNotificationToUserViaSocket(
-                order.mentor.userId,
-                notificationContent
-            );
-            this.notificationService.writeNotification(
-                order.mentor.userId,
-                order.mentor.user.email,
-                notificationContent
-            );
+            //NO NEED TO Notify mentor and mentor
+            // const notificationContent =
+            //     'An order has been automatically cancelled by Callmentor. The mentee did not finish the payment within allowable time.';
+            // this.realtimeService.publishNotificationToUserViaSocket(
+            //     order.mentee.userId,
+            //     notificationContent
+            // );
+            // this.notificationService.writeNotification(
+            //     order.mentee.userId,
+            //     order.mentee.user.email,
+            //     notificationContent
+            // );
+            // this.realtimeService.publishNotificationToUserViaSocket(
+            //     order.mentor.userId,
+            //     notificationContent
+            // );
+            // this.notificationService.writeNotification(
+            //     order.mentor.userId,
+            //     order.mentor.user.email,
+            //     notificationContent
+            // );
             this.logger.log('Cancelled order ' + order.id + ' due to 20 minutes unpaid.');
         });
         this.logger.log('Executed 30 minutes cancel unpaid order job.');

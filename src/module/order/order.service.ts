@@ -207,6 +207,7 @@ export class OrderService {
             where: { paymentSession: paymentSessionId },
             relations: {
                 orderStatus: true,
+                mentor: { user: true}
             },
         });
         // if (order.userId !== currentUser.id) {

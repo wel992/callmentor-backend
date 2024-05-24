@@ -223,15 +223,6 @@ export class ServiceService {
         await this.timeslotRepo.save(slots);
     }
 
-    async getMenotorId(user: CurrentUserType): Promise<number> {
-        const mentorRecord = await this.mentorRepo.findOneOrFail({
-                    where: {
-                        userId: user.id,
-                    },
-                });
-        return mentorRecord.id
-    }
-
     getStartDateSet(start: string | Date, end: string | Date) {
         const startDateSet = [];
         let currentStartDate = moment(start);

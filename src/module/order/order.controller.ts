@@ -146,25 +146,6 @@ export class OrderController {
             // halfHourReminderJob.start();
         }
 
-        //THE NOTIFICATION CONTENT NEED TO BE UPDATED LATER!!!!
-        const createdOrderNotificationContent =
-            '' +
-            user.firstName +
-            ' ' +
-            user.lastName +
-            ' has just placed an order with you!';
-        //Send notification from mentee to mentor via socket realtime messaging
-        this.realtimeService.publishNotificationToUserViaSocket(
-            mentor.userId,
-            createdOrderNotificationContent
-        );
-        //Keep records of the notification to the database, then send an email to the mentor
-        this.notificationService.writeNotification(
-            user.id,
-            mentor.user.email,
-            createdOrderNotificationContent
-        );
-
         return {
             payment_session_id: payment_session.id,
             createdAt: order.createdAt,
@@ -212,6 +193,25 @@ export class OrderController {
 
         if (order.orderStatus?.name === 'Unpaid' && session.status === 'complete') {
             await this.orderService.updateOrderStatus(order, 'Pending Approval');
+
+            //Send notification to mentor
+            const createdOrderNotificationContent =
+            '' +
+            user.firstName +
+            ' ' +
+            user.lastName +
+            ' has just placed an order with you!';
+            //Send notification from mentee to mentor via socket realtime messaging
+            this.realtimeService.publishNotificationToUserViaSocket(
+                order.mentor.userId,
+                createdOrderNotificationContent
+            );
+            //Keep records of the notification to the database, then send an email to the mentor
+            this.notificationService.writeNotification(
+                user.id,
+                order.mentor.user.email,
+                createdOrderNotificationContent
+            );
         }
         return { status: session.status };
     }
