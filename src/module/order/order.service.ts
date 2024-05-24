@@ -207,7 +207,10 @@ export class OrderService {
             where: { paymentSession: paymentSessionId },
             relations: {
                 orderStatus: true,
-                mentor: { user: true}
+                mentor: { user: true},
+                mentee: { user: true},
+                meeting: true,
+                service: {serviceType: true}
             },
         });
         // if (order.userId !== currentUser.id) {

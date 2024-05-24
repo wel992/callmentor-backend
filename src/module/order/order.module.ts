@@ -21,6 +21,7 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { ServiceModule } from '../service/service.module';
 import { ServiceService } from '../service/service.service';
 import { GoogleWPSService } from '../google/googleWPS.service';
+import { IcsModule } from '../ics/ics.module';
 
 @Module({
     imports: [
@@ -42,7 +43,8 @@ import { GoogleWPSService } from '../google/googleWPS.service';
         NotificationModule,
         ScheduleModule,
         ServiceModule,
-        GoogleModule
+        GoogleModule,
+        IcsModule
     ],
     controllers: [OrderController],
     providers: [OrderService],

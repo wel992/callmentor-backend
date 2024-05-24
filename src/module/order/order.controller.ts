@@ -25,6 +25,8 @@ import { GeneralEntityService } from '../generalEntity/generalEntity.service';
 import { RealtimeService } from '../realtime/realtime.service';
 import { NotificationService } from '../notification/notification.service';
 import { GoogleWPSService } from '../google/googleWPS.service';
+import { EventForICS } from '../ics/dto/eventModel.dto';
+import { IcsService } from '../ics/ics.service';
 // import { SchedulerService } from '../scheduler/scheduler.service';
 
 @Controller('order')
@@ -39,6 +41,7 @@ export class OrderController {
         private readonly realtimeService: RealtimeService,
         private readonly notificationService: NotificationService,
         private readonly googleWPSService: GoogleWPSService,
+        private readonly icsService: IcsService,
         //
     ) {}
 
@@ -193,7 +196,24 @@ export class OrderController {
 
         if (order.orderStatus?.name === 'Unpaid' && session.status === 'complete') {
             await this.orderService.updateOrderStatus(order, 'Pending Approval');
-
+            const serviceType = order.service.serviceType.name;
+            //Generate Meeting Event ics file
+            var events:EventForICS[] = [];
+            const meetings = order.meeting;
+            meetings.forEach(meeting => {
+                var event:EventForICS = {
+                    title: "Callmentor meeting between " + order.mentor.user.firstName + " " + order.mentor.user.lastName + " and "  + order.mentee.user.firstName + " " + order.mentee.user.lastName,
+                    description: serviceType,
+                    startUTC: meeting.start,
+                    endUTC: meeting.end,
+                    mentorName: order.mentor.user.firstName + " " + order.mentor.user.lastName,
+                    menteeName: order.mentee.user.firstName + " " + order.mentee.user.lastName,
+                    mentorEmail: order.mentor.user.email,
+                    menteeEmail: order.mentee.user.email,
+                }
+                events.push(event);
+            });
+            const icsString = this.icsService.createEvents(events);
             //Send notification to mentor
             const createdOrderNotificationContent =
             '' +
@@ -210,11 +230,31 @@ export class OrderController {
             this.notificationService.writeNotification(
                 user.id,
                 order.mentor.user.email,
-                createdOrderNotificationContent
+                createdOrderNotificationContent,
+                icsString
             );
         }
         return { status: session.status };
     }
+
+    // @Post('test')
+    // public async test(){
+    //     var events:EventForICS[] = [];
+    //     var event:EventForICS = {
+    //         title: "Callmentor meeting between Adam Johnson and Peter Li" ,
+    //         description: "Resume Review",
+    //         startUTC: new Date(2024, 6, 1, 13, 30),
+    //         endUTC: new Date(2024, 6, 1, 14, 30),
+    //     }
+    //     events.push(event);
+    //     const icsString = this.icsService.createEvents(events);
+    //     this.notificationService.writeNotification(
+    //         1,
+    //         "lishang.good@outlook.com",
+    //         "BODY",
+    //         icsString
+    //     );
+    // }
 
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
     @Post('googleDriveFoldeFiles/:orderId/:subFolderId?')

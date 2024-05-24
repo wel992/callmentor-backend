@@ -13,7 +13,6 @@ export class StripeController {
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
     @Get('/check')
     async AccountLinkCheck(@CurrentUser() currentUser: CurrentUserType) {
-        console.log(currentUser);
         await this.stripeService.callbackAccountLink(currentUser);
         return {
             url: `${envConfigObj().general.frontendHost}/#/mentor/review`,

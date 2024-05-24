@@ -170,8 +170,6 @@ export class StripeService {
     }
 
     public async callbackAccountLink(currentUser: CurrentUserType) {
-        console.log("Start callbackAccountLink");
-        console.log(currentUser);
         //Stripe will issue a redirect back to this URL when the user completes the Connect Onboarding flow,
         //or clicks Save for later at any point in the flow.
         //It does not mean that all information has been collected,
@@ -192,7 +190,6 @@ export class StripeService {
                 break;
             }
         }
-        console.log(stripeAccount);
         if (passedOnBoarding) {
             //From now on this mentor can accept money transfer
             //Update mento registration status

@@ -33,13 +33,19 @@ export class NotificationService {
      * @param targetUserEmail 
      * @param notificationContent 
      */
-    async writeNotification(userId: number, targetUserEmail: string, notificationContent: string){
+    async writeNotification(userId: number, targetUserEmail: string, notificationContent: string, icsAttachment?: string){
         let notification = new Notification();
         notification.sendFromUserId = userId;
         notification.sendToUserId = (await this.userRepo.findOneOrFail({where:{email : targetUserEmail}})).id;
         notification.notificationContent = notificationContent; 
         this.notificationRepo.save(notification);
-
+        var attachments = null;
+        if(icsAttachment){
+            attachments = [{
+                filename: "invite.ics",
+                content: icsAttachment,
+            }]
+        }
         //Send email
         await this.mailerService.sendMail({
             to: targetUserEmail, // list of receivers
@@ -47,6 +53,7 @@ export class NotificationService {
             subject: 'Callmentor Notification', // Subject line
             text: notificationContent,
             html: notificationContent, // HTML body content
+            attachments: attachments,
         });
     }
     
