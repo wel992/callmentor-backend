@@ -33,28 +33,32 @@ export class NotificationService {
      * @param targetUserEmail 
      * @param notificationContent 
      */
-    async writeNotification(userId: number, targetUserEmail: string, notificationContent: string, icsAttachment?: string){
+    async writeNotification(userId: number, targetUserEmail: string, notificationContent: string, icsString?: string){
         let notification = new Notification();
         notification.sendFromUserId = userId;
         notification.sendToUserId = (await this.userRepo.findOneOrFail({where:{email : targetUserEmail}})).id;
         notification.notificationContent = notificationContent; 
         this.notificationRepo.save(notification);
-        var attachments = null;
-        if(icsAttachment){
-            attachments = [{
+        var iCalEvent = null;
+        if(icsString){
+            iCalEvent = {
                 filename: "invite.ics",
-                content: icsAttachment,
-            }]
+                method: 'request',
+                content: icsString
+            }
         }
-        //Send email
-        await this.mailerService.sendMail({
+
+        let mailOptions = {
             to: targetUserEmail, // list of receivers
             from: process.env.EMAIL_SENDER, // sender address
             subject: 'Callmentor Notification', // Subject line
             text: notificationContent,
             html: notificationContent, // HTML body content
-            attachments: attachments,
-        });
+            icalEvent: iCalEvent,
+            //attachments: null
+        };
+        //Send email
+        await this.mailerService.sendMail(mailOptions);
     }
     
 }

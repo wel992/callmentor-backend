@@ -245,6 +245,10 @@ export class OrderController {
     //         description: "Resume Review",
     //         startUTC: new Date(2024, 6, 1, 13, 30),
     //         endUTC: new Date(2024, 6, 1, 14, 30),
+    //         mentorName: "shang li",
+    //         menteeName: "shang li 2",
+    //         mentorEmail: "lishang.good@outlook.com",
+    //         menteeEmail: "shangli.good@outlook.com",
     //     }
     //     events.push(event);
     //     const icsString = this.icsService.createEvents(events);

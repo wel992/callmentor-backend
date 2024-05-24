@@ -8,12 +8,8 @@ export class IcsService {
     ) {}
 
     /**
-     * Create an ics file containing one or multiple events.
-     * @param title 
-     * @param description 
-     * @param startUTC 
-     * @param durationMinutes 
-     * @param numOfEvents 
+     * Create an ics string containing one or multiple events.
+     * @param eventsForICS 
      * @returns 
      */
     createEvents(eventsForICS: EventForICS[]):string{
@@ -24,14 +20,15 @@ export class IcsService {
                 title: event.title,
                 description: event.description,
                 attendees: [
-                    { name: 'Shang Li', email: 'shangli.good@outlook.com', rsvp: true, partstat: 'ACCEPTED', role: 'REQ-PARTICIPANT' },
-                    { name: 'Shang Li 2', email: 'lishang.good@outlook.com', rsvp: true, partstat: 'ACCEPTED', role: 'REQ-PARTICIPANT' },
+                    { name: event.menteeName, email: event.menteeEmail, rsvp: true, partstat: 'NEEDS-ACTION', role: 'REQ-PARTICIPANT' },
+                    { name: event.mentorName, email: event.mentorEmail, rsvp: true, partstat: 'NEEDS-ACTION', role: 'REQ-PARTICIPANT' },
                   ],
                 status: 'CONFIRMED',
                 method: 'REQUEST',
                 busyStatus: 'BUSY',
                 startInputType: 'utc',
                 endInputType: 'utc',
+                productId: '-//Callmentor//Callmentor Meeting//EN',
                 start: [event.startUTC.getUTCFullYear(), event.startUTC.getUTCMonth(), event.startUTC.getUTCDate(), event.startUTC.getUTCHours(), event.startUTC.getUTCMinutes()],
                 end: [event.endUTC.getUTCFullYear(), event.endUTC.getUTCMonth(), event.endUTC.getUTCDate(), event.endUTC.getUTCHours(), event.endUTC.getUTCMinutes()],
             }
