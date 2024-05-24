@@ -642,7 +642,7 @@ export class OrderController {
                     );
                 } else {
                     //Partial Refund
-                    refundRatio = 0.6667;
+                    refundRatio = 0.7;
                     mentorTransferRatio = 1 - refundRatio;
                 }
             }
@@ -676,7 +676,7 @@ export class OrderController {
             orderDetail.order.paymentSession,
             refundRatio
         );
-        // Transfer 1/3 to mentor
+        // Transfer 30% to mentor
         if (mentorTransferRatio != 0) {
             await this.stripeService.sendMoneyToMentor(
                 orderDetail.order.totalPrice * mentorTransferRatio,
