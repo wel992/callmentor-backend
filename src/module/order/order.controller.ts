@@ -866,6 +866,28 @@ export class OrderController {
 
         const meeting = await this.orderService.acceptRescheduledMeeting(meetingDetail);
 
+        const orderDetail = await this.orderService.getOrderDetails(meeting.orderId)
+        const order = orderDetail.order;
+        const serviceType = order.service.serviceType.name;
+        //Generate Meeting Event ics file
+        var events:EventForICS[] = [];
+        const meetings = order.meeting;
+        meetings.forEach(meeting => {
+            var event:EventForICS = {
+                title: "Callmentor meeting between " + order.mentor.user.firstName + " " + order.mentor.user.lastName + " and "  + order.mentee.user.firstName + " " + order.mentee.user.lastName,
+                description: serviceType,
+                startUTC: meeting.start,
+                endUTC: meeting.end,
+                mentorName: order.mentor.user.firstName + " " + order.mentor.user.lastName,
+                menteeName: order.mentee.user.firstName + " " + order.mentee.user.lastName,
+                mentorEmail: order.mentor.user.email,
+                menteeEmail: order.mentee.user.email,
+            }
+            events.push(event);
+        });
+        const icsString = this.icsService.createEvents(events);
+
+
         //Let mentee know about the approved changes
         const notificationContentToMentee =
             'Your mentor has just approved the new rescheduled time with you! The meeting starting time has been set to your newer proposed time.';
@@ -876,7 +898,8 @@ export class OrderController {
         this.notificationService.writeNotification(
             user.id,
             meetingDetail.order.mentee.user.email,
-            notificationContentToMentee
+            notificationContentToMentee,
+            icsString
         );
 
         return meeting;
@@ -905,7 +928,26 @@ export class OrderController {
         }
 
         const meeting = await this.orderService.rejectRescheduledMeeting(meetingDetail);
-
+        const orderDetail = await this.orderService.getOrderDetails(meeting.orderId)
+        const order = orderDetail.order;
+        const serviceType = order.service.serviceType.name;
+        //Generate Meeting Event ics file
+        var events:EventForICS[] = [];
+        const meetings = order.meeting;
+        meetings.forEach(meeting => {
+            var event:EventForICS = {
+                title: "Callmentor meeting between " + order.mentor.user.firstName + " " + order.mentor.user.lastName + " and "  + order.mentee.user.firstName + " " + order.mentee.user.lastName,
+                description: serviceType,
+                startUTC: meeting.start,
+                endUTC: meeting.end,
+                mentorName: order.mentor.user.firstName + " " + order.mentor.user.lastName,
+                menteeName: order.mentee.user.firstName + " " + order.mentee.user.lastName,
+                mentorEmail: order.mentor.user.email,
+                menteeEmail: order.mentee.user.email,
+            }
+            events.push(event);
+        });
+        const icsString = this.icsService.createEvents(events);
         //Let mentee know about the approved changes
         const notificationContentToMentee =
             'Your mentor has just rejected the new rescheduled time with you! The meeting starting time has been set to the original time.';
@@ -916,7 +958,8 @@ export class OrderController {
         this.notificationService.writeNotification(
             user.id,
             meetingDetail.order.mentee.user.email,
-            notificationContentToMentee
+            notificationContentToMentee,
+            icsString
         );
 
         return meeting;

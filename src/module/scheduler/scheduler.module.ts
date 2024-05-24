@@ -14,6 +14,7 @@ import { MeetingStatus } from '@/entity/meetingStatus.entity';
 import { Meeting } from '@/entity/meeting.entity';
 import { OrderStatus } from '@/entity/orderStatus.entity';
 import { ReportStatus } from '@/entity/reportStatus.entity';
+import { IcsModule } from '../ics/ics.module';
 
 @Module({
     imports: [
@@ -23,6 +24,7 @@ import { ReportStatus } from '@/entity/reportStatus.entity';
         MeetingModule,
         StripeModule,
         OrderModule,
+        IcsModule,
     ],
     providers: [SchedulerService],
     exports: [SchedulerService],

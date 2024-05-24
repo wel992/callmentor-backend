@@ -167,6 +167,7 @@ export class OrderService {
                 mentor: { user: true },
                 orderStatus: true,
                 meeting: { meetingStatus: true },
+                service: {serviceType:true}
             },
         });
         // if (order.userId !== currentUser.id) {

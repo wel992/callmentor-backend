@@ -16,6 +16,8 @@ import { MeetingStatus } from '@/entity/meetingStatus.entity';
 import { Meeting } from '@/entity/meeting.entity';
 import { OrderStatus } from '@/entity/orderStatus.entity';
 import { ReportStatus } from '@/entity/reportStatus.entity';
+import { EventForICS } from '../ics/dto/eventModel.dto';
+import { IcsService } from '../ics/ics.service';
 
 @Injectable()
 export class SchedulerService {
@@ -27,6 +29,7 @@ export class SchedulerService {
         private readonly meetingSerivce: MeetingService,
         private readonly stripeServices: StripeService,
         private readonly orderServices: OrderService,
+        private readonly icsService: IcsService,
         @InjectRepository(Timeslot)
         private readonly timeslotRepo: Repository<Timeslot>,
         @InjectRepository(Mentor)
@@ -80,6 +83,20 @@ export class SchedulerService {
         });
         this.logger.log('Start executing 30 minutes meeting reminder job...');
         meetings.forEach(meeting => {
+
+            //Generate Meeting Event ics file
+            var event:EventForICS = {
+                title: "Callmentor meeting between " + meeting.order.mentor.user.firstName + " " + meeting.order.mentor.user.lastName + " and "  + meeting.order.mentee.user.firstName + " " + meeting.order.mentee.user.lastName,
+                description: "",
+                startUTC: meeting.start,
+                endUTC: meeting.end,
+                mentorName: meeting.order.mentor.user.firstName + " " + meeting.order.mentor.user.lastName,
+                menteeName: meeting.order.mentee.user.firstName + " " + meeting.order.mentee.user.lastName,
+                mentorEmail: meeting.order.mentor.user.email,
+                menteeEmail: meeting.order.mentee.user.email,
+            }
+            const icsString = this.icsService.createEvents([event]);
+
             const mentorUser = meeting.order.mentor.user;
             const menteeUser = meeting.order.mentee.user;
             const toMentorMessage =
@@ -102,7 +119,8 @@ export class SchedulerService {
             this.notificationService.writeNotification(
                 mentorUser.id,
                 mentorUser.email,
-                toMentorMessage
+                toMentorMessage,
+                icsString
             );
             //To mentee
             this.realtimeService.publishNotificationToUserViaSocket(
@@ -112,7 +130,8 @@ export class SchedulerService {
             this.notificationService.writeNotification(
                 menteeUser.id,
                 menteeUser.email,
-                toMenteeMessage
+                toMenteeMessage,
+                icsString
             );
             this.logger.log(
                 'Meeting ID: ' +
@@ -147,6 +166,19 @@ export class SchedulerService {
         meetings.forEach(async meeting => {
             if (meeting.meetingStatus.name == 'Rescheduling') {
                 await this.orderServices.rejectRescheduledMeeting(meeting);
+
+                //Generate Meeting Event ics file
+                var event:EventForICS = {
+                    title: "Callmentor meeting between " + meeting.order.mentor.user.firstName + " " + meeting.order.mentor.user.lastName + " and "  + meeting.order.mentee.user.firstName + " " + meeting.order.mentee.user.lastName,
+                    description: "",
+                    startUTC: meeting.start,
+                    endUTC: meeting.end,
+                    mentorName: meeting.order.mentor.user.firstName + " " + meeting.order.mentor.user.lastName,
+                    menteeName: meeting.order.mentee.user.firstName + " " + meeting.order.mentee.user.lastName,
+                    mentorEmail: meeting.order.mentor.user.email,
+                    menteeEmail: meeting.order.mentee.user.email,
+                }
+                const icsString = this.icsService.createEvents([event]);
                 //Let both mentee and mentor know that the rescheduling request has been automatically rejected
                 const notificationContent =
                     'A meeting reschedule request has been automatically rejected by Callmentor, as the request has not yet been accepted or rejected by the mentor, 12 hours before the original or proposed rescheduled meeting starting time. The meeting starting time has been set to the original time.';
@@ -157,7 +189,8 @@ export class SchedulerService {
                 this.notificationService.writeNotification(
                     meeting.order.mentee.userId,
                     meeting.order.mentee.user.email,
-                    notificationContent
+                    notificationContent,
+                    icsString
                 );
                 this.realtimeService.publishNotificationToUserViaSocket(
                     meeting.order.mentor.userId,
@@ -166,7 +199,8 @@ export class SchedulerService {
                 this.notificationService.writeNotification(
                     meeting.order.mentor.userId,
                     meeting.order.mentor.user.email,
-                    notificationContent
+                    notificationContent,
+                    icsString
                 );
             }
         });
@@ -319,6 +353,24 @@ export class SchedulerService {
                     oneDayLater15MinEarlier &&
                 order.orderStatus.name == 'Upcoming'
             ) {
+
+                //Generate Meeting Event ics file
+                var events:EventForICS[] = [];
+                const meetings = order.meeting;
+                meetings.forEach(meeting => {
+                    var event:EventForICS = {
+                        title: "Callmentor meeting between " + order.mentor.user.firstName + " " + order.mentor.user.lastName + " and "  + order.mentee.user.firstName + " " + order.mentee.user.lastName,
+                        description: "",
+                        startUTC: meeting.start,
+                        endUTC: meeting.end,
+                        mentorName: order.mentor.user.firstName + " " + order.mentor.user.lastName,
+                        menteeName: order.mentee.user.firstName + " " + order.mentee.user.lastName,
+                        mentorEmail: order.mentor.user.email,
+                        menteeEmail: order.mentee.user.email,
+                    }
+                    events.push(event);
+                });
+                const icsString = this.icsService.createEvents(events);
                 //Notify mentor
                 const notificationContent =
                     'This is a reminder from Callmentor. Your meeting with ' +
@@ -333,7 +385,8 @@ export class SchedulerService {
                 this.notificationService.writeNotification(
                     order.mentor.userId,
                     order.mentor.user.email,
-                    notificationContent
+                    notificationContent,
+                    icsString
                 );
             }
         });
