@@ -265,7 +265,7 @@ export const entityConfigs = {
     School: {
         paginateConfig: {
             sortableColumns: ['id', 'name'],
-            defaultSortBy: [['id', 'ASC']],
+            defaultSortBy: [['name', 'ASC']],
             searchableColumns: ['name'],
             filterableColumns: {
                 id: [FilterOperator.IN],

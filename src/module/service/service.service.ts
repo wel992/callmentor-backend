@@ -25,7 +25,7 @@ export class ServiceService {
 
     async getServices(currentUser: CurrentUserType): Promise<Service[]> {
         const serviceTypes = await this.serviceTypeRepo.find();
-        const services = await this.serviceRepo.find({
+        let services = await this.serviceRepo.find({
             relations: {
                 serviceType: true,
                 files: true,
@@ -34,6 +34,7 @@ export class ServiceService {
                 mentorId: currentUser.mentorId,
             },
         });
+        services = services.filter(service => service.serviceType);
         for (const serviceType of serviceTypes) {
             let service = services.find(s => s.serviceType.id === serviceType.id);
             if (!service) {
