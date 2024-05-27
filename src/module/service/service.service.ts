@@ -33,6 +33,11 @@ export class ServiceService {
             where: {
                 mentorId: currentUser.mentorId,
             },
+            order: {
+                serviceType: {
+                    order: 'ASC',
+                },
+            },
         });
         services = services.filter(service => service.serviceType);
         for (const serviceType of serviceTypes) {
@@ -46,6 +51,22 @@ export class ServiceService {
             }
         }
         return services;
+    }
+
+    async checkIfHasResumeRewrite(serviceIds: number[]) {
+        const services = await this.serviceRepo.find({
+            relations: ['serviceType'],
+            where: {
+                id: In(serviceIds),
+            },
+        });
+        let hasResumeRewrite = false;
+        services.forEach(service => {
+            if (service.serviceType?.name === 'Resume Rewrite') {
+                hasResumeRewrite = true;
+            }
+        });
+        return hasResumeRewrite;
     }
 
     isValidTimeForTimeSlot(time: string) {

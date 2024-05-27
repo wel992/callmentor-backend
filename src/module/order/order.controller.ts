@@ -41,7 +41,7 @@ export class OrderController {
         private readonly realtimeService: RealtimeService,
         private readonly notificationService: NotificationService,
         private readonly googleWPSService: GoogleWPSService,
-        private readonly icsService: IcsService,
+        private readonly icsService: IcsService
         //
     ) {}
 
@@ -111,11 +111,14 @@ export class OrderController {
             service,
             googleDriveFolderId,
             payment_session.id,
-            price,
+            price
         );
 
         //Create the google doc containing mentee's comments
-        await this.googleWPSService.createCommentDoc(googleDriveFolderId, orderRequest.comment)
+        await this.googleWPSService.createCommentDoc(
+            googleDriveFolderId,
+            orderRequest.comment
+        );
 
         // create meeting(s)
         for (const m of meetings) {
@@ -198,29 +201,39 @@ export class OrderController {
             await this.orderService.updateOrderStatus(order, 'Pending Approval');
             const serviceType = order.service.serviceType.name;
             //Generate Meeting Event ics file
-            var events:EventForICS[] = [];
+            const events: EventForICS[] = [];
             const meetings = order.meeting;
             meetings.forEach(meeting => {
-                var event:EventForICS = {
-                    title: "Callmentor meeting between " + order.mentor.user.firstName + " " + order.mentor.user.lastName + " and "  + order.mentee.user.firstName + " " + order.mentee.user.lastName,
+                const event: EventForICS = {
+                    title:
+                        'Callmentor meeting between ' +
+                        order.mentor.user.firstName +
+                        ' ' +
+                        order.mentor.user.lastName +
+                        ' and ' +
+                        order.mentee.user.firstName +
+                        ' ' +
+                        order.mentee.user.lastName,
                     description: serviceType,
                     startUTC: meeting.start,
                     endUTC: meeting.end,
-                    mentorName: order.mentor.user.firstName + " " + order.mentor.user.lastName,
-                    menteeName: order.mentee.user.firstName + " " + order.mentee.user.lastName,
+                    mentorName:
+                        order.mentor.user.firstName + ' ' + order.mentor.user.lastName,
+                    menteeName:
+                        order.mentee.user.firstName + ' ' + order.mentee.user.lastName,
                     mentorEmail: order.mentor.user.email,
                     menteeEmail: order.mentee.user.email,
-                }
+                };
                 events.push(event);
             });
             const icsString = this.icsService.createEvents(events);
             //Send notification to mentor
             const createdOrderNotificationContent =
-            '' +
-            user.firstName +
-            ' ' +
-            user.lastName +
-            ' has just placed an order with you!';
+                '' +
+                user.firstName +
+                ' ' +
+                user.lastName +
+                ' has just placed an order with you!';
             //Send notification from mentee to mentor via socket realtime messaging
             this.realtimeService.publishNotificationToUserViaSocket(
                 order.mentor.userId,
@@ -773,12 +786,8 @@ export class OrderController {
         @CurrentUser() user: CurrentUserType,
         @Body() meetingPayload: any
     ) {
-        if (
-            !meetingPayload.meetingId ||
-            !meetingPayload.timeslot ||
-            !meetingPayload.start
-        ) {
-            throw BadRequestException;
+        if (!meetingPayload.meetingId || !meetingPayload.start) {
+            throw new BadRequestException();
         }
 
         //Check if the user is the mentee of this order
@@ -796,7 +805,7 @@ export class OrderController {
 
         const now = new Date();
         now.setHours(now.getHours() + 12); //12 hours later
-        if (meetingDetail.start >= now) {
+        if (meetingDetail.start < now) {
             throw new BadRequestException(
                 'You can only reschedule the meeting at least 12 hours before the meeting starts.'
             );
@@ -804,7 +813,6 @@ export class OrderController {
 
         const meeting = await this.orderService.rescheduleMeeting(
             meetingDetail,
-            meetingPayload.timeslot.id,
             meetingPayload.start
         );
 
@@ -827,10 +835,10 @@ export class OrderController {
     }
 
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
-    @Post('/acceptRescheduledMeeting')
+    @Get('/acceptRescheduledMeeting/:meetingId')
     public async acceptRescheduledMeeting(
         @CurrentUser() user: CurrentUserType,
-        @Body() meetingId: number
+        @Param('meetingId') meetingId: number
     ) {
         //Check if the user is the mentor of this order
         const meetingDetail = await this.orderService.getMeetingDetails(meetingId);
@@ -851,13 +859,13 @@ export class OrderController {
         const now = new Date();
         now.setHours(now.getHours() + 12); //12 hours later
         if (meetingDetail.rescheduledStart > meetingDetail.start) {
-            if (meetingDetail.start >= now) {
+            if (meetingDetail.start < now) {
                 throw new BadRequestException(
                     'There are no more then 12 hours left before the old meeting time. The new time has been automatically rejected.'
                 );
             }
         } else {
-            if (meetingDetail.rescheduledStart >= now) {
+            if (meetingDetail.rescheduledStart < now) {
                 throw new BadRequestException(
                     'There are no more then 12 hours left before the pending rescheduled meeting time. The new time has been automatically rejected.'
                 );
@@ -866,27 +874,36 @@ export class OrderController {
 
         const meeting = await this.orderService.acceptRescheduledMeeting(meetingDetail);
 
-        const orderDetail = await this.orderService.getOrderDetails(meeting.orderId)
+        const orderDetail = await this.orderService.getOrderDetails(meeting.orderId);
         const order = orderDetail.order;
         const serviceType = order.service.serviceType.name;
         //Generate Meeting Event ics file
-        var events:EventForICS[] = [];
+        const events: EventForICS[] = [];
         const meetings = order.meeting;
         meetings.forEach(meeting => {
-            var event:EventForICS = {
-                title: "Callmentor meeting between " + order.mentor.user.firstName + " " + order.mentor.user.lastName + " and "  + order.mentee.user.firstName + " " + order.mentee.user.lastName,
+            const event: EventForICS = {
+                title:
+                    'Callmentor meeting between ' +
+                    order.mentor.user.firstName +
+                    ' ' +
+                    order.mentor.user.lastName +
+                    ' and ' +
+                    order.mentee.user.firstName +
+                    ' ' +
+                    order.mentee.user.lastName,
                 description: serviceType,
                 startUTC: meeting.start,
                 endUTC: meeting.end,
-                mentorName: order.mentor.user.firstName + " " + order.mentor.user.lastName,
-                menteeName: order.mentee.user.firstName + " " + order.mentee.user.lastName,
+                mentorName:
+                    order.mentor.user.firstName + ' ' + order.mentor.user.lastName,
+                menteeName:
+                    order.mentee.user.firstName + ' ' + order.mentee.user.lastName,
                 mentorEmail: order.mentor.user.email,
                 menteeEmail: order.mentee.user.email,
-            }
+            };
             events.push(event);
         });
         const icsString = this.icsService.createEvents(events);
-
 
         //Let mentee know about the approved changes
         const notificationContentToMentee =
@@ -906,10 +923,10 @@ export class OrderController {
     }
 
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
-    @Post('/rejectRescheduledMeeting')
+    @Post('/rejectRescheduledMeeting/:meetingId')
     public async rejectRescheduledMeeting(
         @CurrentUser() user: CurrentUserType,
-        @Body() meetingId: number
+        @Param('meetingId') meetingId: number
     ) {
         //Check if the user is the mentor of this order
         const meetingDetail = await this.orderService.getMeetingDetails(meetingId);
@@ -928,23 +945,33 @@ export class OrderController {
         }
 
         const meeting = await this.orderService.rejectRescheduledMeeting(meetingDetail);
-        const orderDetail = await this.orderService.getOrderDetails(meeting.orderId)
+        const orderDetail = await this.orderService.getOrderDetails(meeting.orderId);
         const order = orderDetail.order;
         const serviceType = order.service.serviceType.name;
         //Generate Meeting Event ics file
-        var events:EventForICS[] = [];
+        const events: EventForICS[] = [];
         const meetings = order.meeting;
         meetings.forEach(meeting => {
-            var event:EventForICS = {
-                title: "Callmentor meeting between " + order.mentor.user.firstName + " " + order.mentor.user.lastName + " and "  + order.mentee.user.firstName + " " + order.mentee.user.lastName,
+            const event: EventForICS = {
+                title:
+                    'Callmentor meeting between ' +
+                    order.mentor.user.firstName +
+                    ' ' +
+                    order.mentor.user.lastName +
+                    ' and ' +
+                    order.mentee.user.firstName +
+                    ' ' +
+                    order.mentee.user.lastName,
                 description: serviceType,
                 startUTC: meeting.start,
                 endUTC: meeting.end,
-                mentorName: order.mentor.user.firstName + " " + order.mentor.user.lastName,
-                menteeName: order.mentee.user.firstName + " " + order.mentee.user.lastName,
+                mentorName:
+                    order.mentor.user.firstName + ' ' + order.mentor.user.lastName,
+                menteeName:
+                    order.mentee.user.firstName + ' ' + order.mentee.user.lastName,
                 mentorEmail: order.mentor.user.email,
                 menteeEmail: order.mentee.user.email,
-            }
+            };
             events.push(event);
         });
         const icsString = this.icsService.createEvents(events);
@@ -967,7 +994,9 @@ export class OrderController {
 
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
     @Get('/numOfOrders')
-    public async getNumberOfOrdersThisMonth(@CurrentUser() user: CurrentUserType): Promise<number>{
+    public async getNumberOfOrdersThisMonth(
+        @CurrentUser() user: CurrentUserType
+    ): Promise<number> {
         return await this.orderService.getNumberOfOrdersFinishedThisMonth(user);
     }
 }
