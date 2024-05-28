@@ -130,6 +130,7 @@ export const entityConfigs = {
                 'service.id',
                 'service.serviceType.id',
                 'service.serviceType.name',
+                'service.serviceType.order',
                 'expertise.id',
                 'expertise.name',
                 'ifProvideReferral',
@@ -265,7 +266,7 @@ export const entityConfigs = {
     School: {
         paginateConfig: {
             sortableColumns: ['id', 'name'],
-            defaultSortBy: [['id', 'ASC']],
+            defaultSortBy: [['name', 'ASC']],
             searchableColumns: ['name'],
             filterableColumns: {
                 id: [FilterOperator.IN],
@@ -289,8 +290,8 @@ export const entityConfigs = {
     Service: {
         paginateConfig: {
             relations: ['serviceType', 'files', 'timeslotsAvailable'],
-            sortableColumns: ['serviceType.name'],
-            defaultSortBy: [['id', 'ASC']],
+            sortableColumns: ['serviceType.name', 'serviceType.order'],
+            defaultSortBy: [['serviceType.order', 'ASC']],
             searchableColumns: ['serviceType.name', 'description', 'duration', 'price'],
             filterableColumns: {
                 id: [FilterOperator.IN],
@@ -469,6 +470,10 @@ export const entityConfigs = {
         },
         reportableColumns: ['name'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
+        self: {
+            field: 'userId',
+            currentUserValue: 'id',
+        },
     },
     Education: {
         paginateConfig: {
@@ -483,6 +488,10 @@ export const entityConfigs = {
         },
         reportableColumns: ['name'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
+        self: {
+            field: 'userId',
+            currentUserValue: 'id',
+        },
     },
     Notification: {
         paginateConfig: {

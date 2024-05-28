@@ -87,7 +87,7 @@ export class OrderService {
         order.paymentSession = payment_session;
         order.orderStatus = await this.orderStatusRepo.findOne({
             where: {
-                name: 'Unpaid',
+                name: price === 0 ? 'Pending Approval' : 'Unpaid',
             },
         });
         order.service = service;
@@ -255,7 +255,7 @@ export class OrderService {
         const mentor = service.mentor;
         const checkoutResult = orderRequest.checkoutResult;
         const resumeEntityId =
-            checkoutResult.find(cr => cr.type === 'resume').data?.id || -1;
+            checkoutResult.find(cr => cr.type === 'resume')?.data?.id || -1;
         const meetingResults = checkoutResult.filter(cr => cr.type === 'meeting');
         const meetings = [];
         for (const m of meetingResults) {
@@ -376,7 +376,7 @@ export class OrderService {
         this.meetingRepo.save(meetingsToSave);
     }
 
-    async rescheduleMeeting(meeting: Meeting, newTimeslotId: number, newStart: string) {
+    async rescheduleMeeting(meeting: Meeting, newStart: string) {
         // const newTimeslot = await this.timeslotRepo.findOne({
         //     where: { id: newTimeslotId },
         //     relations: { servicesAccepted: true },
@@ -397,6 +397,13 @@ export class OrderService {
             meeting.order.mentorId
         );
         meeting = await this.meetingRepo.save(meeting);
+
+        meeting.order.orderStatus = await this.orderStatusRepo.findOne({
+            where: {
+                name: 'Pending Approval',
+            },
+        });
+        await this.orderRepo.save(meeting.order);
         //await this.timeslotSplit(newTimeslot, meeting.start, meeting.end);
 
         return meeting;
@@ -418,6 +425,13 @@ export class OrderService {
         meeting.start = meeting.rescheduledStart;
         meeting.end = meeting.rescheduledEnd;
         meeting = await this.meetingRepo.save(meeting);
+
+        meeting.order.orderStatus = await this.orderStatusRepo.findOne({
+            where: {
+                name: 'Upcoming',
+            },
+        });
+        await this.orderRepo.save(meeting.order);
         return meeting;
     }
 
@@ -436,6 +450,13 @@ export class OrderService {
         meeting.rescheduledStart = null;
         meeting.rescheduledEnd = null;
         meeting = await this.meetingRepo.save(meeting);
+
+        meeting.order.orderStatus = await this.orderStatusRepo.findOne({
+            where: {
+                name: 'Upcoming',
+            },
+        });
+        await this.orderRepo.save(meeting.order);
         return meeting;
     }
 

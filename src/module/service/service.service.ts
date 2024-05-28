@@ -25,7 +25,7 @@ export class ServiceService {
 
     async getServices(currentUser: CurrentUserType): Promise<Service[]> {
         const serviceTypes = await this.serviceTypeRepo.find();
-        const services = await this.serviceRepo.find({
+        let services = await this.serviceRepo.find({
             relations: {
                 serviceType: true,
                 files: true,
@@ -33,7 +33,13 @@ export class ServiceService {
             where: {
                 mentorId: currentUser.mentorId,
             },
+            order: {
+                serviceType: {
+                    order: 'ASC',
+                },
+            },
         });
+        services = services.filter(service => service.serviceType);
         for (const serviceType of serviceTypes) {
             let service = services.find(s => s.serviceType.id === serviceType.id);
             if (!service) {
@@ -45,6 +51,22 @@ export class ServiceService {
             }
         }
         return services;
+    }
+
+    async checkIfHasResumeRewrite(serviceIds: number[]) {
+        const services = await this.serviceRepo.find({
+            relations: ['serviceType'],
+            where: {
+                id: In(serviceIds),
+            },
+        });
+        let hasResumeRewrite = false;
+        services.forEach(service => {
+            if (service.serviceType?.name === 'Resume Rewrite') {
+                hasResumeRewrite = true;
+            }
+        });
+        return hasResumeRewrite;
     }
 
     isValidTimeForTimeSlot(time: string) {

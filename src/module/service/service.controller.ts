@@ -46,7 +46,7 @@ export class ServiceController {
         }
 
         const startDateSet = this.serviceService.getStartDateSet(body.start, body.end);
- 
+
         return await this.serviceService.addTimeSlot(
             mentorId,
             startDateSet,
@@ -82,5 +82,18 @@ export class ServiceController {
             startDateSet,
             body.servicesAccepted
         );
+    }
+
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
+    @Post('checkIfHasResumeRewrite')
+    async checkIfHasResumeRewrite(
+        @CurrentUser() user: CurrentUserType,
+        @Body() body: { services: number[] }
+    ) {
+        return {
+            ifHasResumeRewrite: await this.serviceService.checkIfHasResumeRewrite(
+                body.services
+            ),
+        };
     }
 }
