@@ -298,12 +298,13 @@ export class AuthService {
         oneTimePassword.email = email;
         oneTimePassword = await this.oneTimePasswordRepo.save(oneTimePassword);
 
-        console.log(process.env.EMAIL_SENDER);
-
         // send verify email
         await this.mailerService.sendMail({
             to: email, // list of receivers
-            from: process.env.EMAIL_SENDER, // sender address
+            from: {
+                name: 'Callmentor',
+                address: process.env.EMAIL_SENDER, // sender address
+            },
             subject: 'CallMentor Verification Code', // Subject line
             html: `\
                <h1>Verify your login</h1>\

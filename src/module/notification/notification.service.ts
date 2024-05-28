@@ -15,42 +15,56 @@ export class NotificationService {
         @InjectRepository(User)
         private readonly userRepo: Repository<User>,
         @Inject(MailerService)
-        private readonly mailerService: MailerService,
+        private readonly mailerService: MailerService
     ) {}
-    
+
     /**
      * Get all non-deleted notification records received by the current user
-     * @param currentUser 
+     * @param currentUser
      * @returns a list of NotificationViewModel conatining the notification content and created date
      */
-    async getAllNotifications(currentUser: CurrentUserType):Promise<NotificationViewModel[]>{
-        return await this.notificationRepo.find({where:{sendToUserId : currentUser.id, deletedAt: Not(IsNull())}})
+    async getAllNotifications(
+        currentUser: CurrentUserType
+    ): Promise<NotificationViewModel[]> {
+        return await this.notificationRepo.find({
+            where: { sendToUserId: currentUser.id, deletedAt: Not(IsNull()) },
+        });
     }
 
     /**
      * Save a new notification record to the database, then send an email.
-     * @param userId 
-     * @param targetUserEmail 
-     * @param notificationContent 
+     * @param userId
+     * @param targetUserEmail
+     * @param notificationContent
      */
-    async writeNotification(userId: number, targetUserEmail: string, notificationContent: string, icsString?: string){
-        let notification = new Notification();
+    async writeNotification(
+        userId: number,
+        targetUserEmail: string,
+        notificationContent: string,
+        icsString?: string
+    ) {
+        const notification = new Notification();
         notification.sendFromUserId = userId;
-        notification.sendToUserId = (await this.userRepo.findOneOrFail({where:{email : targetUserEmail}})).id;
-        notification.notificationContent = notificationContent; 
+        notification.sendToUserId = (
+            await this.userRepo.findOneOrFail({ where: { email: targetUserEmail } })
+        ).id;
+        notification.notificationContent = notificationContent;
         this.notificationRepo.save(notification);
-        var iCalEvent = null;
-        if(icsString){
+        let iCalEvent = null;
+        if (icsString) {
             iCalEvent = {
-                filename: "invite.ics",
+                filename: 'invite.ics',
                 method: 'request',
-                content: icsString
-            }
+                content: icsString,
+            };
         }
 
-        let mailOptions = {
+        const mailOptions = {
             to: targetUserEmail, // list of receivers
-            from: process.env.EMAIL_SENDER, // sender address
+            from: {
+                name: 'Callmentor',
+                address: process.env.EMAIL_SENDER, // sender address
+            },
             subject: 'Callmentor Notification', // Subject line
             text: notificationContent,
             html: notificationContent, // HTML body content
@@ -60,5 +74,4 @@ export class NotificationService {
         //Send email
         await this.mailerService.sendMail(mailOptions);
     }
-    
 }
