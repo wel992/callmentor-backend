@@ -33,7 +33,7 @@ export class ServiceController {
             body.servicesAccepted
         );
         if (!servicesMatch) {
-            throw UnauthorizedException;
+            throw new UnauthorizedException("The services are invalid.");
         }
 
         if (
@@ -72,7 +72,7 @@ export class ServiceController {
             body.servicesAccepted
         );
         if (!servicesMatch) {
-            throw UnauthorizedException;
+            throw new UnauthorizedException("The services are invalid.");
         }
 
         const startDateSet = this.serviceService.getStartDateSet(body.start, body.end);

@@ -163,7 +163,7 @@ export class OrderController {
     ) {
         //Check if the order belongs to the user.
         if (!this.orderService.hasAccessToOrder(orderId, user.id)) {
-            throw UnauthorizedException;
+            throw new UnauthorizedException("The order does not belong to the user");
         }
         return await this.orderService.getOrderDetails(orderId);
     }
@@ -270,7 +270,7 @@ export class OrderController {
     ) {
         //Check if the order belongs to the user.
         if (!this.orderService.hasAccessToOrder(orderId, user.id)) {
-            throw UnauthorizedException;
+            throw new UnauthorizedException("The order does not belong to the user.");
         }
         const order = await this.generalEntityService.get(user, 'Order', orderId, true);
 
@@ -307,7 +307,7 @@ export class OrderController {
     ) {
         //Check if the order belongs to the user.
         if (!this.orderService.hasAccessToOrder(orderId, user.id)) {
-            throw UnauthorizedException;
+            throw new UnauthorizedException("The order does not belong to the user.");
         }
         const order = await this.generalEntityService.get(user, 'Order', orderId, true);
 
@@ -337,7 +337,7 @@ export class OrderController {
 
         //Folder with the same name already exists
         if (isExist) {
-            throw ConflictException;
+            throw new BadRequestException("Folder with the same name already exists");
         }
 
         const folder = await this.googleDriveService.createFolder(
@@ -362,7 +362,7 @@ export class OrderController {
     ) {
         //Check if the order belongs to the user.
         if (!this.orderService.hasAccessToOrder(orderId, user.id)) {
-            throw UnauthorizedException;
+            throw new UnauthorizedException("The order does not belong to the user.");
         }
         const order = await this.generalEntityService.get(user, 'Order', orderId, true);
         return await this.googleDriveService.listFiles(order.googleDriveFolderId, false);
@@ -376,7 +376,7 @@ export class OrderController {
     ) {
         //Check if the order belongs to the user.
         if (!this.orderService.hasAccessToOrder(orderId, user.id)) {
-            throw UnauthorizedException;
+            throw new UnauthorizedException("The order does not belong to the user.");
         }
         const order = await this.generalEntityService.get(user, 'Order', orderId, true);
         return await this.googleDriveService.listFilesInBin(order.googleDriveFolderId);
@@ -400,7 +400,7 @@ export class OrderController {
     ) {
         //Check if the order belongs to the user.
         if (!this.orderService.hasAccessToOrder(orderId, user.id)) {
-            throw UnauthorizedException;
+            throw new UnauthorizedException("The order does not belong to the user.");
         }
         const order = await this.generalEntityService.get(user, 'Order', orderId, true);
 
@@ -427,7 +427,7 @@ export class OrderController {
 
         //Folder with the same name already exists
         if (isExist) {
-            throw BadRequestException;
+            throw new BadRequestException("The folder with the same name already exists");
         }
 
         const docsResult = await this.googleDriveService.createFile(
@@ -448,7 +448,7 @@ export class OrderController {
     ) {
         //Check if the order belongs to the user.
         if (!this.orderService.hasAccessToOrder(orderId, user.id)) {
-            throw UnauthorizedException;
+            throw new UnauthorizedException("The order does not belong to the user.");
         }
 
         const order = await this.generalEntityService.get(user, 'Order', orderId, true);
@@ -459,7 +459,7 @@ export class OrderController {
         if (
             !this.googleDriveService.ifIsChildren(order.googleDriveFolderId, body.fileId)
         ) {
-            return BadRequestException;
+            throw new BadRequestException("You don't have access to this file.");
         }
 
         const renameResult = await this.googleDriveService.renameFile(
@@ -487,7 +487,7 @@ export class OrderController {
     ) {
         //Check if the order belongs to the user.
         if (!this.orderService.hasAccessToOrder(orderId, user.id)) {
-            throw UnauthorizedException;
+            throw new UnauthorizedException("The order does not belong to the user.");
         }
 
         const order = await this.generalEntityService.get(user, 'Order', orderId, true);
@@ -498,7 +498,7 @@ export class OrderController {
         if (
             !this.googleDriveService.ifIsChildren(order.googleDriveFolderId, body.fileId)
         ) {
-            return BadRequestException;
+            throw new BadRequestException("You don't have access to this file.");
         }
 
         const downloadResult = await this.googleDriveService.downloadFile(body.fileId);
@@ -514,7 +514,7 @@ export class OrderController {
     ) {
         //Check if the order belongs to the user.
         if (!this.orderService.hasAccessToOrder(orderId, user.id)) {
-            throw UnauthorizedException;
+            throw new UnauthorizedException("The order does not belong to the user.");
         }
 
         const order = await this.generalEntityService.get(user, 'Order', orderId, true);
@@ -525,7 +525,7 @@ export class OrderController {
         if (
             !this.googleDriveService.ifIsChildren(order.googleDriveFolderId, body.fileId)
         ) {
-            return BadRequestException;
+            throw new BadRequestException("You don't have access to this file.");
         }
 
         await this.googleDriveService.moveFileToBin(body.fileId);
@@ -542,7 +542,7 @@ export class OrderController {
     ) {
         //Check if the order belongs to the user.
         if (!this.orderService.hasAccessToOrder(orderId, user.id)) {
-            throw UnauthorizedException;
+            throw new UnauthorizedException("The order does not belong to the user.");
         }
 
         const order = await this.generalEntityService.get(user, 'Order', orderId, true);
@@ -553,7 +553,7 @@ export class OrderController {
         if (
             !this.googleDriveService.ifIsChildren(order.googleDriveFolderId, body.fileId)
         ) {
-            return BadRequestException;
+            throw new BadRequestException("You don't have access to this file.");
         }
 
         this.googleDriveService.restoreFileFromBin(body.fileId);
@@ -570,7 +570,7 @@ export class OrderController {
     ) {
         //Check if the order belongs to the user.
         if (!this.orderService.hasAccessToOrder(orderId, user.id)) {
-            throw UnauthorizedException;
+            throw new UnauthorizedException("The order does not belong to the user.");
         }
 
         const order = await this.generalEntityService.get(user, 'Order', orderId, true);
@@ -581,7 +581,7 @@ export class OrderController {
         if (
             !this.googleDriveService.ifIsChildren(order.googleDriveFolderId, body.fileId)
         ) {
-            return BadRequestException;
+            throw new BadRequestException("You don't have access to this file.");
         }
 
         await this.googleDriveService.deleteFileFromBin(body.fileId);
@@ -598,7 +598,7 @@ export class OrderController {
         const orderDetail = await this.orderService.getOrderDetails(orderId);
         //Check if the order belongs to the user.
         if (!this.orderService.hasAccessToOrder(orderId, user.id)) {
-            throw UnauthorizedException;
+            throw new UnauthorizedException("The order does not belong to the user.");
         }
 
         //Check if the first meeting is 12 hours ahead:
@@ -624,9 +624,7 @@ export class OrderController {
             'Completed',
         ];
         if (statusCannotCancel.includes(orderDetail.order.orderStatus.name)) {
-            throw new BadRequestException(
-                'You can only cancel an order when it is pending approval or upcoming.'
-            );
+            throw new BadRequestException('You can only cancel an order when it is pending approval or upcoming.');
         }
 
         if (orderDetail.order.orderStatus.name == 'Pending Approval') {
@@ -702,7 +700,7 @@ export class OrderController {
         //First check if the user is the mentor of this order
         const orderDetail = await this.orderService.getOrderDetails(orderId);
         if (!orderDetail.order || orderDetail.order.mentor.userId != user.id) {
-            throw UnauthorizedException;
+            throw new UnauthorizedException("The user is not the mentor of this order.");
         }
 
         if (orderDetail.order.orderStatus.name != 'Pending Approval') {
@@ -737,7 +735,7 @@ export class OrderController {
         //First check if the user is the mentor of this order
         const orderDetail = await this.orderService.getOrderDetails(orderId);
         if (!orderDetail.order || orderDetail.order.mentor.userId != user.id) {
-            throw UnauthorizedException;
+            throw new UnauthorizedException("The user is not the mentor of this order.");
         }
 
         if (orderDetail.order.orderStatus.name != 'Pending Approval') {
@@ -778,7 +776,7 @@ export class OrderController {
             !meetingPayload.timeslot ||
             !meetingPayload.start
         ) {
-            throw BadRequestException;
+            throw new BadRequestException("Argument missing");
         }
 
         //Check if the user is the mentee of this order

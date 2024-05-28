@@ -178,7 +178,7 @@ export class AuthController {
                 };
             }
         } else {
-            throw UnauthorizedException;
+            throw new UnauthorizedException("Unauthorized.");
         }
     }
 
@@ -223,7 +223,7 @@ export class AuthController {
                 };
             }
         } else {
-            throw UnauthorizedException;
+            throw new UnauthorizedException("Unauthorized.");
         }
     }
 

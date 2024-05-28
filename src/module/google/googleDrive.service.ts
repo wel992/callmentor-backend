@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, Injectable, InternalServerErrorException, UnauthorizedException } from '@nestjs/common';
 import { drive_v3, drive, GaxiosPromise } from '@googleapis/drive';
 import { GoogleAuth } from 'google-auth-library';
 import { join } from 'path';
@@ -113,7 +113,7 @@ export class GoogleDriveService {
                     fields: 'id,name',
                 });
             default:
-                throw BadRequestException;
+                throw new BadRequestException("Invalid file type.");
         }
     }
 
@@ -168,16 +168,6 @@ export class GoogleDriveService {
             default:
                 return result.data.webContentLink;
         }
-
-        //Use export links instead of export method in the API. The export API always returns empty byte array somehow.
-        
-        // if(exportMimeType == ""){
-        //     throw BadRequestException;
-        // }
-        // return await this.drive.files.export({
-        //     fileId: fileId,
-        //     mimeType: exportMimeType
-        // });
     }
 
     /**
@@ -203,7 +193,7 @@ export class GoogleDriveService {
             }
         });
         if (binFolderId == '') {
-            throw BadRequestException;
+            throw new InternalServerErrorException("This file does not have a bin folder associated.");
         }
         // const file = result.data;
         // file.parents = [binFolderId].concat(file.parents)
@@ -235,7 +225,7 @@ export class GoogleDriveService {
             binFolderResult.data.name != 'bin' ||
             binFolderResult.data.mimeType != 'application/vnd.google-apps.folder'
         ) {
-            throw BadRequestException;
+            throw new BadRequestException("The file is not inside the bin.");
         }
 
         const targetFolderId = binFolderResult.data.parents[0];
@@ -267,7 +257,7 @@ export class GoogleDriveService {
             binFolderResult.data.name != 'bin' ||
             binFolderResult.data.mimeType != 'application/vnd.google-apps.folder'
         ) {
-            throw BadRequestException;
+            throw new BadRequestException("The file is not inside the bin.");
         }
 
         return await this.drive.files.delete({
