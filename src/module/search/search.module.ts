@@ -5,9 +5,10 @@ import { SearchService } from './search.service';
 import { SearchController } from './search.controller';
 import { Mentor } from '@/entity/mentor.entity';
 import Timeslot from '@/entity/timeslot.entity';
+import { ServiceType } from '@/entity/service-type.entity';
 
 @Module({
-    imports: [TypeOrmModule.forFeature([Mentor, Timeslot]), AuthModule],
+    imports: [TypeOrmModule.forFeature([Mentor, Timeslot, ServiceType]), AuthModule],
     providers: [SearchService],
     controllers: [SearchController],
     exports: [SearchService],

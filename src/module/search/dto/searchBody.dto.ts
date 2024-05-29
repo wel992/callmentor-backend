@@ -3,5 +3,6 @@ export interface SearchBody {
     serviceTypeId?: number[];
     expertiseId?: number[];
     locationId?: number[];
-    priceRange: number[];
+    priceRange?: number[];
+    searchText?: string;
 }

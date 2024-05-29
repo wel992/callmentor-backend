@@ -25,7 +25,7 @@ export class SearchController{
     public async search(
         @CurrentUser() user: CurrentUserType,
         @Body() searchPayload: SearchBody
-    ): Promise<Mentor[]> {
+    ): Promise<any[]> {
         return await this.searchService.search(searchPayload);
     }
 }
