@@ -20,6 +20,7 @@ import { GoogleDriveService } from './module/google/googleDrive.service';
 import { OrderService } from './module/order/order.service';
 import { ScheduleModule } from '@nestjs/schedule';
 import { SchedulerModule } from './module/scheduler/scheduler.module';
+import { SearchModule } from './module/search/search.module';
 
 @Injectable()
 export class StartupService implements OnApplicationBootstrap {
@@ -87,6 +88,7 @@ export class StartupService implements OnApplicationBootstrap {
         RealtimeModule,
         ScheduleModule.forRoot(),
         SchedulerModule,
+        SearchModule,
     ],
     providers: [StartupService],
 })

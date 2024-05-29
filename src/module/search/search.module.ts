@@ -1,0 +1,15 @@
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { AuthModule } from '../auth/auth.module';
+import { SearchService } from './search.service';
+import { SearchController } from './search.controller';
+import { Mentor } from '@/entity/mentor.entity';
+import Timeslot from '@/entity/timeslot.entity';
+
+@Module({
+    imports: [TypeOrmModule.forFeature([Mentor, Timeslot]), AuthModule],
+    providers: [SearchService],
+    controllers: [SearchController],
+    exports: [SearchService],
+})
+export class SearchModule {}
