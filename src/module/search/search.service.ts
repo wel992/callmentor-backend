@@ -172,7 +172,7 @@ export class SearchService {
                 const fullname = item.user.firstName + item.user.lastName;
                 return ( 
                     fullname?.replace(/\s/g,'').toLowerCase().includes(searchTextLower) ||
-                    item.user.jobTitle?.replace(/\s/g,'').toLowerCase().includes(searchTextLower) ||
+                    item.jobTitle?.replace(/\s/g,'').toLowerCase().includes(searchTextLower) ||
                     item.location?.city.replace(/\s/g,'').toLowerCase().includes(searchTextLower) ||
                     item.company?.replace(/\s/g,'').toLowerCase().includes(searchTextLower) ||
                     this.isSubstringIncludedInArray(
