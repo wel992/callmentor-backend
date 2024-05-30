@@ -142,14 +142,6 @@ export class Mentor {
     //     ) a`
     // })
     // tags: string
-    @Column({ nullable: true })
-    tags: string;
-
-    @BeforeUpdate()
-    @BeforeInsert()
-    updateTags() {
-        this.tags = this.expertise?.map((a)=>a.name).join(',');
-    }
 
     @ManyToMany(() => Language, {
         createForeignKeyConstraints: false,
