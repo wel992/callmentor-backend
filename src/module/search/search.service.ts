@@ -167,14 +167,14 @@ export class SearchService {
         //Filter result based on searchText (if there is one).
         let filteredMentor = mentorsViewResultArray;
         if (searchPayload.searchText) {
-            const searchTextLower = searchPayload.searchText.toLowerCase();
+            const searchTextLower = searchPayload.searchText.replace(/\s/g,'').toLowerCase();
             filteredMentor = mentorsViewResultArray.filter(item => {
-                return (
-                    item.user.firstName?.toLowerCase().includes(searchTextLower) ||
-                    item.user.lastName?.toLowerCase().includes(searchTextLower) ||
-                    item.user.jobTitle?.toLowerCase().includes(searchTextLower) ||
-                    item.location?.city.toLowerCase().includes(searchTextLower) ||
-                    item.company?.toLowerCase().includes(searchTextLower) ||
+                const fullname = item.user.firstName + item.user.lastName;
+                return ( 
+                    fullname?.replace(/\s/g,'').toLowerCase().includes(searchTextLower) ||
+                    item.user.jobTitle?.replace(/\s/g,'').toLowerCase().includes(searchTextLower) ||
+                    item.location?.city.replace(/\s/g,'').toLowerCase().includes(searchTextLower) ||
+                    item.company?.replace(/\s/g,'').toLowerCase().includes(searchTextLower) ||
                     this.isSubstringIncludedInArray(
                         item.field.map(c => c.name),
                         searchTextLower
@@ -194,10 +194,10 @@ export class SearchService {
     }
 
     private isSubstringIncludedInArray(array: string[], text: string): boolean {
-        const textLower = text.toLowerCase();
+        const textLower = text.replace(/\s/g,'').toLowerCase();
         let result = false;
         array.forEach(element => {
-            if (element.toLowerCase().includes(textLower)) {
+            if (element.replace(/\s/g,'').toLowerCase().includes(textLower)) {
                 result = true;
                 return;
             }
