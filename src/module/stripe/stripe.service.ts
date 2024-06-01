@@ -69,7 +69,7 @@ export class StripeService {
         });
         //The user is not a mentor???
         if (!mentorRec) {
-            throw new BadRequestException("The user is not a mentor.");
+            throw new BadRequestException('The user is not a mentor.');
         }
 
         // if the user does not have a stripe account, create one
@@ -89,9 +89,9 @@ export class StripeService {
                 },
                 business_profile: {
                     url: 'https://call-mentor.com',
-                    product_description: 'Provide educational services such as resume review/rewrite, mock interview, etc.',
-                    mcc: '8299'
-                    
+                    product_description:
+                        'Provide educational services such as resume review/rewrite, mock interview, etc.',
+                    mcc: '8299',
                 },
                 settings: {
                     payouts: {
@@ -103,7 +103,9 @@ export class StripeService {
             });
             //If account id is generated, write the record to the database
             if (!createResult.id) {
-                throw new InternalServerErrorException("We encountered an error when trying to create the finance account.");
+                throw new InternalServerErrorException(
+                    'We encountered an error when trying to create the finance account.'
+                );
             }
             mentorRec.stripeId = createResult.id;
             await this.mentorRepo.save(mentorRec);
@@ -122,7 +124,7 @@ export class StripeService {
         });
         //The user is not a mentor???
         if (!mentorRec || !mentorRec.stripeId) {
-            throw new BadRequestException("The user is not a mentor.");
+            throw new BadRequestException('The user is not a mentor.');
         }
         return this.stripe.accounts.retrieve(mentorRec.stripeId);
     }
@@ -133,8 +135,8 @@ export class StripeService {
 
     /**
      * Get Mentor's current stripe balance in cents
-     * @param stripeId 
-     * @returns 
+     * @param stripeId
+     * @returns
      */
     public async getStripeBalance(stripeId: string) {
         const balance = await this.stripe.balance.retrieve({
@@ -152,7 +154,7 @@ export class StripeService {
         });
         //The user is not a mentor???
         if (!mentorRec || !mentorRec.stripeId) {
-            throw new BadRequestException("The user is not a mentor.");
+            throw new BadRequestException('The user is not a mentor.');
         }
 
         const accountLinkRes = await this.stripe.accountLinks.create({
@@ -163,7 +165,9 @@ export class StripeService {
         });
 
         if (!accountLinkRes.url) {
-            throw new InternalServerErrorException("We encountered an error when trying to get the finance account onboarding link.");
+            throw new InternalServerErrorException(
+                'We encountered an error when trying to get the finance account onboarding link.'
+            );
         }
 
         return accountLinkRes.url;
@@ -198,7 +202,7 @@ export class StripeService {
             });
             //The user is not a mentor???
             if (!mentorRec || !mentorRec.stripeId) {
-                throw new BadRequestException("The user is not a mentor.");
+                throw new BadRequestException('The user is not a mentor.');
             }
             mentorRec.mentorStatus = await this.mentorStatusRepo.findOne({
                 where: { name: 'Done' },
@@ -217,7 +221,7 @@ export class StripeService {
         const mentorRec = await this.mentorRepo.findOne({ where: { id: mentorId } });
         //The user is not a mentor???
         if (!mentorRec || !mentorRec.stripeId) {
-            throw new BadRequestException("The user is not a mentor.");
+            throw new BadRequestException('The user is not a mentor.');
         }
         console.log(amount);
         console.log(mentorRec.stripeId);
@@ -240,7 +244,7 @@ export class StripeService {
         const mentorRec = await this.mentorRepo.findOne({ where: { userId: userId } });
         //The user is not a mentor???
         if (!mentorRec || !mentorRec.stripeId) {
-            throw new BadRequestException("The user is not a mentor.");
+            throw new BadRequestException('The user is not a mentor.');
         }
 
         const balance = await this.stripe.balance.retrieve({
@@ -271,7 +275,7 @@ export class StripeService {
         const mentorRec = await this.mentorRepo.findOne({ where: { userId: userId } });
         //The user is not a mentor???
         if (!mentorRec || !mentorRec.stripeId) {
-            throw new BadRequestException("The user is not a mentor.");
+            throw new BadRequestException('The user is not a mentor.');
         }
         const accountLinkObj = await this.stripe.accounts.createLoginLink(
             mentorRec.stripeId
@@ -297,13 +301,16 @@ export class StripeService {
      */
     public async menteeRefund(sessionId: string, refundRatio: number = 1) {
         if (refundRatio > 1 || refundRatio <= 0) {
-            throw new BadRequestException("Invalid refund ratio.");
+            throw new BadRequestException('Invalid refund ratio.');
         }
         const session = await this.stripe.checkout.sessions.retrieve(sessionId, {
             expand: ['payment_intent.latest_charge'],
         });
         const payment_intent = session.payment_intent as Stripe.PaymentIntent;
-        const charge = payment_intent.latest_charge as Stripe.Charge;
+        if (!payment_intent) {
+            return;
+        }
+        const charge = payment_intent?.latest_charge as Stripe.Charge;
         return this.stripe.refunds.create({
             amount: charge.amount * refundRatio,
             charge: charge.id,
