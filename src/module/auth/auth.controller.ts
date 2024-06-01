@@ -24,6 +24,8 @@ import { Permission } from '@/entity/permission.entity';
 import { RolesGuard } from '@/guards/roles.guard';
 import { CurrentUserType } from '@/decorators/currentUserType';
 import { envConfigObj } from '@/config';
+import { ResetPasswordDto } from './dto/resetPassword.dto';
+import { ChangePasswordDto } from './dto/changePassword.dto';
 
 /**
  * auth controller
@@ -237,4 +239,24 @@ export class AuthController {
             token: await this.jwtService.signAsync(tokenInfo),
         };
     }
+
+    @Post('/forgotPassword')
+    async forgotPassword(@Body() email: string) {
+        await this.authService.sendResetPasswordLink(email);
+        return { result: 'If you have an account with us, we will send you an email with the password reset link.' };
+    }
+
+    @Post('/resetPassword')
+    async resetPassword(@Body() resetPasswordDto: ResetPasswordDto) {
+        await this.authService.resetPasswordFromOTP(resetPasswordDto);
+        return { result: 'success' };
+    }
+
+    @UseGuards(AuthGuard('jwt'))
+    @Post('/changePassword')
+    async changePassword(@Body() changePasswordDto: ChangePasswordDto, @CurrentUser() user: CurrentUserType) {
+        await this.authService.changePassword(changePasswordDto, user);
+        return { result: 'success' };
+    }
+
 }

@@ -7,13 +7,14 @@ import {
 } from '@nestjs/common';
 import { LoginDto } from './dto/login.dto';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, MoreThanOrEqual, Repository, UpdateResult } from 'typeorm';
+import { In, MoreThanOrEqual, Not, Repository, UpdateResult } from 'typeorm';
 import { User } from '@/entity/user.entity';
 import { compareSync, hashSync } from 'bcryptjs';
 import { SignupDto, SignupExternalDto } from './dto/signup.dto';
 import { OneTimePassword } from '@/entity/oneTimePassword.entity';
 import { OneTimePasswordReqDto } from './dto/oneTimePasswordReq.dto';
 import * as moment from 'moment';
+import * as crypto from 'crypto';
 import { MailerService } from '@nestjs-modules/mailer';
 import { TokenInfoDto } from './dto/tokenInfo.dto';
 import { Permission } from '@/entity/permission.entity';
@@ -28,6 +29,9 @@ import { Education } from '@/entity/education.entity';
 import { Experience } from '@/entity/experience.entity';
 import { ExternalLogin } from '@/entity/externalLogin.entity';
 import e from 'express';
+import { PasswordResetToken } from '@/entity/passwordResetToken.entity';
+import { ResetPasswordDto } from './dto/resetPassword.dto';
+import { ChangePasswordDto } from './dto/changePassword.dto';
 
 @Injectable()
 export class AuthService {
@@ -61,9 +65,14 @@ export class AuthService {
     @InjectRepository(ExternalLogin)
     private externalLoginRepo: Repository<ExternalLogin>;
 
+    @InjectRepository(PasswordResetToken)
+    private passwordResetTokenRepo: Repository<PasswordResetToken>;
+
     public MAX_LOGIN_ATTEMPT = 3;
 
     public EXPIRE_HOURS = 2;
+
+    public PASSWORD_RESET_TOKEN_EXPIRE_MINUTES = 30;
 
     private identityProviderList: string[] = ['Google', 'LinkedIn'];
 
@@ -412,6 +421,93 @@ export class AuthService {
                 userRoles: true,
             },
         });
+    }
+    
+    async sendResetPasswordLink(email: string){
+        const user = await this.userRepo.findOne({
+            where:[{
+                email: email,
+                passwordHashed: Not(null)
+            },{
+                eduEmail: email,
+                passwordHashed: Not(null)
+            }]
+        })
+
+        if(!user){
+            return;
+        }
+
+        //Generate record
+        const otp = crypto.randomBytes(40).toString('hex'); //80 digits Hex
+        var resetToken = new PasswordResetToken();
+        resetToken.token = otp;
+        resetToken.userId = user.id;
+        resetToken.expire = moment().add(this.PASSWORD_RESET_TOKEN_EXPIRE_MINUTES, 'minutes').toDate();
+        this.passwordResetTokenRepo.save(resetToken);
+
+        //Send Reset Email
+        await this.mailerService.sendMail({
+            to: email, // list of receivers
+            from: {
+                name: 'Callmentor',
+                address: process.env.EMAIL_SENDER, // sender address
+            },
+            subject: 'CallMentor Password Reset Link', // Subject line
+            html: `\
+               <h1>Password Reset</h1>\
+               <p>Please click the following link to reset your password with Callmentor:</p>\
+               <a>@@@@@@@@@@@@@@@@@@@@@SOMELINK WITHO OTP@@@@@@@@@@@@@@@@@@@@@@@@</a>\
+               <p>This link will expire in ${this.PASSWORD_RESET_TOKEN_EXPIRE_MINUTES} minutes.</p>\
+           `, // HTML body content
+        });
+    }
+    
+    async resetPasswordFromOTP(resetPasswordFromOTP: ResetPasswordDto){
+        const now = new Date();
+        //Find the valid record from db.
+        const otpRec = await this.passwordResetTokenRepo.findOne({
+            where:{
+                token: resetPasswordFromOTP.otp,
+                expire: MoreThanOrEqual(now)
+            }
+        })
+        if(!otpRec){
+            throw new BadRequestException("The password reset token is invalid or expired.");
+        }
+        //Locate the user
+        const user = await this.userRepo.findOne({
+            where:{
+                id: otpRec.userId,
+            }
+        });
+        //Remove the otp record
+        await this.passwordResetTokenRepo.remove(otpRec);
+        //Update the password hash and save changes.
+        user.passwordHashed = await hashSync(resetPasswordFromOTP.password);
+        await this.userRepo.save(user);
+    }
+
+    async changePassword(changePasswordDto: ChangePasswordDto, loggedInUser: CurrentUserType){
+        
+        //Locate the user
+        const user = await this.userRepo.findOne({
+            where:{
+                id: loggedInUser.id
+            }
+        })
+
+        if(user.passwordHashed != await hashSync(changePasswordDto.oldPassword)){
+            return new BadRequestException("The old password is incorrect.");
+        }
+
+        if(user.passwordHashed == null){
+            return new BadRequestException("The user is registered from external source, thus there is no password to reset.");
+        }
+
+        //Update the password hash and save changes.
+        user.passwordHashed = await hashSync(changePasswordDto.newPassword);
+        await this.userRepo.save(user);
     }
 
     private generateOneTimePassword(): string {

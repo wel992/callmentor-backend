@@ -6,9 +6,10 @@ import { Service } from '@/entity/service.entity';
 import Timeslot from '@/entity/timeslot.entity';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository } from 'typeorm';
+import { In, MoreThan, Repository } from 'typeorm';
 import * as moment from 'moment';
 import { warn } from 'console';
+import { SearchService } from '../search/search.service';
 
 @Injectable()
 export class ServiceService {
@@ -20,7 +21,8 @@ export class ServiceService {
         @InjectRepository(Timeslot)
         private readonly timeslotRepo: Repository<Timeslot>,
         @InjectRepository(Mentor)
-        private readonly mentorRepo: Repository<Mentor>
+        private readonly mentorRepo: Repository<Mentor>,
+        private readonly searchService: SearchService
     ) {}
 
     async getServices(currentUser: CurrentUserType): Promise<Service[]> {
@@ -245,6 +247,54 @@ export class ServiceService {
         await this.timeslotRepo.save(slots);
     }
 
+    async getAvailableServices(mentorId:number):Promise<Service[]>{
+        //Helper map/dictionary to fill in service type detail based on service type id later.
+        //This can be store into the memory cache as it almost never change.
+        const serviceTypes = await this.serviceTypeRepo.find();
+        const serviceTypesMap = new Map();
+        serviceTypes.forEach(serviceType => {
+            const serviceTypeView: any = {};
+            serviceTypeView.id = serviceType.id;
+            serviceTypeView.name = serviceType.name;
+            serviceTypeView.order = serviceType.order;
+            serviceTypeView.workflowConfig = serviceType.workflowConfig;
+            serviceTypesMap.set(serviceType.id, serviceTypeView);
+        });
+
+        const allTimeSlots = await this.timeslotRepo.find({
+            where:{
+                mentorId: mentorId,
+                isAvailable: true,
+                deletedAt: null,
+                start: MoreThan(moment().add(2, "days").startOf('day').toDate())
+            },
+            relations:{
+                servicesAccepted: true
+            }
+        });
+
+        const possibleServicesProvided = await this.serviceRepo.find({
+            where:{
+                isAvailable: true,
+                mentorId: mentorId
+            },
+        });
+
+        var availableServices = [];
+        
+        possibleServicesProvided.forEach(singlePossibleServiceProvided => {
+            if(this.searchService.hasServiceAvailability(allTimeSlots, 
+                   JSON.parse(serviceTypesMap.get(singlePossibleServiceProvided.serviceTypeId).workflowConfig).filter((c) => c.type == "meeting").map((c) => Math.round(c.duration / 30)), 
+                   singlePossibleServiceProvided.id)){
+                    
+                    singlePossibleServiceProvided.serviceType = serviceTypesMap.get(singlePossibleServiceProvided.serviceTypeId);
+                    availableServices.push(singlePossibleServiceProvided);
+            }
+        });
+
+        return availableServices;
+    }
+
     getStartDateSet(start: string | Date, end: string | Date) {
         const startDateSet = [];
         let currentStartDate = moment(start);
@@ -256,7 +306,4 @@ export class ServiceService {
         return startDateSet;
     }
 
-    private checkOddNumberOfResumeTimeslots(){
-
-    }
 }

@@ -84,37 +84,39 @@ export class GoogleDriveService {
         folderId?: string
     ): GaxiosPromise<drive_v3.Schema$File> {
         const parentFolderId = folderId || this.rootFolderId;
+
+        var mimeType = "";
+
         switch (type) {
             case 'docs':
-                return await this.drive.files.create({
-                    requestBody: {
-                        name: name,
-                        parents: [parentFolderId],
-                        mimeType: 'application/vnd.google-apps.document',
-                    },
-                    fields: 'id,name',
-                });
+                mimeType = 'application/vnd.google-apps.document';
+                break;
             case 'sheets':
-                return await this.drive.files.create({
-                    requestBody: {
-                        name: name,
-                        parents: [parentFolderId],
-                        mimeType: 'application/vnd.google-apps.spreadsheet',
-                    },
-                    fields: 'id,name',
-                });
+                mimeType = 'application/vnd.google-apps.spreadsheet';
+                break;
             case 'slides':
-                return await this.drive.files.create({
-                    requestBody: {
-                        name: name,
-                        parents: [parentFolderId],
-                        mimeType: 'application/vnd.google-apps.presentation',
-                    },
-                    fields: 'id,name',
-                });
+                mimeType = 'application/vnd.google-apps.presentation';
+                break;
             default:
                 throw new BadRequestException("Invalid file type.");
         }
+
+        //Check if there is a file with same type and same name
+        const existingFiles = await this.listFiles(folderId);
+        existingFiles.forEach(file => {
+            if(file.mimeType == mimeType && file.name == name){
+                throw new BadRequestException("There is an existing file with the same name and type under this folder or in the bin.");
+            }
+        });
+
+        return await this.drive.files.create({
+            requestBody: {
+                name: name,
+                parents: [parentFolderId],
+                mimeType: mimeType,
+            },
+            fields: 'id,name',
+        });
     }
 
     /**
@@ -127,6 +129,20 @@ export class GoogleDriveService {
         fileId: string,
         newName: string
     ): GaxiosPromise<drive_v3.Schema$File> {
+
+         //Check if there is a file with same type and same new name
+         const result = await this.drive.files.get({
+            fileId: fileId,
+            fields: 'name, mimeType, parents',
+        });
+        const parentFolderId = result.data.parents[0];
+         const existingFiles = await this.listFiles(parentFolderId);
+         existingFiles.forEach(file => {
+             if(file.mimeType == result.data.mimeType && file.name == newName){
+                 throw new BadRequestException("There is an existing file with the same name and type under this folder or in the bin.");
+             }
+         });
+
         return await this.drive.files.update({
             requestBody: {
                 name: newName,
