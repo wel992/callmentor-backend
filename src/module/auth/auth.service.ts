@@ -422,28 +422,33 @@ export class AuthService {
             },
         });
     }
-    
-    async sendResetPasswordLink(email: string){
-        const user = await this.userRepo.findOne({
-            where:[{
-                email: email,
-                passwordHashed: Not(null)
-            },{
-                eduEmail: email,
-                passwordHashed: Not(null)
-            }]
-        })
 
-        if(!user){
+    async sendResetPasswordLink(email: string) {
+        const user = await this.userRepo.findOne({
+            where: [
+                {
+                    email: email,
+                    passwordHashed: Not(null),
+                },
+                {
+                    eduEmail: email,
+                    passwordHashed: Not(null),
+                },
+            ],
+        });
+
+        if (!user) {
             return;
         }
 
         //Generate record
         const otp = crypto.randomBytes(40).toString('hex'); //80 digits Hex
-        var resetToken = new PasswordResetToken();
+        const resetToken = new PasswordResetToken();
         resetToken.token = otp;
         resetToken.userId = user.id;
-        resetToken.expire = moment().add(this.PASSWORD_RESET_TOKEN_EXPIRE_MINUTES, 'minutes').toDate();
+        resetToken.expire = moment()
+            .add(this.PASSWORD_RESET_TOKEN_EXPIRE_MINUTES, 'minutes')
+            .toDate();
         this.passwordResetTokenRepo.save(resetToken);
 
         //Send Reset Email
@@ -462,24 +467,26 @@ export class AuthService {
            `, // HTML body content
         });
     }
-    
-    async resetPasswordFromOTP(resetPasswordFromOTP: ResetPasswordDto){
+
+    async resetPasswordFromOTP(resetPasswordFromOTP: ResetPasswordDto) {
         const now = new Date();
         //Find the valid record from db.
         const otpRec = await this.passwordResetTokenRepo.findOne({
-            where:{
+            where: {
                 token: resetPasswordFromOTP.otp,
-                expire: MoreThanOrEqual(now)
-            }
-        })
-        if(!otpRec){
-            throw new BadRequestException("The password reset token is invalid or expired.");
+                expire: MoreThanOrEqual(now),
+            },
+        });
+        if (!otpRec) {
+            throw new BadRequestException(
+                'The password reset token is invalid or expired.'
+            );
         }
         //Locate the user
         const user = await this.userRepo.findOne({
-            where:{
+            where: {
                 id: otpRec.userId,
-            }
+            },
         });
         //Remove the otp record
         await this.passwordResetTokenRepo.remove(otpRec);
@@ -488,21 +495,25 @@ export class AuthService {
         await this.userRepo.save(user);
     }
 
-    async changePassword(changePasswordDto: ChangePasswordDto, loggedInUser: CurrentUserType){
-        
+    async changePassword(
+        changePasswordDto: ChangePasswordDto,
+        loggedInUser: CurrentUserType
+    ) {
         //Locate the user
         const user = await this.userRepo.findOne({
-            where:{
-                id: loggedInUser.id
-            }
-        })
+            where: {
+                id: loggedInUser.id,
+            },
+        });
 
-        if(user.passwordHashed != await hashSync(changePasswordDto.oldPassword)){
-            return new BadRequestException("The old password is incorrect.");
+        if (!compareSync(changePasswordDto.oldPassword, user.passwordHashed)) {
+            throw new BadRequestException('The old password is incorrect.');
         }
 
-        if(user.passwordHashed == null){
-            return new BadRequestException("The user is registered from external source, thus there is no password to reset.");
+        if (user.passwordHashed == null) {
+            throw new BadRequestException(
+                'The user is registered from external source, thus there is no password to reset.'
+            );
         }
 
         //Update the password hash and save changes.

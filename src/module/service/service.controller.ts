@@ -3,6 +3,8 @@ import {
     Body,
     Controller,
     Get,
+    Param,
+    ParseIntPipe,
     Post,
     UnauthorizedException,
     UseGuards,
@@ -12,15 +14,10 @@ import { CurrentUser } from '@/decorators/currentUser.decorator';
 import { CurrentUserType } from '@/decorators/currentUserType';
 import { LoggedInGuard } from '@/guards/loggedIn.guard';
 import { AuthGuard } from '@nestjs/passport';
-import moment from 'moment';
-import { Service } from '@/entity/service.entity';
 
 @Controller('service')
 export class ServiceController {
-    constructor(
-        private readonly serviceService: ServiceService,
-        
-    ) {}
+    constructor(private readonly serviceService: ServiceService) {}
 
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
     @Get('')
@@ -37,7 +34,7 @@ export class ServiceController {
             body.servicesAccepted
         );
         if (!servicesMatch) {
-            throw new UnauthorizedException("The services are invalid.");
+            throw new UnauthorizedException('The services are invalid.');
         }
 
         if (
@@ -76,7 +73,7 @@ export class ServiceController {
             body.servicesAccepted
         );
         if (!servicesMatch) {
-            throw new UnauthorizedException("The services are invalid.");
+            throw new UnauthorizedException('The services are invalid.');
         }
 
         const startDateSet = this.serviceService.getStartDateSet(body.start, body.end);
@@ -103,15 +100,17 @@ export class ServiceController {
 
     /**
      * Get the available services of a mentor. The service must be both available
-     * and have at least one availabe set for all meetings for that service to be included 
+     * and have at least one availabe set for all meetings for that service to be included
      * in the returned array.
      */
-    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
-    @Get('getAvailableServices')
-    async getAvailableServices(
-        @CurrentUser() user: CurrentUserType,
-        @Body() body: { mentorId: number }
-    ):Promise<Service[]> {
-        return await this.serviceService.getAvailableServices(body.mentorId);
+    @Get('availableServices/:mentorId')
+    async getAvailableServices(@Param('mentorId', ParseIntPipe) mentorId: number) {
+        const retVal = await this.serviceService.getAvailableServices(mentorId);
+        return {
+            data: retVal,
+            meta: {
+                totalItems: retVal.length,
+            },
+        };
     }
 }

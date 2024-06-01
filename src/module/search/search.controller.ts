@@ -2,7 +2,7 @@ import { Controller, Get, Query } from '@nestjs/common';
 import { CurrentUser } from '@/decorators/currentUser.decorator';
 import { CurrentUserType } from '@/decorators/currentUserType';
 import { SearchService } from './search.service';
-import { SearchBody, SearchFilter, searchBodyToFilter } from './dto/searchBody.dto';
+import { SearchBody, searchBodyToFilter } from './dto/searchBody.dto';
 
 @Controller('search')
 export class SearchController {
@@ -23,3 +23,4 @@ export class SearchController {
         };
     }
 }
+

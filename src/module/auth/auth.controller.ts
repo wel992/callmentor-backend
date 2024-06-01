@@ -26,6 +26,7 @@ import { CurrentUserType } from '@/decorators/currentUserType';
 import { envConfigObj } from '@/config';
 import { ResetPasswordDto } from './dto/resetPassword.dto';
 import { ChangePasswordDto } from './dto/changePassword.dto';
+import { LoggedInGuard } from '@/guards/loggedIn.guard';
 
 /**
  * auth controller
@@ -180,7 +181,7 @@ export class AuthController {
                 };
             }
         } else {
-            throw new UnauthorizedException("Unauthorized.");
+            throw new UnauthorizedException('Unauthorized.');
         }
     }
 
@@ -225,7 +226,7 @@ export class AuthController {
                 };
             }
         } else {
-            throw new UnauthorizedException("Unauthorized.");
+            throw new UnauthorizedException('Unauthorized.');
         }
     }
 
@@ -243,7 +244,9 @@ export class AuthController {
     @Post('/forgotPassword')
     async forgotPassword(@Body() email: string) {
         await this.authService.sendResetPasswordLink(email);
-        return { result: 'If you have an account with us, we will send you an email with the password reset link.' };
+        return {
+            result: 'If you have an account with us, we will send you an email with the password reset link.',
+        };
     }
 
     @Post('/resetPassword')
@@ -252,11 +255,13 @@ export class AuthController {
         return { result: 'success' };
     }
 
-    @UseGuards(AuthGuard('jwt'))
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
     @Post('/changePassword')
-    async changePassword(@Body() changePasswordDto: ChangePasswordDto, @CurrentUser() user: CurrentUserType) {
+    async changePassword(
+        @Body() changePasswordDto: ChangePasswordDto,
+        @CurrentUser() user: CurrentUserType
+    ) {
         await this.authService.changePassword(changePasswordDto, user);
         return { result: 'success' };
     }
-
 }
