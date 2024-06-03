@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { LoginDto } from './dto/login.dto';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, MoreThanOrEqual, Not, Repository, UpdateResult } from 'typeorm';
+import { In, MoreThanOrEqual, Not, Repository, UpdateResult, IsNull } from 'typeorm';
 import { User } from '@/entity/user.entity';
 import { compareSync, hashSync } from 'bcryptjs';
 import { SignupDto, SignupExternalDto } from './dto/signup.dto';
@@ -32,6 +32,7 @@ import e from 'express';
 import { PasswordResetToken } from '@/entity/passwordResetToken.entity';
 import { ResetPasswordDto } from './dto/resetPassword.dto';
 import { ChangePasswordDto } from './dto/changePassword.dto';
+import { envConfigObj } from '@/config';
 
 @Injectable()
 export class AuthService {
@@ -428,11 +429,11 @@ export class AuthService {
             where: [
                 {
                     email: email,
-                    passwordHashed: Not(null),
+                    passwordHashed: Not(IsNull()),
                 },
                 {
                     eduEmail: email,
-                    passwordHashed: Not(null),
+                    passwordHashed: Not(IsNull()),
                 },
             ],
         });
@@ -462,7 +463,7 @@ export class AuthService {
             html: `\
                <h1>Password Reset</h1>\
                <p>Please click the following link to reset your password with Callmentor:</p>\
-               <a>@@@@@@@@@@@@@@@@@@@@@SOMELINK WITHO OTP@@@@@@@@@@@@@@@@@@@@@@@@</a>\
+               <a href='${envConfigObj().general.frontendHost}/#/reset-password/${otp}'>Reset Password</a>\
                <p>This link will expire in ${this.PASSWORD_RESET_TOKEN_EXPIRE_MINUTES} minutes.</p>\
            `, // HTML body content
         });

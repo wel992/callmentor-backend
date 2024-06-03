@@ -18,6 +18,7 @@ export class Meeting20240401712294777108 implements MigrationInterface {
         await queryRunner.query(`insert into job_type (name) values ('Full Time Employee')`);
         await queryRunner.query(`insert into job_type (name) values ('Co-op/Intern/Part-Time')`);
         await queryRunner.query(`insert into job_type (name) values ('Volunteer')`);
+        await queryRunner.query(`insert into job_type (name) values ('Contractor')`);
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {

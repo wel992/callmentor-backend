@@ -242,8 +242,8 @@ export class AuthController {
     }
 
     @Post('/forgotPassword')
-    async forgotPassword(@Body() email: string) {
-        await this.authService.sendResetPasswordLink(email);
+    async forgotPassword(@Body() body: { email: string }) {
+        await this.authService.sendResetPasswordLink(body.email);
         return {
             result: 'If you have an account with us, we will send you an email with the password reset link.',
         };
