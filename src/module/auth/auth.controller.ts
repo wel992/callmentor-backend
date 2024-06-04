@@ -157,7 +157,7 @@ export class AuthController {
     @Redirect(envConfigObj().general.frontendHost, 301)
     async googleAuthRedirect(@Req() req) {
         if (req.user) {
-            console.log(req.user);
+            // console.log(req.user);
             const externalLoginRec = await this.authService.getExternalLoginRecord(
                 req.user.externalLoginId,
                 req.user.identityProvider
@@ -202,7 +202,7 @@ export class AuthController {
     @Redirect(envConfigObj().general.frontendHost, 301)
     async linkedinAuthRedirect(@Req() req) {
         if (req.user) {
-            console.log(req.user);
+            // console.log(req.user);
             const externalLoginRec = await this.authService.getExternalLoginRecord(
                 req.user.externalLoginId,
                 req.user.identityProvider
