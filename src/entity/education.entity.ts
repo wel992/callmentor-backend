@@ -59,9 +59,9 @@ export class Education {
     major: Major[];
 
     @Column({ nullable: false })
-    startDate?: Date;
+    startDate: Date;
 
-    @Column({ nullable: false })
+    @Column({ nullable: true })
     endDate?: Date;
 
     @Column({

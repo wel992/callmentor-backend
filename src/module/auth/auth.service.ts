@@ -439,7 +439,9 @@ export class AuthService {
         });
 
         if (!user) {
-            return;
+            throw new BadRequestException(
+                'The email does not exist or is not registered.'
+            );
         }
 
         //Generate record

@@ -34,9 +34,9 @@ export class Experience {
     company?: string;
 
     @Column({ nullable: false })
-    startDate?: Date;
+    startDate: Date;
 
-    @Column({ nullable: false })
+    @Column({ nullable: true })
     endDate?: Date;
 
     @Column({
@@ -46,18 +46,17 @@ export class Experience {
     })
     description: string;
 
-    @ManyToMany(() => JobTitle, {
-        createForeignKeyConstraints: false,
-        nullable: true,
-    })
-    @JoinTable()
-    jobTitle: JobTitle[];
+    @Column({ nullable: true })
+    jobTitle?: string;
 
     @ManyToOne(() => JobType, {
         createForeignKeyConstraints: false,
         nullable: true,
     })
     jobType?: JobType;
+
+    @Column({ nullable: true })
+    jobTypeId?: number;
 
     @CreateDateColumn({
         default: () => 'getdate()',
