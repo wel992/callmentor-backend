@@ -68,5 +68,9 @@ export class Report {
     @DeleteDateColumn({ default: null })
     deletedAt?: Date;
 
-   
+    @Column({
+        default: false,
+        nullable: false,
+    })
+    ifNeedRefund: boolean;
 }
