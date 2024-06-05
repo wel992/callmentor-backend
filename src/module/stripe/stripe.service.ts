@@ -310,6 +310,10 @@ export class StripeService {
         const session = await this.stripe.checkout.sessions.retrieve(sessionId, {
             expand: ['payment_intent.latest_charge'],
         });
+        //Probably free session.
+        if(session.amount_total == 0){
+            return;
+        }
         const payment_intent = session.payment_intent as Stripe.PaymentIntent;
         if (!payment_intent) {
             return;
