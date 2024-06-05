@@ -13,6 +13,8 @@
                     "controllerKeyOfComment": "summary"
                 }
             }
-        ]
+        ],
+        "assets": ["templates/**/*"],
+        "watchAssets": true
     }
 }

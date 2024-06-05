@@ -308,6 +308,12 @@ export class AuthService {
         oneTimePassword.email = email;
         oneTimePassword = await this.oneTimePasswordRepo.save(oneTimePassword);
 
+        const html = `\
+               <h1>Verify your login</h1>\
+               <p>Here's your one-time password to sign up to CallMentor:</p>\
+               <p>${password}</p>\
+               <p>This code will expire in ${this.EXPIRE_HOURS} hours.</p>\
+           `; // HTML body content
         // send verify email
         await this.mailerService.sendMail({
             to: email, // list of receivers
@@ -316,12 +322,11 @@ export class AuthService {
                 address: process.env.EMAIL_SENDER, // sender address
             },
             subject: 'CallMentor Verification Code', // Subject line
-            html: `\
-               <h1>Verify your login</h1>\
-               <p>Here's your one-time password to sign up to CallMentor:</p>\
-               <p>${password}</p>\
-               <p>This code will expire in ${this.EXPIRE_HOURS} hours.</p>\
-           `, // HTML body content
+            template: './email_template',
+            context: {
+                content: html,
+              },
+            
         });
     }
 
@@ -446,9 +451,7 @@ export class AuthService {
         });
 
         if (!user) {
-            throw new BadRequestException(
-                'The email does not exist or is not registered.'
-            );
+            return;
         }
 
         //Generate record
@@ -461,6 +464,13 @@ export class AuthService {
             .toDate();
         this.passwordResetTokenRepo.save(resetToken);
 
+        const html =  `\
+               <h1>Password Reset</h1>\
+               <p>Please click the following link to reset your password with Callmentor:</p>\
+               <a href='${envConfigObj().general.frontendHost}/#/reset-password/${otp}'>Reset Password</a>\
+               <p>This link will expire in ${this.PASSWORD_RESET_TOKEN_EXPIRE_MINUTES} minutes.</p>\
+           `; // HTML body content
+
         //Send Reset Email
         await this.mailerService.sendMail({
             to: email, // list of receivers
@@ -469,12 +479,11 @@ export class AuthService {
                 address: process.env.EMAIL_SENDER, // sender address
             },
             subject: 'CallMentor Password Reset Link', // Subject line
-            html: `\
-               <h1>Password Reset</h1>\
-               <p>Please click the following link to reset your password with Callmentor:</p>\
-               <a href='${envConfigObj().general.frontendHost}/#/reset-password/${otp}'>Reset Password</a>\
-               <p>This link will expire in ${this.PASSWORD_RESET_TOKEN_EXPIRE_MINUTES} minutes.</p>\
-           `, // HTML body content
+            template: './email_template',
+            context: {
+                content: html,
+              },
+            
         });
     }
 

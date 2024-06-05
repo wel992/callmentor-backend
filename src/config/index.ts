@@ -3,6 +3,8 @@ import { TypeOrmModuleOptions } from '@nestjs/typeorm';
 import 'dotenv/config';
 import { MailerOptions } from '@nestjs-modules/mailer';
 import { AzureStorageOptions } from '@nestjs/azure-storage';
+import { join } from 'path';
+import { EjsAdapter } from '@nestjs-modules/mailer/dist/adapters/ejs.adapter';
 
 /**
  * Environment Configuration
@@ -37,6 +39,13 @@ export const envConfigObj = (): Configurations => ({
             auth: {
                 user: process.env.EMAIL,
                 pass: process.env.EMAIL_PASSWORD,
+            },
+        },
+        template: {
+            dir: join(__dirname, '/../../templates'),
+            adapter: new EjsAdapter(),
+            options: {
+              strict: false,
             },
         },
     },

@@ -93,8 +93,10 @@ export class Report {
                 address: process.env.EMAIL_SENDER, // sender address
             },
             subject: 'Callmentor: New Report', // Subject line
-            text: notificationContent,
-            html: notificationContent, // HTML body content
+            template: './email_template',
+            context: {
+                content: notificationContent,
+              },
         };
         //Send email
         await this.mailerService.sendMail(mailOptions);

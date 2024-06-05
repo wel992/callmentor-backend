@@ -21,4 +21,10 @@ export class NotificationController {
     async getNotifications(@CurrentUser() user: CurrentUserType) {
         return this.notificationService.getAllNotifications(user);
     }
+
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
+    @Post('/test')
+    async test(@CurrentUser() user: CurrentUserType) {
+        return this.notificationService.writeNotification(user.id, 'lishang.good@outlook.com', "This is a test content");
+    }
 }
