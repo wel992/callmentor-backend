@@ -646,20 +646,31 @@ export class OrderController {
         }
 
         if (orderDetail.order.orderStatus.name == 'Upcoming') {
-            if (now < startTimeOfFirstMeeting) {
+            if (now.getTime() < startTimeOfFirstMeeting.getTime()) {
                 //FullRefund
                 refundRatio = 1;
             } else {
-                if (isMentor) {
-                    //Mentor cannot cancel order within 12 hours
+                const currentTime = new Date();
+                //First meeting has started
+                if(currentTime.getTime() > startTimeOfFirstMeeting.getTime()){
                     throw new BadRequestException(
-                        'A mentor cannot cancel an order when the first meeting starts within 12 hours.'
-                    );
-                } else {
-                    //Partial Refund
-                    refundRatio = 0.7;
-                    mentorTransferRatio = 1 - refundRatio;
+                            'The meeting of this order has started. You cannot cancel this order.'
+                        );
                 }
+                else{
+                    if (isMentor) {
+                        //Mentor can canel order within 12 hours.
+                        //Mentor cannot cancel order within 12 hours
+                        // throw new BadRequestException(
+                        //     'A mentor cannot cancel an order when the first meeting starts within 12 hours.'
+                        // );
+                    } else {
+                        //Partial Refund if mentee cancel the order within 12 hours
+                        refundRatio = 0.7;
+                        mentorTransferRatio = 1 - refundRatio;
+                    }
+                }
+                
             }
         }
 
