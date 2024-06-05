@@ -13,10 +13,19 @@ export class StripeController {
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
     @Get('/check')
     async AccountLinkCheck(@CurrentUser() currentUser: CurrentUserType) {
-        await this.stripeService.callbackAccountLink(currentUser);
-        return {
-            url: `${envConfigObj().general.frontendHost}/#/mentor/review`,
-        };
+        const finishedOnboarding = await this.stripeService.callbackAccountLink(currentUser);
+        if(finishedOnboarding){
+            return {
+                url: `${envConfigObj().general.frontendHost}/#/mentor/review`,
+            };
+        }
+        else{
+            const onboardingRefreshUrl = (await this.AccountLinkRefresh(currentUser)).url;
+            return {
+                url: onboardingRefreshUrl
+            };
+        }
+        
     }
 
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())

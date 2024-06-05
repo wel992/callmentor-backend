@@ -14,6 +14,7 @@ import { UserRole } from './userRole.entity';
 import { File } from './file.entity';
 import { Education } from './education.entity';
 import { Experience } from './experience.entity';
+import { Exclude } from 'class-transformer';
 
 @Entity()
 export class User {
@@ -25,7 +26,7 @@ export class User {
 
     @Column({ nullable: true })
     eduEmail: string;
-
+    
     @Column({ nullable: true })
     passwordHashed: string;
 
@@ -79,4 +80,9 @@ export class User {
 
     @OneToMany(() => Experience, (experience: Experience) => experience.user)
     experience: Experience[];
+
+    toJSON () {
+        delete this.passwordHashed;
+        return this;
+    }
 }

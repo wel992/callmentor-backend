@@ -352,11 +352,18 @@ export class AuthService {
                 userRoles: [baseRole],
                 education: new Array<Education>(),
                 experience: new Array<Experience>(),
+                toJSON() {
+                    delete this.passwordHashed;
+                    return this;
+                },
             };
         }
 
         const extraInfo = await this.getCurrentUserInfo(tokenInfo.id);
-        return { ...existUser, ...extraInfo };
+        return { ...existUser, ...extraInfo, toJSON() {
+            delete this.passwordHashed;
+            return this;
+        }, };
     }
 
     async getPermissionsByUserRoleIds(userRoleIds: number[]): Promise<any> {
