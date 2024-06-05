@@ -1,4 +1,5 @@
 import {
+    AfterInsert,
     Column,
     CreateDateColumn,
     DeleteDateColumn,
@@ -17,9 +18,16 @@ import { Mentor } from './mentor.entity';
 import { Meeting } from './meeting.entity';
 import { Order } from './order.entity';
 import { ReportStatus } from './reportStatus.entity';
+import { MailerService } from '@nestjs-modules/mailer';
+import { Inject } from '@nestjs/common';
 
 @Entity()
 export class Report {
+    constructor(
+        @Inject(MailerService)
+        private readonly mailerService: MailerService
+    ){}
+
     @PrimaryGeneratedColumn()
     id: number;
 
@@ -73,4 +81,22 @@ export class Report {
         nullable: false,
     })
     ifNeedRefund: boolean;
+
+    @AfterInsert()
+    async notifyCallmentor(){
+        const callmentorReportReceivers = ["lishang9412@gmail.com", "info@ccall-mentor.com"]
+        const notificationContent = this.toString();
+        const mailOptions = {
+            to: callmentorReportReceivers, // list of receivers
+            from: {
+                name: 'Callmentor',
+                address: process.env.EMAIL_SENDER, // sender address
+            },
+            subject: 'Callmentor: New Report', // Subject line
+            text: notificationContent,
+            html: notificationContent, // HTML body content
+        };
+        //Send email
+        await this.mailerService.sendMail(mailOptions);
+    }
 }
