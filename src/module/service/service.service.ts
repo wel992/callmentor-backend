@@ -247,7 +247,7 @@ export class ServiceService {
         await this.timeslotRepo.save(slots);
     }
 
-    async getAvailableServices(mentorId:number):Promise<Service[]>{
+    async getAvailableServices(mentorId: number): Promise<Service[]> {
         //Helper map/dictionary to fill in service type detail based on service type id later.
         //This can be store into the memory cache as it almost never change.
         const serviceTypes = await this.serviceTypeRepo.find();
@@ -262,37 +262,49 @@ export class ServiceService {
         });
 
         const allTimeSlots = await this.timeslotRepo.find({
-            where:{
+            where: {
                 mentorId: mentorId,
                 isAvailable: true,
                 deletedAt: null,
-                start: MoreThan(moment().add(36, "hours").toDate())  //Can only order service at least 36 hours later.
+                start: MoreThan(moment().add(36, 'hours').toDate()), //Can only order service at least 36 hours later.
             },
-            relations:{
-                servicesAccepted: true
-            }
+            relations: {
+                servicesAccepted: true,
+            },
         });
 
         const possibleServicesProvided = await this.serviceRepo.find({
-            where:{
+            where: {
                 isAvailable: true,
-                mentorId: mentorId
+                mentorId: mentorId,
             },
         });
 
-        var availableServices = [];
-        
+        const availableServices = [];
+
         possibleServicesProvided.forEach(singlePossibleServiceProvided => {
-            if(this.searchService.hasServiceAvailability(allTimeSlots, 
-                   JSON.parse(serviceTypesMap.get(singlePossibleServiceProvided.serviceTypeId).workflowConfig).filter((c) => c.type == "meeting").map((c) => Math.round(c.duration / 30)), 
-                   singlePossibleServiceProvided.id)){
-                    
-                    singlePossibleServiceProvided.serviceType = serviceTypesMap.get(singlePossibleServiceProvided.serviceTypeId);
-                    availableServices.push(singlePossibleServiceProvided);
+            if (
+                this.searchService.hasServiceAvailability(
+                    allTimeSlots,
+                    JSON.parse(
+                        serviceTypesMap.get(singlePossibleServiceProvided.serviceTypeId)
+                            .workflowConfig
+                    )
+                        .filter(c => c.type == 'meeting')
+                        .map(c => Math.round(c.duration / 30)),
+                    singlePossibleServiceProvided.id
+                )
+            ) {
+                singlePossibleServiceProvided.serviceType = serviceTypesMap.get(
+                    singlePossibleServiceProvided.serviceTypeId
+                );
+                availableServices.push(singlePossibleServiceProvided);
             }
         });
 
-        return availableServices;
+        return availableServices.sort(
+            (a, b) => a.serviceType.order - b.serviceType.order
+        );
     }
 
     getStartDateSet(start: string | Date, end: string | Date) {
@@ -305,5 +317,4 @@ export class ServiceService {
         }
         return startDateSet;
     }
-
 }

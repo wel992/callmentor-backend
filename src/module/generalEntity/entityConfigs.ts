@@ -521,4 +521,16 @@ export const entityConfigs = {
         reportableColumns: ['name'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
     },
+    Report: {
+        paginateConfig: {
+            sortableColumns: ['id'],
+            defaultSortBy: [['id', 'ASC']],
+            searchableColumns: ['comment'],
+            filterableColumns: {
+                id: [FilterOperator.IN],
+            },
+        },
+        reportableColumns: ['id'],
+        noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
+    },
 };

@@ -26,7 +26,7 @@ export class Report {
     constructor(
         @Inject(MailerService)
         private readonly mailerService: MailerService
-    ){}
+    ) {}
 
     @PrimaryGeneratedColumn()
     id: number;
@@ -61,7 +61,6 @@ export class Report {
     })
     reportStatusId: number;
 
-
     @CreateDateColumn({
         default: () => 'getdate()',
     })
@@ -83,9 +82,13 @@ export class Report {
     ifNeedRefund: boolean;
 
     @AfterInsert()
-    async notifyCallmentor(){
-        const callmentorReportReceivers = ["lishang9412@gmail.com", "info@ccall-mentor.com"]
+    notifyCallmentor() {
+        const callmentorReportReceivers = [
+            'lishang9412@gmail.com',
+            'info@call-mentor.com',
+        ];
         const notificationContent = this.toString();
+        console.log(notificationContent);
         const mailOptions = {
             to: callmentorReportReceivers, // list of receivers
             from: {
@@ -96,9 +99,9 @@ export class Report {
             template: './email_template',
             context: {
                 content: notificationContent,
-              },
+            },
         };
         //Send email
-        await this.mailerService.sendMail(mailOptions);
+        this.mailerService.sendMail(mailOptions);
     }
 }
