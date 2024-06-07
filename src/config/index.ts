@@ -34,11 +34,11 @@ export const envConfigObj = (): Configurations => ({
     email: {
         transport: {
             host: process.env.EMAIL_HOST,
-            port: 465,
-            secure: true,
+            port: 587,
+            secure: false,
             auth: {
-                user: process.env.EMAIL,
-                pass: process.env.EMAIL_PASSWORD,
+                user: process.env.AZURE_ACS_SMTP_USERNAME,
+                pass: process.env.AZURE_ACS_SMTP_KEY,
             },
         },
         template: {
