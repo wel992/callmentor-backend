@@ -231,7 +231,7 @@ export class OrderController {
             //Send notification to mentor
             const link =`${envConfigObj().general.frontendHost}/#/mentor/order-details/${order.id}`;
             const createdOrderNotificationContent =
-                `${user.firstName} ${user.lastName} has just placed an order with you! Please go to <a herf="${link}" target="_blank">Cospace</a> and confirm the order.`;
+                `${user.firstName} ${user.lastName} has just placed an order with you! Please go to <a href="${link}" target="_blank">Cospace</a> and confirm the order.`;
             //Send notification from mentee to mentor via socket realtime messaging
             this.realtimeService.publishNotificationToUserViaSocket(
                 order.mentor.userId,
@@ -676,8 +676,8 @@ export class OrderController {
         //Need to rephrase here.
         const linkMentor =`${envConfigObj().general.frontendHost}/#/mentor/order-details/${orderDetail.order.id}`;
         const linkMentee =`${envConfigObj().general.frontendHost}/#/order-details/${orderDetail.order.id}`;
-        const notificationContentMentor = `An order has just been canceled. Click <a herf="${linkMentor}" target="_blank">here</a> to check the order detail.`;
-        const notificationContentMentee = `An order has just been canceled. Click <a herf="${linkMentee}" target="_blank">here</a> to check the order detail.`;
+        const notificationContentMentor = `An order has just been canceled. Click <a href="${linkMentor}" target="_blank">here</a> to check the order detail.`;
+        const notificationContentMentee = `An order has just been canceled. Click <a href="${linkMentee}" target="_blank">here</a> to check the order detail.`;
         this.realtimeService.publishNotificationToUserViaSocket(
             orderDetail.order.mentor.userId,
             notificationContentMentor
@@ -738,7 +738,7 @@ export class OrderController {
         //Notify the mentee about this good news via websocket and email.
         //Need to rephrase here.
         const link =`${envConfigObj().general.frontendHost}/#/cospace`;
-        const notificationContentToMentee = `Congratulations! Your mentor ${orderDetail.order.mentor.user.firstName} ${orderDetail.order.mentor.user.lastName} has just approved your order! Now you can check the upcoming event at <a herf="${link}" target="_blank">Cospace</a>. `;
+        const notificationContentToMentee = `Congratulations! Your mentor ${orderDetail.order.mentor.user.firstName} ${orderDetail.order.mentor.user.lastName} has just approved your order! Now you can check the upcoming event at <a href="${link}" target="_blank">Cospace</a>. `;
         this.realtimeService.publishNotificationToUserViaSocket(
             orderDetail.order.mentee.userId,
             notificationContentToMentee
@@ -775,7 +775,7 @@ export class OrderController {
         //Need to rephrase here.
         const link =`${envConfigObj().general.frontendHost}/`;
         const notificationContentToMentee =
-            `Sorry, ${orderDetail.order.mentor.user.firstName} ${orderDetail.order.mentor.user.lastName} has just rejected your order. Rejections happen often, so please don't be discouraged. Feel free to choose another mentor on <a herf="${link}" target="_blank">Callmentor</a>! The cost of your order will be refunded within 1 hours.`;
+            `Sorry, ${orderDetail.order.mentor.user.firstName} ${orderDetail.order.mentor.user.lastName} has just rejected your order. Rejections happen often, so please don't be discouraged. Feel free to choose another mentor on <a href="${link}" target="_blank">Callmentor</a>! The cost of your order will be refunded within 1 hours.`;
         this.realtimeService.publishNotificationToUserViaSocket(
             orderDetail.order.mentee.userId,
             notificationContentToMentee
@@ -833,7 +833,7 @@ export class OrderController {
         //Notify the mentor about this bad news via websocket and email.
         const link =`${envConfigObj().general.frontendHost}/#/mentor/order-details/${meetingDetail.order.id}`;
         const notificationContentToMentor =
-            `Your mentee ${meetingDetail.order.mentee.user.firstName} ${meetingDetail.order.mentee.user.lastName} has just requested a meeting reschedule with you! Please go to <a herf="${link}" target="_blank">Cospace</a> and confirm the order. PS: If the new proposed start time is not responded to within 12 hours of the meeting start time, the new proposal will be automatically rejected.`;
+            `<p>Your mentee ${meetingDetail.order.mentee.user.firstName} ${meetingDetail.order.mentee.user.lastName} has just requested a meeting reschedule with you! Please go to <a href="${link}" target="_blank">Cospace</a> and confirm the order.</p> <p>PS: If the new proposed start time is not responded to within 12 hours of the meeting start time, the new proposal will be automatically rejected.</p>`;
         this.realtimeService.publishNotificationToUserViaSocket(
             meetingDetail.order.mentor.userId,
             notificationContentToMentor
@@ -921,7 +921,7 @@ export class OrderController {
         //Let mentee know about the approved changes
         const link =`${envConfigObj().general.frontendHost}/#/order-details/${order.id}`;
         const notificationContentToMentee =
-            `Congratulations! Your mentor has just approved the new rescheduled time! The meeting start time has been set to your newer proposed time as shown above. You can check the upcoming event at <a herf="${link}" target="_blank">Cospace</a>. `;
+            `Congratulations! Your mentor has just approved the new rescheduled time! The meeting start time has been set to your newer proposed time as shown above. You can check the upcoming event at <a href="${link}" target="_blank">Cospace</a>. `;
         this.realtimeService.publishNotificationToUserViaSocket(
             meetingDetail.order.mentee.userId,
             notificationContentToMentee
@@ -992,7 +992,7 @@ export class OrderController {
         //Let mentee know about the approved changes
         const link =`${envConfigObj().general.frontendHost}/#/order-details/${order.id}`;
         const notificationContentToMentee =
-            `Sorry, your mentor has just declined the new rescheduled time. The meeting will start at the original time as shown above. Please go to <a herf="${link}" target="_blank">Cospace</a> and check details.`;
+            `Sorry, your mentor has just declined the new rescheduled time. The meeting will start at the original time as shown above. Please go to <a href="${link}" target="_blank">Cospace</a> and check details.`;
         this.realtimeService.publishNotificationToUserViaSocket(
             meetingDetail.order.mentee.userId,
             notificationContentToMentee
