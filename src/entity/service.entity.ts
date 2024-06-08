@@ -53,11 +53,6 @@ export class Service {
     @Column('decimal', { precision: 10, scale: 2, default: () => '0' })
     price: number;
 
-    @ManyToMany(() => Timeslot, timeslot => timeslot.servicesAccepted, {
-        createForeignKeyConstraints: false,
-    })
-    timeslotsAvailable: Timeslot[];
-
     @CreateDateColumn({
         default: () => 'getdate()',
     })

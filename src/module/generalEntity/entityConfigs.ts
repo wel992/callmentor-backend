@@ -1,8 +1,36 @@
 import { CurrentUserType } from '@/decorators/currentUserType';
+import { Company } from '@/entity/company.entity';
+import { Degree } from '@/entity/degree.entity';
+import { Education } from '@/entity/education.entity';
+import { Experience } from '@/entity/experience.entity';
+import { Expertise } from '@/entity/expertise.entity';
+import { Field } from '@/entity/field.entity';
+import { File } from '@/entity/file.entity';
+import { JobTitle } from '@/entity/job-title.entity';
+import { JobType } from '@/entity/job-type.entity';
+import { Language } from '@/entity/language.entity';
+import { Location } from '@/entity/location.entity';
+import { Major } from '@/entity/major.entity';
+import { Meeting } from '@/entity/meeting.entity';
+import { Mentee } from '@/entity/mentee.entity';
+import { Mentor } from '@/entity/mentor.entity';
+import { MentorReview } from '@/entity/mentorReview.entity';
+import { MentorStatus } from '@/entity/mentorStatus.entity';
+import { Notification } from '@/entity/notification.entity';
+import { Order } from '@/entity/order.entity';
+import { ProofOfEmploymentType } from '@/entity/proofOfEmploymentType.entity';
+import { Report } from '@/entity/report.entity';
+import { School } from '@/entity/school.entity';
+import { ServiceType } from '@/entity/service-type.entity';
+import { Service } from '@/entity/service.entity';
+import Timeslot from '@/entity/timeslot.entity';
+import { User } from '@/entity/user.entity';
+import { UserRole } from '@/entity/userRole.entity';
 import { FilterOperator, FilterSuffix } from 'nestjs-paginate';
 
 export const entityConfigs = {
     User: {
+        class: User,
         paginateConfig: {
             relations: ['userRoles', 'avatar'],
             sortableColumns: ['id', 'email', 'firstName', 'lastName'],
@@ -27,6 +55,7 @@ export const entityConfigs = {
         },
     },
     Mentee: {
+        class: Mentee,
         paginateConfig: {
             relations: [
                 'user',
@@ -60,6 +89,7 @@ export const entityConfigs = {
         },
     },
     MentorReview: {
+        class: MentorReview,
         paginateConfig: {
             relations: [
                 'mentor',
@@ -89,19 +119,14 @@ export const entityConfigs = {
         },
     },
     Mentor: {
+        class: Mentor,
         paginateConfig: {
             relations: [
                 'user',
                 'user.avatar',
                 'field',
-                'expertise',
                 'location',
-                'service',
-                'service.serviceType',
-                'service.timeslotsAvailable',
-                'serviceForSearch',
-                'serviceForSearch.serviceType',
-                'serviceForSearch.timeslotsAvailable',
+                'expertise',
                 'language',
             ],
             sortableColumns: ['id', 'user.email', 'user.firstName', 'user.lastName'],
@@ -115,7 +140,6 @@ export const entityConfigs = {
                 'expertise.name',
                 'company',
                 'location.city',
-                'serviceForSearch.serviceType.name',
             ],
             select: [
                 'id',
@@ -127,10 +151,6 @@ export const entityConfigs = {
                 'company',
                 'location.id',
                 'location.city',
-                'service.id',
-                'service.serviceType.id',
-                'service.serviceType.name',
-                'service.serviceType.order',
                 'expertise.id',
                 'expertise.name',
                 'ifProvideReferral',
@@ -138,25 +158,11 @@ export const entityConfigs = {
             filterableColumns: {
                 id: [FilterOperator.IN],
                 userId: [FilterOperator.EQ],
-                'serviceForSearch.serviceTypeId': [FilterOperator.IN],
                 locationId: [FilterOperator.IN],
                 company: [FilterOperator.IN],
                 jobTitle: [FilterOperator.IN],
                 'expertise.id': [FilterOperator.IN],
                 fieldId: [FilterOperator.IN],
-                'serviceForSearch.timeslotsAvailable.start': [
-                    FilterOperator.BTW,
-                    FilterOperator.GTE,
-                ],
-                'serviceForSearch.timeslotsAvailable.end': [FilterOperator.BTW],
-                'serviceForSearch.price': [FilterOperator.BTW],
-                'serviceForSearch.isAvailable': [FilterOperator.EQ],
-                'service.isAvailable': [FilterOperator.EQ],
-                'service.timeslotsAvailable.start': [
-                    FilterOperator.BTW,
-                    FilterOperator.GTE,
-                ],
-                'service.timeslotsAvailable.end': [FilterOperator.BTW],
             },
         },
         reportableColumns: ['userId'],
@@ -172,9 +178,9 @@ export const entityConfigs = {
             field: 'userId',
             currentUserValue: 'id',
         },
-        relations: ['user', 'user.avatar', 'field', 'location', 'expertise', 'language'],
     },
     UserRole: {
+        class: UserRole,
         paginateConfig: {
             sortableColumns: ['id', 'name'],
             defaultSortBy: [['id', 'ASC']],
@@ -187,6 +193,7 @@ export const entityConfigs = {
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
     },
     File: {
+        class: File,
         paginateConfig: {
             relations: ['createdBy'],
             sortableColumns: ['id', 'name'],
@@ -204,6 +211,7 @@ export const entityConfigs = {
         },
     },
     Company: {
+        class: Company,
         paginateConfig: {
             sortableColumns: ['id', 'name'],
             defaultSortBy: [['id', 'ASC']],
@@ -216,6 +224,7 @@ export const entityConfigs = {
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
     },
     Field: {
+        class: Field,
         paginateConfig: {
             sortableColumns: ['id', 'name'],
             defaultSortBy: [['id', 'ASC']],
@@ -228,6 +237,7 @@ export const entityConfigs = {
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
     },
     JobTitle: {
+        class: JobTitle,
         paginateConfig: {
             sortableColumns: ['id', 'name'],
             defaultSortBy: [['id', 'ASC']],
@@ -240,6 +250,7 @@ export const entityConfigs = {
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
     },
     Location: {
+        class: Location,
         paginateConfig: {
             sortableColumns: ['id', 'city'],
             defaultSortBy: [['id', 'ASC']],
@@ -252,6 +263,7 @@ export const entityConfigs = {
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
     },
     ServiceType: {
+        class: ServiceType,
         paginateConfig: {
             sortableColumns: ['id', 'name', 'order'],
             defaultSortBy: [['order', 'ASC']],
@@ -264,6 +276,7 @@ export const entityConfigs = {
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
     },
     School: {
+        class: School,
         paginateConfig: {
             sortableColumns: ['id', 'name'],
             defaultSortBy: [['name', 'ASC']],
@@ -276,6 +289,7 @@ export const entityConfigs = {
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
     },
     Degree: {
+        class: Degree,
         paginateConfig: {
             sortableColumns: ['id', 'name'],
             defaultSortBy: [['id', 'ASC']],
@@ -288,8 +302,9 @@ export const entityConfigs = {
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
     },
     Service: {
+        class: Service,
         paginateConfig: {
-            relations: ['serviceType', 'files', 'timeslotsAvailable'],
+            relations: ['serviceType', 'files'],
             sortableColumns: ['serviceType.name', 'serviceType.order'],
             defaultSortBy: [['serviceType.order', 'ASC']],
             searchableColumns: ['serviceType.name', 'description', 'duration', 'price'],
@@ -297,7 +312,6 @@ export const entityConfigs = {
                 id: [FilterOperator.IN],
                 mentorId: [FilterOperator.EQ],
                 isAvailable: [FilterOperator.EQ],
-                'timeslotsAvailable.start': [FilterOperator.GTE],
             },
         },
         reportableColumns: ['serviceType', 'duration', 'price'],
@@ -308,6 +322,7 @@ export const entityConfigs = {
         },
     },
     Timeslot: {
+        class: Timeslot,
         paginateConfig: {
             relations: ['servicesAccepted'],
             sortableColumns: ['start', 'end'],
@@ -331,18 +346,7 @@ export const entityConfigs = {
         },
     },
     MentorStatus: {
-        paginateConfig: {
-            sortableColumns: ['id', 'name'],
-            defaultSortBy: [['id', 'ASC']],
-            searchableColumns: ['name'],
-            filterableColumns: {
-                id: [FilterOperator.IN],
-            },
-        },
-        reportableColumns: ['name'],
-        noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
-    },
-    WorkPermitType: {
+        class: MentorStatus,
         paginateConfig: {
             sortableColumns: ['id', 'name'],
             defaultSortBy: [['id', 'ASC']],
@@ -355,6 +359,7 @@ export const entityConfigs = {
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
     },
     Order: {
+        class: Order,
         paginateConfig: {
             relations: [
                 'orderStatus',
@@ -393,6 +398,7 @@ export const entityConfigs = {
         },
     },
     Meeting: {
+        class: Meeting,
         paginateConfig: {
             relations: ['meetingStatus'],
             sortableColumns: ['start'],
@@ -410,6 +416,7 @@ export const entityConfigs = {
         relations: ['meetingStatus', 'zoomMeeting'],
     },
     Expertise: {
+        class: Expertise,
         paginateConfig: {
             sortableColumns: ['id', 'name'],
             defaultSortBy: [['id', 'ASC']],
@@ -422,6 +429,7 @@ export const entityConfigs = {
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
     },
     Language: {
+        class: Language,
         paginateConfig: {
             sortableColumns: ['id', 'name'],
             defaultSortBy: [['id', 'ASC']],
@@ -434,6 +442,7 @@ export const entityConfigs = {
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
     },
     JobType: {
+        class: JobType,
         paginateConfig: {
             sortableColumns: ['id', 'name'],
             defaultSortBy: [['id', 'ASC']],
@@ -446,6 +455,7 @@ export const entityConfigs = {
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
     },
     Major: {
+        class: Major,
         paginateConfig: {
             sortableColumns: ['id', 'name'],
             defaultSortBy: [['id', 'ASC']],
@@ -458,6 +468,7 @@ export const entityConfigs = {
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
     },
     Experience: {
+        class: Experience,
         paginateConfig: {
             relations: ['jobType'],
             sortableColumns: ['id', 'startDate'],
@@ -476,6 +487,7 @@ export const entityConfigs = {
         },
     },
     Education: {
+        class: Education,
         paginateConfig: {
             relations: ['school', 'degree', 'major'],
             sortableColumns: ['id', 'startDate'],
@@ -494,6 +506,7 @@ export const entityConfigs = {
         },
     },
     Notification: {
+        class: Notification,
         paginateConfig: {
             sortableColumns: ['createdAt'],
             defaultSortBy: [['createdAt', 'DESC']],
@@ -510,6 +523,7 @@ export const entityConfigs = {
         },
     },
     ProofOfEmploymentType: {
+        class: ProofOfEmploymentType,
         paginateConfig: {
             sortableColumns: ['id', 'name'],
             defaultSortBy: [['id', 'ASC']],
@@ -522,6 +536,7 @@ export const entityConfigs = {
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
     },
     Report: {
+        class: Report,
         paginateConfig: {
             sortableColumns: ['id'],
             defaultSortBy: [['id', 'ASC']],

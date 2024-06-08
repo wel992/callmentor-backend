@@ -1,21 +1,14 @@
 import {
-    AfterInsert,
     Column,
     CreateDateColumn,
     DeleteDateColumn,
     Entity,
     JoinColumn,
     ManyToOne,
-    OneToMany,
     OneToOne,
     PrimaryGeneratedColumn,
     UpdateDateColumn,
 } from 'typeorm';
-import { OrderStatus } from './orderStatus.entity';
-import { Service } from './service.entity';
-import { Mentee } from './mentee.entity';
-import { Mentor } from './mentor.entity';
-import { Meeting } from './meeting.entity';
 import { Order } from './order.entity';
 import { ReportStatus } from './reportStatus.entity';
 import { MailerService } from '@nestjs-modules/mailer';
@@ -80,28 +73,4 @@ export class Report {
         nullable: false,
     })
     ifNeedRefund: boolean;
-
-    @AfterInsert()
-    notifyCallmentor() {
-        const callmentorReportReceivers = [
-            'lishang9412@gmail.com',
-            'info@call-mentor.com',
-        ];
-        const notificationContent = this.toString();
-        console.log(notificationContent);
-        const mailOptions = {
-            to: callmentorReportReceivers, // list of receivers
-            from: {
-                name: 'Callmentor',
-                address: process.env.EMAIL_SENDER, // sender address
-            },
-            subject: 'Callmentor: New Report', // Subject line
-            template: './email_template',
-            context: {
-                content: notificationContent,
-            },
-        };
-        //Send email
-        this.mailerService.sendMail(mailOptions);
-    }
 }
