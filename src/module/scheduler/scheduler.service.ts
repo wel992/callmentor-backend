@@ -18,6 +18,7 @@ import { OrderStatus } from '@/entity/orderStatus.entity';
 import { ReportStatus } from '@/entity/reportStatus.entity';
 import { EventForICS } from '../ics/dto/eventModel.dto';
 import { IcsService } from '../ics/ics.service';
+import { envConfigObj } from '@/config';
 
 @Injectable()
 export class SchedulerService {
@@ -99,18 +100,12 @@ export class SchedulerService {
 
             const mentorUser = meeting.order.mentor.user;
             const menteeUser = meeting.order.mentee.user;
+            const linkMentee =`${envConfigObj().general.frontendHost}/#/cospace`;
+            const linkMentor =`${envConfigObj().general.frontendHost}/#/mentor/cospace`;
             const toMentorMessage =
-                'Your meeting with ' +
-                menteeUser.firstName +
-                ' ' +
-                menteeUser.lastName +
-                ' will begin in 30 minutes';
+                `Your meeting with ${menteeUser.firstName} ${menteeUser.lastName} will begin in 30 minutes. Please go to <a herf="${linkMentor}" target="_blank">Cospace</a> and join the meeting. `;
             const toMenteeMessage =
-                'Your meeting with ' +
-                mentorUser.firstName +
-                ' ' +
-                mentorUser.lastName +
-                ' will begin in 30 minutes';
+                `Your meeting with ${mentorUser.firstName} ${mentorUser.lastName} will begin in 30 minutes. Please go to <a herf="${linkMentee}" target="_blank">Cospace</a> and join the meeting. `;
             //To mentor
             this.realtimeService.publishNotificationToUserViaSocket(
                 mentorUser.id,
@@ -180,26 +175,30 @@ export class SchedulerService {
                 }
                 const icsString = this.icsService.createEvents([event]);
                 //Let both mentee and mentor know that the rescheduling request has been automatically rejected
-                const notificationContent =
-                    'A meeting reschedule request has been automatically rejected by Callmentor, as the request has not yet been accepted or rejected by the mentor, 12 hours before the original or proposed rescheduled meeting starting time. The meeting starting time has been set to the original time.';
+                const linkMentor =`${envConfigObj().general.frontendHost}/#/mentor/order-details/${meeting.order.id}`;
+                const linkMentee =`${envConfigObj().general.frontendHost}/#/order-details/${meeting.order.id}`;
+                const notificationContentMentor =
+                    `The meeting reschedule request has been automatically rejected by Callmentor as it was not accepted or declined by the mentor 12 hours before the original start time. The meeting will starts at the original time as shown above. Please go to <a herf="${linkMentor}" target="_blank">Cospace</a> and check details.`;
+                const notificationContentMentee =
+                    `The meeting reschedule request has been automatically rejected by Callmentor as it was not accepted or declined by the mentor 12 hours before the original start time. The meeting will starts at the original time as shown above. Please go to <a herf="${linkMentee}" target="_blank">Cospace</a> and check details.`;
                 this.realtimeService.publishNotificationToUserViaSocket(
                     meeting.order.mentee.userId,
-                    notificationContent
+                    notificationContentMentee
                 );
                 this.notificationService.writeNotification(
                     meeting.order.mentee.userId,
                     meeting.order.mentee.user.email,
-                    notificationContent,
+                    notificationContentMentee,
                     icsString
                 );
                 this.realtimeService.publishNotificationToUserViaSocket(
                     meeting.order.mentor.userId,
-                    notificationContent
+                    notificationContentMentor
                 );
                 this.notificationService.writeNotification(
                     meeting.order.mentor.userId,
                     meeting.order.mentor.user.email,
-                    notificationContent,
+                    notificationContentMentor,
                     icsString
                 );
             }
@@ -256,25 +255,29 @@ export class SchedulerService {
                 //full refund
                 this.stripeServices.menteeRefund(order.paymentSession);
                 //Notify mentor and mentee
-                const notificationContent =
-                    'An order has been automatically cancelled by Callmentor. The initial arranged meeting is just 12 hours away, but the mentor has not given their approval.';
+                const linkMentor =`${envConfigObj().general.frontendHost}/#/mentor/order-details/${order.id}`;
+                const linkMentee =`${envConfigObj().general.frontendHost}/#/order-details/${order.id}`;
+                const notificationContentMentor =
+                    `We apologize, but your order has been automatically canceled by Callmentor because the meeting is only 12 hours away and you have not given approval. Click <a herf="${linkMentor}" target="_blank">here</a> to check the order details.`;
+                const notificationContentMentee =
+                    `We apologize, but your order has been automatically canceled by Callmentor because the meeting is only 12 hours away and the mentor has not given their approval. Click <a herf="${linkMentee}" target="_blank">here</a> to check the order details.`;
                 this.realtimeService.publishNotificationToUserViaSocket(
                     order.mentee.userId,
-                    notificationContent
+                    notificationContentMentee
                 );
                 this.notificationService.writeNotification(
                     order.mentee.userId,
                     order.mentee.user.email,
-                    notificationContent
+                    notificationContentMentee
                 );
                 this.realtimeService.publishNotificationToUserViaSocket(
                     order.mentor.userId,
-                    notificationContent
+                    notificationContentMentor
                 );
                 this.notificationService.writeNotification(
                     order.mentor.userId,
                     order.mentor.user.email,
-                    notificationContent
+                    notificationContentMentor
                 );
             }
         });
@@ -330,12 +333,9 @@ export class SchedulerService {
                 order.orderStatus.name == 'Pending Approval'
             ) {
                 //Notify mentor
+                const link=`${envConfigObj().general.frontendHost}/#/mentor/order-details/${order.id}`;
                 const notificationContent =
-                    'There is an order with ' +
-                    order.mentee.user.firstName +
-                    ' ' +
-                    order.mentee.user.lastName +
-                    ' pending approval. It is only 24 hours away from the first meeting of that order. Please review the order and approve it. Otherwise the order will be automatically cancelled at 12 hours before the start of the first scheduled meeting.';
+                    `Reminder: There is an order with ${order.mentee.user.firstName} ${order.mentee.user.lastName} pending approval. Please go to <a herf="${link}" target="_blank">Cospace</a> and confirm the order; otherwise, it will be automatically canceled 12 hours before the meeting.`;
                 this.realtimeService.publishNotificationToUserViaSocket(
                     order.mentor.userId,
                     notificationContent
@@ -371,21 +371,31 @@ export class SchedulerService {
                     events.push(event);
                 });
                 const icsString = this.icsService.createEvents(events);
-                //Notify mentor
-                const notificationContent =
-                    'This is a reminder from Callmentor. Your meeting with ' +
-                    order.mentee.user.firstName +
-                    ' ' +
-                    order.mentee.user.lastName +
-                    ' will start in 24 hours.';
+                //Notify mentor and mentee
+                const linkMentor =`${envConfigObj().general.frontendHost}/#/mentor/order-details/${order.id}`; 
+                const linkMentee =`${envConfigObj().general.frontendHost}/#/order-details/${order.id}`; 
+                const notificationContentMentor =
+                    `Reminder: Your meeting with mentee ${order.mentee.user.firstName} ${order.mentee.user.lastName} will start in 24 hours. You can check the event at <a herf="${linkMentor}" target="_blank">Cospace</a>.`;
+                const notificationContentMentee =
+                    `Reminder: Your meeting with mentor ${order.mentor.user.firstName} ${order.mentor.user.lastName} will start in 24 hours. You can check the event at <a herf="${linkMentee}" target="_blank">Cospace</a>.`;
                 this.realtimeService.publishNotificationToUserViaSocket(
                     order.mentor.userId,
-                    notificationContent
+                    notificationContentMentor
                 );
                 this.notificationService.writeNotification(
                     order.mentor.userId,
                     order.mentor.user.email,
-                    notificationContent,
+                    notificationContentMentor,
+                    icsString
+                );
+                this.realtimeService.publishNotificationToUserViaSocket(
+                    order.mentee.userId,
+                    notificationContentMentee
+                );
+                this.notificationService.writeNotification(
+                    order.mentee.userId,
+                    order.mentee.user.email,
+                    notificationContentMentee,
                     icsString
                 );
             }
@@ -580,9 +590,10 @@ export class SchedulerService {
                 user: true,
             },
         });
-        const emailContent =
-            'Dear mentor, this is a monthly payment notification from Callmentor. Your income from Callmentor platform as a mentor will be deposited to your bank account. Thanks for supporting Callmentor!';
+        const link =`${envConfigObj().general.frontendHost}/#/mentor/`;
         allMentors.forEach(mentor => {
+            const emailContent =
+            `Dear ${mentor.user.firstName} ${mentor.user.lastName}, this is your monthly payment notification from Callmentor. Your earnings from the Callmentor platform will be deposited into your bank account. Click <a herf="${link}" target="_blank">here</a> to review your dashboard. Thank you for supporting Callmentor!`;
             this.stripeServices.sendAllPayoutToMentor(mentor.userId);
             this.notificationService.writeNotification(
                 mentor.userId,
