@@ -27,6 +27,7 @@ import { NotificationService } from '../notification/notification.service';
 import { GoogleWPSService } from '../google/googleWPS.service';
 import { EventForICS } from '../ics/dto/eventModel.dto';
 import { IcsService } from '../ics/ics.service';
+import { envConfigObj } from '@/config';
 // import { SchedulerService } from '../scheduler/scheduler.service';
 
 @Controller('order')
@@ -228,12 +229,9 @@ export class OrderController {
             });
             const icsString = this.icsService.createEvents(events);
             //Send notification to mentor
+            const link =`${envConfigObj().general.frontendHost}/#/mentor/order-details/${order.id}`;
             const createdOrderNotificationContent =
-                '' +
-                user.firstName +
-                ' ' +
-                user.lastName +
-                ' has just placed an order with you!';
+                `${user.firstName} ${user.lastName} has just placed an order with you! Please go to <a herf="${link}" target="_blank">Cospace</a> and confirm the order.`;
             //Send notification from mentee to mentor via socket realtime messaging
             this.realtimeService.publishNotificationToUserViaSocket(
                 order.mentor.userId,
@@ -676,24 +674,27 @@ export class OrderController {
 
         //Notify the mentor and mentee about this bad news via websocket and email.
         //Need to rephrase here.
-        const notificationContent = 'An order has just been canceled.';
+        const linkMentor =`${envConfigObj().general.frontendHost}/#/mentor/order-details/${orderDetail.order.id}`;
+        const linkMentee =`${envConfigObj().general.frontendHost}/#/order-details/${orderDetail.order.id}`;
+        const notificationContentMentor = `An order has just been canceled. Click <a herf="${linkMentor}" target="_blank">here</a> to check the order detail.`;
+        const notificationContentMentee = `An order has just been canceled. Click <a herf="${linkMentee}" target="_blank">here</a> to check the order detail.`;
         this.realtimeService.publishNotificationToUserViaSocket(
             orderDetail.order.mentor.userId,
-            notificationContent
+            notificationContentMentor
         );
         this.notificationService.writeNotification(
             user.id,
             orderDetail.order.mentor.user.email,
-            notificationContent
+            notificationContentMentor
         );
         this.realtimeService.publishNotificationToUserViaSocket(
             orderDetail.order.mentee.userId,
-            notificationContent
+            notificationContentMentee
         );
         this.notificationService.writeNotification(
             user.id,
             orderDetail.order.mentee.user.email,
-            notificationContent
+            notificationContentMentee
         );
 
         this.orderService.cancelOrder(orderId, orderDetail.meetings);
@@ -736,7 +737,8 @@ export class OrderController {
         this.orderService.approveOrder(orderId, orderDetail.meetings);
         //Notify the mentee about this good news via websocket and email.
         //Need to rephrase here.
-        const notificationContentToMentee = 'Your mentor has just approved your order!';
+        const link =`${envConfigObj().general.frontendHost}/#/cospace`;
+        const notificationContentToMentee = `Congratulations! Your mentor ${orderDetail.order.mentor.user.firstName} ${orderDetail.order.mentor.user.lastName} has just approved your order! Now you can check the upcoming event at <a herf="${link}" target="_blank">Cospace</a>. `;
         this.realtimeService.publishNotificationToUserViaSocket(
             orderDetail.order.mentee.userId,
             notificationContentToMentee
@@ -771,8 +773,9 @@ export class OrderController {
         this.orderService.rejectOrder(orderId, orderDetail.meetings);
         //Notify the mentee about this bad news via websocket and email.
         //Need to rephrase here.
+        const link =`${envConfigObj().general.frontendHost}/`;
         const notificationContentToMentee =
-            'Your mentor has just rejected your order. You will get fully refund.';
+            `Sorry, ${orderDetail.order.mentor.user.firstName} ${orderDetail.order.mentor.user.lastName} has just rejected your order. Rejections happen often, so please don't be discouraged. Feel free to choose another mentor on <a herf="${link}" target="_blank">Callmentor</a>! The cost of your order will be refunded within 1 hours.`;
         this.realtimeService.publishNotificationToUserViaSocket(
             orderDetail.order.mentee.userId,
             notificationContentToMentee
@@ -828,8 +831,9 @@ export class OrderController {
         //Update ZOOM session?
 
         //Notify the mentor about this bad news via websocket and email.
+        const link =`${envConfigObj().general.frontendHost}/#/mentor/order-details/${meetingDetail.order.id}`;
         const notificationContentToMentor =
-            'Your mentee has just requested a meeting reschedule with you! Please login to Callmentor to accept or reject the new proposed time. Callmentor will automatically reject the new time, if either the original meeting starting time or the proposed meeting starting time, is no more than 12 hours away.';
+            `Your mentee ${meetingDetail.order.mentee.user.firstName} ${meetingDetail.order.mentee.user.lastName} has just requested a meeting reschedule with you! Please go to <a herf="${link}" target="_blank">Cospace</a> and confirm the order. PS: If the new proposed start time is not responded to within 12 hours of the meeting start time, the new proposal will be automatically rejected.`;
         this.realtimeService.publishNotificationToUserViaSocket(
             meetingDetail.order.mentor.userId,
             notificationContentToMentor
@@ -915,8 +919,9 @@ export class OrderController {
         const icsString = this.icsService.createEvents(events);
 
         //Let mentee know about the approved changes
+        const link =`${envConfigObj().general.frontendHost}/#/order-details/${order.id}`;
         const notificationContentToMentee =
-            'Your mentor has just approved the new rescheduled time with you! The meeting starting time has been set to your newer proposed time.';
+            `Congratulations! Your mentor has just approved the new rescheduled time! The meeting start time has been set to your newer proposed time as shown above. You can check the upcoming event at <a herf="${link}" target="_blank">Cospace</a>. `;
         this.realtimeService.publishNotificationToUserViaSocket(
             meetingDetail.order.mentee.userId,
             notificationContentToMentee
@@ -985,8 +990,9 @@ export class OrderController {
         });
         const icsString = this.icsService.createEvents(events);
         //Let mentee know about the approved changes
+        const link =`${envConfigObj().general.frontendHost}/#/order-details/${order.id}`;
         const notificationContentToMentee =
-            'Your mentor has just rejected the new rescheduled time with you! The meeting starting time has been set to the original time.';
+            `Sorry, your mentor has just declined the new rescheduled time. The meeting will start at the original time as shown above. Please go to <a herf="${link}" target="_blank">Cospace</a> and check details.`;
         this.realtimeService.publishNotificationToUserViaSocket(
             meetingDetail.order.mentee.userId,
             notificationContentToMentee
