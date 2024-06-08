@@ -18,7 +18,7 @@ class Timeslot {
     @PrimaryGeneratedColumn()
     id: number;
 
-    @ManyToOne(() => Mentor, (mentor: Mentor) => mentor.timeslot, {
+    @ManyToOne(() => Mentor, {
         createForeignKeyConstraints: false,
     })
     mentor: Mentor;
@@ -36,7 +36,7 @@ class Timeslot {
     })
     isAvailable: boolean;
 
-    @ManyToMany(() => Service, service => service.timeslotsAvailable, {
+    @ManyToMany(() => Service, {
         createForeignKeyConstraints: false,
     })
     @JoinTable()

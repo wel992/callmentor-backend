@@ -45,6 +45,7 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
                 this.leaveAllRoomsAndCheckAccess(socket);
                 return socket.disconnect();
             } else {
+                socket.data = user;
                 socket.emit(
                     'message',
                     'Welcome: ' + user.firstName + ' ' + user.lastName

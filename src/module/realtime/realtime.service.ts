@@ -23,7 +23,7 @@ export class RealtimeService {
     ) {
         const sockets = await this.realtimeGateway.server.of('/').fetchSockets();
         sockets.forEach(socket => {
-            if (socket.data.userId == userId) {
+            if (socket.data.id == userId) {
                 socket.emit('notification', notificationContent);
                 return;
             }

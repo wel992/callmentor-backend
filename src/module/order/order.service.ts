@@ -45,13 +45,9 @@ export class OrderService {
             relations: {
                 serviceType: true,
                 files: true,
-                timeslotsAvailable: true,
             },
             where: {
                 id: In(cart),
-                timeslotsAvailable: {
-                    start: MoreThanOrEqual(new Date(from)),
-                },
             },
         });
 

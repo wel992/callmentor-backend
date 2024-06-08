@@ -1,5 +1,6 @@
 import { CurrentUserType } from '@/decorators/currentUserType';
 import {
+    Inject,
     BadRequestException,
     ForbiddenException,
     InternalServerErrorException,
@@ -8,11 +9,14 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { PaginateQuery, paginate } from 'nestjs-paginate';
 import { DataSource } from 'typeorm';
 import { entityConfigs } from './entityConfigs';
+import { MailerService } from '@nestjs-modules/mailer';
 
 export class GeneralEntityService {
     constructor(
         @InjectDataSource()
-        private dataSource: DataSource
+        private dataSource: DataSource,
+        @Inject(MailerService)
+        private readonly mailerService: MailerService,
     ) {}
 
     getMetadata(entityType: string) {
@@ -244,9 +248,41 @@ export class GeneralEntityService {
         }
     }
 
-    private save(entityType: string, body: any): Promise<any> {
+    private async save(entityType: string, body: any): Promise<any> {
         const repository = this.dataSource.getRepository(entityType);
-        return repository.save(body);
+        const entity = repository.create(body);
+        const result = await repository.save(entity);
+
+        // after save
+        switch (entityType) {
+            case 'Report':
+                if (!body.id || body.id <= 0) {
+                    const callmentorReportReceivers = [
+                        'lishang9412@gmail.com',
+                        'info@call-mentor.com',
+                    ];
+                    const notificationContent = JSON.stringify(result);
+                    console.log(notificationContent);
+                    const mailOptions = {
+                        to: callmentorReportReceivers, // list of receivers
+                        from: {
+                            name: 'Callmentor',
+                            address: process.env.EMAIL_SENDER, // sender address
+                        },
+                        subject: 'Callmentor: New Report', // Subject line
+                        template: './email_template',
+                        context: {
+                            content: notificationContent,
+                        },
+                    };
+                    //Send email
+                    this.mailerService.sendMail(mailOptions);
+                }
+                break;
+            default:
+                break;
+        }
+        return result;
     }
 
     private variableName2fieldName(variableName: string) {

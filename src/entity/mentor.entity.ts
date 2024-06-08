@@ -95,15 +95,6 @@ export class Mentor {
     })
     description?: string;
 
-    @OneToMany(() => Service, (service: Service) => service.mentor)
-    service: Service[];
-
-    @OneToMany(() => Service, (service: Service) => service.mentor)
-    serviceForSearch: Service[];
-
-    @OneToMany(() => Timeslot, (timeslot: Timeslot) => timeslot.mentor)
-    timeslot: Timeslot[];
-
     @CreateDateColumn({
         default: () => 'getdate()',
     })
@@ -124,24 +115,6 @@ export class Mentor {
     })
     @JoinTable()
     expertise: Expertise[];
-
-    // @VirtualColumn({
-    //     type: "varchar",
-    //     query: (alias) => 
-    //     `SELECT STRING_AGG(a.name, ',')
-    //     FROM 
-    //     (SELECT name FROM expertise
-    //     JOIN mentor_expertise_expertise AS me ON me.expertiseId = expertise.id
-    //     JOIN mentor on me.mentorId = mentor.id
-    //     WHERE mentor.id = ${alias}.id
-    //     UNION ALL
-    //     SELECT name FROM service_type
-    //     JOIN service AS s ON s.serviceTypeId = service_type.id
-    //     JOIN mentor ON s.mentorId = mentor.id
-    //     WHERE mentor.id = ${alias}.id AND s.isAvailable = 1 
-    //     ) a`
-    // })
-    // tags: string
 
     @ManyToMany(() => Language, {
         createForeignKeyConstraints: false,
