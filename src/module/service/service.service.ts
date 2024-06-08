@@ -26,7 +26,11 @@ export class ServiceService {
     ) {}
 
     async getServices(currentUser: CurrentUserType): Promise<Service[]> {
-        const serviceTypes = await this.serviceTypeRepo.find();
+        const serviceTypes = await this.serviceTypeRepo.find({
+            order: {
+                order: 'ASC',
+            },
+        });
         let services = await this.serviceRepo.find({
             relations: {
                 serviceType: true,
