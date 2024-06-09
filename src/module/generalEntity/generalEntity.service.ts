@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { PaginateQuery, paginate } from 'nestjs-paginate';
-import { DataSource } from 'typeorm';
+import { DataSource, In } from 'typeorm';
 import { entityConfigs } from './entityConfigs';
 import { MailerService } from '@nestjs-modules/mailer';
 
@@ -16,7 +16,7 @@ export class GeneralEntityService {
         @InjectDataSource()
         private dataSource: DataSource,
         @Inject(MailerService)
-        private readonly mailerService: MailerService,
+        private readonly mailerService: MailerService
     ) {}
 
     getMetadata(entityType: string) {
@@ -143,54 +143,72 @@ export class GeneralEntityService {
             where[selfField] = user[selfUserValue];
         }
 
-        return repository.findOneOrFail({
-            where,
-            relations,
-        });
+        return repository
+            .findOneOrFail({
+                where,
+                relations,
+            })
+            .catch(e => {
+                throw new ForbiddenException('You are not allowed to access this');
+            });
     }
 
     create(
         user: CurrentUserType,
         entityType: string,
-        body: any,
+        entities: any,
         ifSelf: boolean = false
     ) {
-        if (body.id && body.id > 0) {
+        if (!Array.isArray(entities)) {
+            entities = [entities];
+        }
+        if (entities.find(entity => entity.id && entity.id > 0)) {
             throw new BadRequestException('Use put for update!');
         }
         const entityConfig = this.getEntityConfig(entityType);
         if (ifSelf) {
             const { selfField, selfUserValue } = this.getSelfConfig(entityConfig, user);
-            body[selfField] = user[selfUserValue];
+            for (const entity of entities) {
+                entity[selfField] = user[selfUserValue];
+            }
         }
-        return this.save(entityType, body);
+        return this.save(entityType, entities);
     }
 
     async update(
         user: CurrentUserType,
         entityType: string,
-        body: any,
+        entities: any,
         ifSelf: boolean = false
     ) {
-        if (!body.id || body.id < 0) {
+        if (!Array.isArray(entities)) {
+            entities = [entities];
+        }
+        if (entities.find(b => !b.id || b.id < 0)) {
             throw new BadRequestException('Use post for create!');
         }
         const entityConfig = this.getEntityConfig(entityType);
         const repository = this.dataSource.getRepository(entityType);
         if (ifSelf) {
             const { selfField, selfUserValue } = this.getSelfConfig(entityConfig, user);
-            const originalEntity = await repository.findOneOrFail({
-                where: { id: body.id },
+            const originalEntities = await repository.find({
+                where: { id: In(entities.map(entity => entity.id)) },
             });
-            if (originalEntity[selfField] !== user[selfUserValue]) {
+            if (
+                originalEntities.find(
+                    originalEntity => originalEntity[selfField] !== user[selfUserValue]
+                )
+            ) {
                 throw new ForbiddenException(
                     'You are not allowed to update entity that does not belong to you with this api'
                 );
             }
-            body[selfField] = user[selfUserValue];
+            for (const entity of entities) {
+                entity[selfField] = user[selfUserValue];
+            }
         }
 
-        return this.save(entityType, body);
+        return this.save(entityType, entities);
     }
 
     async delete(
@@ -248,40 +266,44 @@ export class GeneralEntityService {
         }
     }
 
-    private async save(entityType: string, body: any): Promise<any> {
+    private async save(entityType: string, entities: any[]): Promise<any[]> {
         const repository = this.dataSource.getRepository(entityType);
-        const entity = repository.create(body);
-        const result = await repository.save(entity);
 
-        // after save
-        switch (entityType) {
-            case 'Report':
-                if (!body.id || body.id <= 0) {
-                    const callmentorReportReceivers = [
-                        'lishang9412@gmail.com',
-                        'info@call-mentor.com',
-                    ];
-                    const notificationContent = JSON.stringify(result);
-                    console.log(notificationContent);
-                    const mailOptions = {
-                        to: callmentorReportReceivers, // list of receivers
-                        from: {
-                            name: 'Callmentor',
-                            address: process.env.EMAIL_SENDER, // sender address
-                        },
-                        subject: 'Callmentor: New Report', // Subject line
-                        template: './email_template',
-                        context: {
-                            content: notificationContent,
-                        },
-                    };
-                    //Send email
-                    this.mailerService.sendMail(mailOptions);
-                }
-                break;
-            default:
-                break;
+        const createdEntities = repository.create(entities) as any[];
+        const result = await repository.save(createdEntities);
+
+        for (const entity of entities) {
+            // after save
+            switch (entityType) {
+                case 'Report':
+                    if (!entity.id || entity.id <= 0) {
+                        const callmentorReportReceivers = [
+                            'lishang9412@gmail.com',
+                            'info@call-mentor.com',
+                        ];
+                        const notificationContent = JSON.stringify(result);
+                        // console.log(notificationContent);
+                        const mailOptions = {
+                            to: callmentorReportReceivers, // list of receivers
+                            from: {
+                                name: 'Callmentor',
+                                address: process.env.EMAIL_SENDER, // sender address
+                            },
+                            subject: 'Callmentor: New Report', // Subject line
+                            template: './email_template',
+                            context: {
+                                content: notificationContent,
+                            },
+                        };
+                        //Send email
+                        this.mailerService.sendMail(mailOptions);
+                    }
+                    break;
+                default:
+                    break;
+            }
         }
+
         return result;
     }
 

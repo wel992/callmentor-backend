@@ -16,6 +16,7 @@ import { GoogleStrategy } from './google.strategy';
 import { LinkedinStrategy } from './linkedin.strategy';
 import { ExternalLogin } from '@/entity/externalLogin.entity';
 import { PasswordResetToken } from '@/entity/passwordResetToken.entity';
+import { Notification } from '@/entity/notification.entity';
 
 @Module({
     imports: [
@@ -29,7 +30,8 @@ import { PasswordResetToken } from '@/entity/passwordResetToken.entity';
             MentorReview,
             School,
             ExternalLogin,
-            PasswordResetToken
+            PasswordResetToken,
+            Notification,
         ]),
     ],
     controllers: [AuthController],

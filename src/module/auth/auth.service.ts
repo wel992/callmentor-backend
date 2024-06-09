@@ -33,6 +33,7 @@ import { PasswordResetToken } from '@/entity/passwordResetToken.entity';
 import { ResetPasswordDto } from './dto/resetPassword.dto';
 import { ChangePasswordDto } from './dto/changePassword.dto';
 import { envConfigObj } from '@/config';
+import { Notification } from '@/entity/notification.entity';
 
 @Injectable()
 export class AuthService {
@@ -68,6 +69,9 @@ export class AuthService {
 
     @InjectRepository(PasswordResetToken)
     private passwordResetTokenRepo: Repository<PasswordResetToken>;
+
+    @InjectRepository(Notification)
+    private notificationRepo: Repository<Notification>;
 
     public MAX_LOGIN_ATTEMPT = 3;
 
@@ -357,6 +361,10 @@ export class AuthService {
                 userRoles: [baseRole],
                 education: new Array<Education>(),
                 experience: new Array<Experience>(),
+                menteeId: -1,
+                mentorId: -1,
+                mentorActive: false,
+                unReadMessages: 0,
                 toJSON() {
                     delete this.passwordHashed;
                     return this;
@@ -420,10 +428,17 @@ export class AuthService {
     async getCurrentUserInfo(id: number) {
         const mentor = await this.mentorRepo.findOne({ where: { userId: id } });
         const mentee = await this.menteeRepo.findOne({ where: { userId: id } });
+        const unreadNotifications = await this.notificationRepo.count({
+            where: {
+                sendToUserId: id,
+                isRead: false,
+            },
+        });
         return {
             mentorId: mentor?.id,
             menteeId: mentee?.id,
             mentorActive: mentor?.mentorStatus.name === 'Done',
+            unReadMessages: unreadNotifications,
         };
     }
 

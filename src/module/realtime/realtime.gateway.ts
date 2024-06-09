@@ -7,7 +7,7 @@ import {
 } from '@nestjs/websockets';
 import { Socket, Server } from 'socket.io';
 import { AuthService } from '../auth/auth.service';
-import { Inject, UnauthorizedException } from '@nestjs/common';
+import { ForbiddenException, Inject, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { GoogleDriveService } from '../google/googleDrive.service';
 import { GeneralEntityService } from '../generalEntity/generalEntity.service';
@@ -94,7 +94,7 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
                 true
             );
         } catch (err) {
-            socket.emit('fileaccess', new UnauthorizedException());
+            socket.emit('fileaccess', new ForbiddenException());
             socket.disconnect();
             return;
         }

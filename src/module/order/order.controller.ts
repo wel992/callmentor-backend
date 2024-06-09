@@ -11,6 +11,7 @@ import {
     Delete,
     Put,
     ConflictException,
+    ForbiddenException,
 } from '@nestjs/common';
 import { OrderService } from './order.service';
 import { CurrentUser } from '@/decorators/currentUser.decorator';
@@ -167,7 +168,7 @@ export class OrderController {
     ) {
         //Check if the order belongs to the user.
         if (!this.orderService.hasAccessToOrder(orderId, user.id)) {
-            throw new UnauthorizedException("The order does not belong to the user");
+            throw new ForbiddenException('The order does not belong to the user');
         }
         return await this.orderService.getOrderDetails(orderId);
     }
@@ -229,9 +230,8 @@ export class OrderController {
             });
             const icsString = this.icsService.createEvents(events);
             //Send notification to mentor
-            const link =`${envConfigObj().general.frontendHost}/#/mentor/order-details/${order.id}`;
-            const createdOrderNotificationContent =
-                `${user.firstName} ${user.lastName} has just placed an order with you! Please go to <a href="${link}" target="_blank">Cospace</a> and confirm the order.`;
+            const link = `${envConfigObj().general.frontendHost}/#/mentor/order-details/${order.id}`;
+            const createdOrderNotificationContent = `${user.firstName} ${user.lastName} has just placed an order with you! Please go to <a href="${link}" target="_blank">Cospace</a> and confirm the order.`;
             //Send notification from mentee to mentor via socket realtime messaging
             this.realtimeService.publishNotificationToUserViaSocket(
                 order.mentor.userId,
@@ -281,7 +281,7 @@ export class OrderController {
     ) {
         //Check if the order belongs to the user.
         if (!this.orderService.hasAccessToOrder(orderId, user.id)) {
-            throw new UnauthorizedException("The order does not belong to the user.");
+            throw new ForbiddenException('The order does not belong to the user.');
         }
         const order = await this.generalEntityService.get(user, 'Order', orderId, true);
 
@@ -318,7 +318,7 @@ export class OrderController {
     ) {
         //Check if the order belongs to the user.
         if (!this.orderService.hasAccessToOrder(orderId, user.id)) {
-            throw new UnauthorizedException("The order does not belong to the user.");
+            throw new ForbiddenException('The order does not belong to the user.');
         }
         const order = await this.generalEntityService.get(user, 'Order', orderId, true);
 
@@ -348,7 +348,7 @@ export class OrderController {
 
         //Folder with the same name already exists
         if (isExist) {
-            throw new BadRequestException("Folder with the same name already exists");
+            throw new BadRequestException('Folder with the same name already exists');
         }
 
         const folder = await this.googleDriveService.createFolder(
@@ -373,7 +373,7 @@ export class OrderController {
     ) {
         //Check if the order belongs to the user.
         if (!this.orderService.hasAccessToOrder(orderId, user.id)) {
-            throw new UnauthorizedException("The order does not belong to the user.");
+            throw new ForbiddenException('The order does not belong to the user.');
         }
         const order = await this.generalEntityService.get(user, 'Order', orderId, true);
         return await this.googleDriveService.listFiles(order.googleDriveFolderId, false);
@@ -387,7 +387,7 @@ export class OrderController {
     ) {
         //Check if the order belongs to the user.
         if (!this.orderService.hasAccessToOrder(orderId, user.id)) {
-            throw new UnauthorizedException("The order does not belong to the user.");
+            throw new ForbiddenException('The order does not belong to the user.');
         }
         const order = await this.generalEntityService.get(user, 'Order', orderId, true);
         return await this.googleDriveService.listFilesInBin(order.googleDriveFolderId);
@@ -411,7 +411,7 @@ export class OrderController {
     ) {
         //Check if the order belongs to the user.
         if (!this.orderService.hasAccessToOrder(orderId, user.id)) {
-            throw new UnauthorizedException("The order does not belong to the user.");
+            throw new ForbiddenException('The order does not belong to the user.');
         }
         const order = await this.generalEntityService.get(user, 'Order', orderId, true);
 
@@ -438,7 +438,7 @@ export class OrderController {
 
         //Folder with the same name already exists
         if (isExist) {
-            throw new BadRequestException("The folder with the same name already exists");
+            throw new BadRequestException('The folder with the same name already exists');
         }
 
         const docsResult = await this.googleDriveService.createFile(
@@ -459,7 +459,7 @@ export class OrderController {
     ) {
         //Check if the order belongs to the user.
         if (!this.orderService.hasAccessToOrder(orderId, user.id)) {
-            throw new UnauthorizedException("The order does not belong to the user.");
+            throw new ForbiddenException('The order does not belong to the user.');
         }
 
         const order = await this.generalEntityService.get(user, 'Order', orderId, true);
@@ -470,7 +470,7 @@ export class OrderController {
         if (
             !this.googleDriveService.ifIsChildren(order.googleDriveFolderId, body.fileId)
         ) {
-            throw new BadRequestException("You don't have access to this file.");
+            throw new ForbiddenException("You don't have access to this file.");
         }
 
         const renameResult = await this.googleDriveService.renameFile(
@@ -498,7 +498,7 @@ export class OrderController {
     ) {
         //Check if the order belongs to the user.
         if (!this.orderService.hasAccessToOrder(orderId, user.id)) {
-            throw new UnauthorizedException("The order does not belong to the user.");
+            throw new ForbiddenException('The order does not belong to the user.');
         }
 
         const order = await this.generalEntityService.get(user, 'Order', orderId, true);
@@ -509,7 +509,7 @@ export class OrderController {
         if (
             !this.googleDriveService.ifIsChildren(order.googleDriveFolderId, body.fileId)
         ) {
-            throw new BadRequestException("You don't have access to this file.");
+            throw new ForbiddenException("You don't have access to this file.");
         }
 
         const downloadResult = await this.googleDriveService.downloadFile(body.fileId);
@@ -525,7 +525,7 @@ export class OrderController {
     ) {
         //Check if the order belongs to the user.
         if (!this.orderService.hasAccessToOrder(orderId, user.id)) {
-            throw new UnauthorizedException("The order does not belong to the user.");
+            throw new ForbiddenException('The order does not belong to the user.');
         }
 
         const order = await this.generalEntityService.get(user, 'Order', orderId, true);
@@ -536,7 +536,7 @@ export class OrderController {
         if (
             !this.googleDriveService.ifIsChildren(order.googleDriveFolderId, body.fileId)
         ) {
-            throw new BadRequestException("You don't have access to this file.");
+            throw new ForbiddenException("You don't have access to this file.");
         }
 
         await this.googleDriveService.moveFileToBin(body.fileId);
@@ -553,7 +553,7 @@ export class OrderController {
     ) {
         //Check if the order belongs to the user.
         if (!this.orderService.hasAccessToOrder(orderId, user.id)) {
-            throw new UnauthorizedException("The order does not belong to the user.");
+            throw new ForbiddenException('The order does not belong to the user.');
         }
 
         const order = await this.generalEntityService.get(user, 'Order', orderId, true);
@@ -564,7 +564,7 @@ export class OrderController {
         if (
             !this.googleDriveService.ifIsChildren(order.googleDriveFolderId, body.fileId)
         ) {
-            throw new BadRequestException("You don't have access to this file.");
+            throw new ForbiddenException("You don't have access to this file.");
         }
 
         this.googleDriveService.restoreFileFromBin(body.fileId);
@@ -581,7 +581,7 @@ export class OrderController {
     ) {
         //Check if the order belongs to the user.
         if (!this.orderService.hasAccessToOrder(orderId, user.id)) {
-            throw new UnauthorizedException("The order does not belong to the user.");
+            throw new ForbiddenException('The order does not belong to the user.');
         }
 
         const order = await this.generalEntityService.get(user, 'Order', orderId, true);
@@ -592,7 +592,7 @@ export class OrderController {
         if (
             !this.googleDriveService.ifIsChildren(order.googleDriveFolderId, body.fileId)
         ) {
-            throw new BadRequestException("You don't have access to this file.");
+            throw new ForbiddenException("You don't have access to this file.");
         }
 
         await this.googleDriveService.deleteFileFromBin(body.fileId);
@@ -609,7 +609,7 @@ export class OrderController {
         const orderDetail = await this.orderService.getOrderDetails(orderId);
         //Check if the order belongs to the user.
         if (!this.orderService.hasAccessToOrder(orderId, user.id)) {
-            throw new UnauthorizedException("The order does not belong to the user.");
+            throw new ForbiddenException('The order does not belong to the user.');
         }
 
         //Check if the first meeting is 12 hours ahead:
@@ -635,7 +635,9 @@ export class OrderController {
             'Completed',
         ];
         if (statusCannotCancel.includes(orderDetail.order.orderStatus.name)) {
-            throw new BadRequestException('You can only cancel an order when it is pending approval or upcoming.');
+            throw new BadRequestException(
+                'You can only cancel an order when it is pending approval or upcoming.'
+            );
         }
 
         if (orderDetail.order.orderStatus.name == 'Pending Approval') {
@@ -650,12 +652,11 @@ export class OrderController {
             } else {
                 const currentTime = new Date();
                 //First meeting has started
-                if(currentTime.getTime() > startTimeOfFirstMeeting.getTime()){
+                if (currentTime.getTime() > startTimeOfFirstMeeting.getTime()) {
                     throw new BadRequestException(
-                            'The meeting of this order has started. You cannot cancel this order.'
-                        );
-                }
-                else{
+                        'The meeting of this order has started. You cannot cancel this order.'
+                    );
+                } else {
                     if (isMentor) {
                         //Mentor can canel order within 12 hours.
                         //Mentor cannot cancel order within 12 hours
@@ -668,14 +669,13 @@ export class OrderController {
                         mentorTransferRatio = 1 - refundRatio;
                     }
                 }
-                
             }
         }
 
         //Notify the mentor and mentee about this bad news via websocket and email.
         //Need to rephrase here.
-        const linkMentor =`${envConfigObj().general.frontendHost}/#/mentor/order-details/${orderDetail.order.id}`;
-        const linkMentee =`${envConfigObj().general.frontendHost}/#/order-details/${orderDetail.order.id}`;
+        const linkMentor = `${envConfigObj().general.frontendHost}/#/mentor/order-details/${orderDetail.order.id}`;
+        const linkMentee = `${envConfigObj().general.frontendHost}/#/order-details/${orderDetail.order.id}`;
         const notificationContentMentor = `An order has just been canceled. Click <a href="${linkMentor}" target="_blank">here</a> to check the order detail.`;
         const notificationContentMentee = `An order has just been canceled. Click <a href="${linkMentee}" target="_blank">here</a> to check the order detail.`;
         this.realtimeService.publishNotificationToUserViaSocket(
@@ -725,7 +725,7 @@ export class OrderController {
         //First check if the user is the mentor of this order
         const orderDetail = await this.orderService.getOrderDetails(orderId);
         if (!orderDetail.order || orderDetail.order.mentor.userId != user.id) {
-            throw new UnauthorizedException("The user is not the mentor of this order.");
+            throw new ForbiddenException('The user is not the mentor of this order.');
         }
 
         if (orderDetail.order.orderStatus.name != 'Pending Approval') {
@@ -737,7 +737,7 @@ export class OrderController {
         this.orderService.approveOrder(orderId, orderDetail.meetings);
         //Notify the mentee about this good news via websocket and email.
         //Need to rephrase here.
-        const link =`${envConfigObj().general.frontendHost}/#/cospace`;
+        const link = `${envConfigObj().general.frontendHost}/#/cospace`;
         const notificationContentToMentee = `Congratulations! Your mentor ${orderDetail.order.mentor.user.firstName} ${orderDetail.order.mentor.user.lastName} has just approved your order! Now you can check the upcoming event at <a href="${link}" target="_blank">Cospace</a>. `;
         this.realtimeService.publishNotificationToUserViaSocket(
             orderDetail.order.mentee.userId,
@@ -761,7 +761,7 @@ export class OrderController {
         //First check if the user is the mentor of this order
         const orderDetail = await this.orderService.getOrderDetails(orderId);
         if (!orderDetail.order || orderDetail.order.mentor.userId != user.id) {
-            throw new UnauthorizedException("The user is not the mentor of this order.");
+            throw new ForbiddenException('The user is not the mentor of this order.');
         }
 
         if (orderDetail.order.orderStatus.name != 'Pending Approval') {
@@ -773,9 +773,8 @@ export class OrderController {
         this.orderService.rejectOrder(orderId, orderDetail.meetings);
         //Notify the mentee about this bad news via websocket and email.
         //Need to rephrase here.
-        const link =`${envConfigObj().general.frontendHost}/`;
-        const notificationContentToMentee =
-            `Sorry, ${orderDetail.order.mentor.user.firstName} ${orderDetail.order.mentor.user.lastName} has just rejected your order. Rejections happen often, so please don't be discouraged. Feel free to choose another mentor on <a href="${link}" target="_blank">Callmentor</a>! The cost of your order will be refunded within 1 hours.`;
+        const link = `${envConfigObj().general.frontendHost}/`;
+        const notificationContentToMentee = `Sorry, ${orderDetail.order.mentor.user.firstName} ${orderDetail.order.mentor.user.lastName} has just rejected your order. Rejections happen often, so please don't be discouraged. Feel free to choose another mentor on <a href="${link}" target="_blank">Callmentor</a>! The cost of your order will be refunded within 1 hours.`;
         this.realtimeService.publishNotificationToUserViaSocket(
             orderDetail.order.mentee.userId,
             notificationContentToMentee
@@ -799,7 +798,7 @@ export class OrderController {
         @Body() meetingPayload: any
     ) {
         if (!meetingPayload.meetingId || !meetingPayload.start) {
-            throw new BadRequestException("Argument missing");
+            throw new BadRequestException('Argument missing');
         }
 
         //Check if the user is the mentee of this order
@@ -831,9 +830,8 @@ export class OrderController {
         //Update ZOOM session?
 
         //Notify the mentor about this bad news via websocket and email.
-        const link =`${envConfigObj().general.frontendHost}/#/mentor/order-details/${meetingDetail.order.id}`;
-        const notificationContentToMentor =
-            `<p>Your mentee ${meetingDetail.order.mentee.user.firstName} ${meetingDetail.order.mentee.user.lastName} has just requested a meeting reschedule with you! Please go to <a href="${link}" target="_blank">Cospace</a> and confirm the order.</p> <p>PS: If the new proposed start time is not responded to within 12 hours of the meeting start time, the new proposal will be automatically rejected.</p>`;
+        const link = `${envConfigObj().general.frontendHost}/#/mentor/order-details/${meetingDetail.order.id}`;
+        const notificationContentToMentor = `<p>Your mentee ${meetingDetail.order.mentee.user.firstName} ${meetingDetail.order.mentee.user.lastName} has just requested a meeting reschedule with you! Please go to <a href="${link}" target="_blank">Cospace</a> and confirm the order.</p> <p>PS: If the new proposed start time is not responded to within 12 hours of the meeting start time, the new proposal will be automatically rejected.</p>`;
         this.realtimeService.publishNotificationToUserViaSocket(
             meetingDetail.order.mentor.userId,
             notificationContentToMentor
@@ -919,9 +917,8 @@ export class OrderController {
         const icsString = this.icsService.createEvents(events);
 
         //Let mentee know about the approved changes
-        const link =`${envConfigObj().general.frontendHost}/#/order-details/${order.id}`;
-        const notificationContentToMentee =
-            `Congratulations! Your mentor has just approved the new rescheduled time! The meeting start time has been set to your newer proposed time as shown above. You can check the upcoming event at <a href="${link}" target="_blank">Cospace</a>. `;
+        const link = `${envConfigObj().general.frontendHost}/#/order-details/${order.id}`;
+        const notificationContentToMentee = `Congratulations! Your mentor has just approved the new rescheduled time! The meeting start time has been set to your newer proposed time as shown above. You can check the upcoming event at <a href="${link}" target="_blank">Cospace</a>. `;
         this.realtimeService.publishNotificationToUserViaSocket(
             meetingDetail.order.mentee.userId,
             notificationContentToMentee
@@ -990,9 +987,8 @@ export class OrderController {
         });
         const icsString = this.icsService.createEvents(events);
         //Let mentee know about the approved changes
-        const link =`${envConfigObj().general.frontendHost}/#/order-details/${order.id}`;
-        const notificationContentToMentee =
-            `Sorry, your mentor has just declined the new rescheduled time. The meeting will start at the original time as shown above. Please go to <a href="${link}" target="_blank">Cospace</a> and check details.`;
+        const link = `${envConfigObj().general.frontendHost}/#/order-details/${order.id}`;
+        const notificationContentToMentee = `Sorry, your mentor has just declined the new rescheduled time. The meeting will start at the original time as shown above. Please go to <a href="${link}" target="_blank">Cospace</a> and check details.`;
         this.realtimeService.publishNotificationToUserViaSocket(
             meetingDetail.order.mentee.userId,
             notificationContentToMentee

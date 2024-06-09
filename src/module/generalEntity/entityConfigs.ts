@@ -514,7 +514,7 @@ export const entityConfigs = {
             filterableColumns: {
                 id: [FilterOperator.IN],
                 sendToUserId: [FilterOperator.EQ],
-                // isRead: [FilterOperator.EQ],
+                isRead: [FilterOperator.EQ],
             },
         },
         self: {
