@@ -426,9 +426,11 @@ export class AuthService {
 
     private async getSchoolByPostfix(email: string) {
         const postfix = email.split('@')[1];
+        const postfix_parts = postfix.split('.');
+        const last_two_postfix = postfix_parts.slice(-2).join('.');
         const school = await this.schoolRepo.findOne({
             where: {
-                emailPostfix: postfix,
+                emailPostfix: last_two_postfix,
             },
         });
         if (!school) {

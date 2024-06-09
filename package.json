@@ -45,7 +45,7 @@
         "bcryptjs": "^2.4.3",
         "class-transformer": "^0.5.1",
         "class-validator": "^0.14.0",
-        "dotenv": "^16.3.1",
+        "dotenv": "^16.4.5",
         "dotenv-cli": "^7.3.0",
         "google-auth-library": "^9.4.1",
         "ics": "^3.7.2",
