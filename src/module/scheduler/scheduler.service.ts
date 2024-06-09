@@ -428,7 +428,7 @@ export class SchedulerService {
                 ' timeslots deleted.'
         );
     }
-
+    
     //At 0 and 30 minutes past the hour
     @Cron('0 */30 * * * *')
     async scanAndMarkOrderAsEnded() {
@@ -462,6 +462,13 @@ export class SchedulerService {
                 order.endedAt = nowTime;
                 this.orderRepo.save(order);
                 this.logger.log('Order No.' + order.id + ' has ended.');
+
+                const notificationContent = 'If you enjoy this service, please leave a review for Tom.';
+                this.notificationService.writeNotification(
+                    orderDetail.order.mentee.user.id,
+                    orderDetail.order.mentee.user.email,
+                    notificationContent
+                );
             }
         });
         this.logger.log('Executed 30 minutes order ended scan job.');
