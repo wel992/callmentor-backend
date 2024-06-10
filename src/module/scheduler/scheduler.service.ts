@@ -202,8 +202,8 @@ export class SchedulerService {
                 //Let both mentee and mentor know that the rescheduling request has been automatically rejected
                 const linkMentor = `${envConfigObj().general.frontendHost}/#/mentor/order-details/${meeting.order.id}`;
                 const linkMentee = `${envConfigObj().general.frontendHost}/#/order-details/${meeting.order.id}`;
-                const notificationContentMentor = `The meeting reschedule request has been automatically rejected by Callmentor as it was not accepted or declined by the mentor 12 hours before the original start time. The meeting will starts at the original time as shown above. Please go to <a href="${linkMentor}" target="_blank">Cospace</a> and check details.`;
-                const notificationContentMentee = `The meeting reschedule request has been automatically rejected by Callmentor as it was not accepted or declined by the mentor 12 hours before the original start time. The meeting will starts at the original time as shown above. Please go to <a href="${linkMentee}" target="_blank">Cospace</a> and check details.`;
+                const notificationContentMentor = `The meeting reschedule request has been automatically rejected by Callmentor as it was not accepted or declined by the mentor 12 hours before the original start time. The meeting will starts at the original time as shown above. Please go to <a href="${linkMentor}" target="_blank">order</a> and check details.`;
+                const notificationContentMentee = `The meeting reschedule request has been automatically rejected by Callmentor as it was not accepted or declined by the mentor 12 hours before the original start time. The meeting will starts at the original time as shown above. Please go to <a href="${linkMentee}" target="_blank">order</a> and check details.`;
                 this.realtimeService.publishNotificationToUserViaSocket(
                     meeting.order.mentee.userId,
                     notificationContentMentee
@@ -355,7 +355,7 @@ export class SchedulerService {
             ) {
                 //Notify mentor
                 const link = `${envConfigObj().general.frontendHost}/#/mentor/order-details/${order.id}`;
-                const notificationContent = `Reminder: There is an order with ${order.mentee.user.firstName} ${order.mentee.user.lastName} pending approval. Please go to <a href="${link}" target="_blank">Cospace</a> and confirm the order; otherwise, it will be automatically canceled 12 hours before the meeting.`;
+                const notificationContent = `Reminder: There is an order with ${order.mentee.user.firstName} ${order.mentee.user.lastName} pending approval. Please go to <a href="${link}" target="_blank">order</a> and confirm the order; otherwise, it will be automatically canceled 12 hours before the meeting.`;
                 this.realtimeService.publishNotificationToUserViaSocket(
                     order.mentor.userId,
                     notificationContent
@@ -407,8 +407,8 @@ export class SchedulerService {
                 //Notify mentor and mentee
                 const linkMentor = `${envConfigObj().general.frontendHost}/#/mentor/order-details/${order.id}`;
                 const linkMentee = `${envConfigObj().general.frontendHost}/#/order-details/${order.id}`;
-                const notificationContentMentor = `Reminder: Your meeting with mentee ${order.mentee.user.firstName} ${order.mentee.user.lastName} will start in 24 hours. You can check the event at <a href="${linkMentor}" target="_blank">Cospace</a>.`;
-                const notificationContentMentee = `Reminder: Your meeting with mentor ${order.mentor.user.firstName} ${order.mentor.user.lastName} will start in 24 hours. You can check the event at <a href="${linkMentee}" target="_blank">Cospace</a>.`;
+                const notificationContentMentor = `Reminder: Your meeting with mentee ${order.mentee.user.firstName} ${order.mentee.user.lastName} will start in 24 hours. You can check the event at <a href="${linkMentor}" target="_blank">order</a>.`;
+                const notificationContentMentee = `Reminder: Your meeting with mentor ${order.mentor.user.firstName} ${order.mentor.user.lastName} will start in 24 hours. You can check the event at <a href="${linkMentee}" target="_blank">order</a>.`;
                 this.realtimeService.publishNotificationToUserViaSocket(
                     order.mentor.userId,
                     notificationContentMentor

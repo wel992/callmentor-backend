@@ -83,7 +83,7 @@ export class OrderService {
         order.paymentSession = payment_session;
         order.orderStatus = await this.orderStatusRepo.findOne({
             where: {
-                name: price === 0 ? 'Pending Approval' : 'Unpaid',
+                name: 'Unpaid',
             },
         });
         order.service = service;

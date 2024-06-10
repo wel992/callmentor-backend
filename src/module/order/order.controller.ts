@@ -199,7 +199,10 @@ export class OrderController {
             paymentSessionId
         );
 
-        if (order.orderStatus?.name === 'Unpaid' && session.status === 'complete') {
+        if (
+            order.orderStatus?.name === 'Unpaid' &&
+            (order.totalPrice === 0 || session.status === 'complete')
+        ) {
             await this.orderService.updateOrderStatus(order, 'Pending Approval');
             const serviceType = order.service.serviceType.name;
             //Generate Meeting Event ics file
@@ -231,7 +234,7 @@ export class OrderController {
             const icsString = this.icsService.createEvents(events);
             //Send notification to mentor
             const link = `${envConfigObj().general.frontendHost}/#/mentor/order-details/${order.id}`;
-            const createdOrderNotificationContent = `${user.firstName} ${user.lastName} has just placed an order with you! Please go to <a href="${link}" target="_blank">Cospace</a> and confirm the order.`;
+            const createdOrderNotificationContent = `${user.firstName} ${user.lastName} has just placed an order with you! Please go to <a href="${link}" target="_blank">order</a> and confirm the order.`;
             //Send notification from mentee to mentor via socket realtime messaging
             this.realtimeService.publishNotificationToUserViaSocket(
                 order.mentor.userId,
@@ -831,7 +834,7 @@ export class OrderController {
 
         //Notify the mentor about this bad news via websocket and email.
         const link = `${envConfigObj().general.frontendHost}/#/mentor/order-details/${meetingDetail.order.id}`;
-        const notificationContentToMentor = `<p>Your mentee ${meetingDetail.order.mentee.user.firstName} ${meetingDetail.order.mentee.user.lastName} has just requested a meeting reschedule with you! Please go to <a href="${link}" target="_blank">Cospace</a> and confirm the order.</p> <p>PS: If the new proposed start time is not responded to within 12 hours of the meeting start time, the new proposal will be automatically rejected.</p>`;
+        const notificationContentToMentor = `<p>Your mentee ${meetingDetail.order.mentee.user.firstName} ${meetingDetail.order.mentee.user.lastName} has just requested a meeting reschedule with you! Please go to <a href="${link}" target="_blank">order</a> and confirm the order.</p> <p>PS: If the new proposed start time is not responded to within 12 hours of the meeting start time, the new proposal will be automatically rejected.</p>`;
         this.realtimeService.publishNotificationToUserViaSocket(
             meetingDetail.order.mentor.userId,
             notificationContentToMentor
@@ -934,7 +937,7 @@ export class OrderController {
     }
 
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
-    @Post('/rejectRescheduledMeeting/:meetingId')
+    @Get('/rejectRescheduledMeeting/:meetingId')
     public async rejectRescheduledMeeting(
         @CurrentUser() user: CurrentUserType,
         @Param('meetingId') meetingId: number
@@ -988,7 +991,7 @@ export class OrderController {
         const icsString = this.icsService.createEvents(events);
         //Let mentee know about the approved changes
         const link = `${envConfigObj().general.frontendHost}/#/order-details/${order.id}`;
-        const notificationContentToMentee = `Sorry, your mentor has just declined the new rescheduled time. The meeting will start at the original time as shown above. Please go to <a href="${link}" target="_blank">Cospace</a> and check details.`;
+        const notificationContentToMentee = `Sorry, your mentor has just declined the new rescheduled time. The meeting will start at the original time as shown above. Please go to <a href="${link}" target="_blank">order</a> and check details.`;
         this.realtimeService.publishNotificationToUserViaSocket(
             meetingDetail.order.mentee.userId,
             notificationContentToMentee
