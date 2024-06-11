@@ -251,7 +251,7 @@ export class ServiceService {
         await this.timeslotRepo.save(slots);
     }
 
-    async getAvailableServices(mentorId: number): Promise<Service[]> {
+    async getAvailableServices(mentorId: number, filesIncluded:boolean = false): Promise<Service[]> {
         //Helper map/dictionary to fill in service type detail based on service type id later.
         //This can be store into the memory cache as it almost never change.
         const serviceTypes = await this.serviceTypeRepo.find();
@@ -282,6 +282,9 @@ export class ServiceService {
                 isAvailable: true,
                 mentorId: mentorId,
             },
+            relations:{
+                files: filesIncluded,
+            }
         });
 
         const availableServices = [];

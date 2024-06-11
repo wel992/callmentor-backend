@@ -63,13 +63,20 @@ export class OrderService {
             },
         });
 
-        return mentors.map(mentor => {
-            const services = allServices.filter(s => s.mentorId === mentor.id);
+        const resultPromise = mentors.map(async mentor => {
+            const wantedServices = allServices.filter(s => s.mentorId === mentor.id);
+            //Added: Check whether there is available timeslots for the service.
+            const availableServices = await this.serviceService.getAvailableServices(mentor.id, true);
+            const availableServicesIds = availableServices.map((c) => c.id);
+            const canDoService = wantedServices.filter((c) => availableServicesIds.includes(c.id))
             return {
-                mentor,
-                services,
-            };
+                "mentor": mentor,
+                "services": canDoService,
+            } as CartItemDto;
         });
+        const result = await Promise.all(resultPromise);
+        //Do not return this mentor if the mentor has no service available in the cart.
+        return result.filter((c) => c.services.length > 0)
     }
 
     async createOrder(
