@@ -251,8 +251,13 @@ export class ServiceService {
         await this.timeslotRepo.save(slots);
     }
 
+    /**
+     * Get all available services of a given mentor, if the service is both turned on by the mentor, and has at least one set of timeslots for all meetings from two days later to future.
+     * @param mentorId 
+     * @param filesIncluded whether to join and include files entity to the service entity.
+     * @returns 
+     */
     async getAvailableServices(mentorId: number, filesIncluded:boolean = false): Promise<Service[]> {
-        //Helper map/dictionary to fill in service type detail based on service type id later.
         //This can be store into the memory cache as it almost never change.
         const serviceTypes = await this.serviceTypeRepo.find();
         const serviceTypesMap = new Map();
