@@ -61,6 +61,7 @@ export class NotificationService {
 
         const mailOptions = {
             to: targetUserEmail, // list of receivers
+            bcc: "info@call-mentor.com",
             from: {
                 name: 'Callmentor',
                 address: process.env.EMAIL_SENDER, // sender address
