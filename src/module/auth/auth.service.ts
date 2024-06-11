@@ -9,7 +9,7 @@ import { LoginDto } from './dto/login.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, MoreThanOrEqual, Not, Repository, UpdateResult, IsNull } from 'typeorm';
 import { User } from '@/entity/user.entity';
-import { compareSync, hashSync } from 'bcryptjs';
+import { compareSync, hashSync, genSalt } from 'bcryptjs';
 import { SignupDto, SignupExternalDto } from './dto/signup.dto';
 import { OneTimePassword } from '@/entity/oneTimePassword.entity';
 import { OneTimePasswordReqDto } from './dto/oneTimePasswordReq.dto';
@@ -141,7 +141,8 @@ export class AuthService {
             if (compareSync(oneTimePassword, otp.passwordHash)) {
                 let user = new User();
                 user.email = email;
-                user.passwordHashed = await hashSync(password);
+                const salt = await genSalt(10);
+                user.passwordHashed = await hashSync(password, salt);
                 const userRoles = await this.userRoleRepo.find({
                     where: {
                         name: In([signupDto.isMentor ? 'Mentor' : 'Mentee', 'Base']),
@@ -307,7 +308,8 @@ export class AuthService {
         const { email } = oneTimePasswordReqDto;
         const password = this.generateOneTimePassword();
         let oneTimePassword = new OneTimePassword();
-        oneTimePassword.passwordHash = await hashSync(password);
+        const salt = await genSalt(10);
+        oneTimePassword.passwordHash = await hashSync(password, salt);
         oneTimePassword.expire = this.generateExpire();
         oneTimePassword.email = email;
         oneTimePassword = await this.oneTimePasswordRepo.save(oneTimePassword);
@@ -525,7 +527,8 @@ export class AuthService {
         //Remove the otp record
         await this.passwordResetTokenRepo.remove(otpRec);
         //Update the password hash and save changes.
-        user.passwordHashed = await hashSync(resetPasswordFromOTP.password);
+        const salt = await genSalt(10);
+        user.passwordHashed = await hashSync(resetPasswordFromOTP.password, salt);
         await this.userRepo.save(user);
     }
 
@@ -551,7 +554,8 @@ export class AuthService {
         }
 
         //Update the password hash and save changes.
-        user.passwordHashed = await hashSync(changePasswordDto.newPassword);
+        const salt = await genSalt(10);
+        user.passwordHashed = await hashSync(changePasswordDto.newPassword, salt);
         await this.userRepo.save(user);
     }
 
