@@ -6,6 +6,7 @@ import {
     JoinColumn,
     ManyToOne,
     OneToMany,
+    OneToOne,
     PrimaryGeneratedColumn,
     UpdateDateColumn,
 } from 'typeorm';
@@ -14,6 +15,7 @@ import { Service } from './service.entity';
 import { Mentee } from './mentee.entity';
 import { Mentor } from './mentor.entity';
 import { Meeting } from './meeting.entity';
+import { Report } from './report.entity';
 
 @Entity()
 export class Order {
@@ -67,6 +69,9 @@ export class Order {
 
     @OneToMany(() => Meeting, (meeting: Meeting) => meeting.order)
     meeting: Meeting[];
+
+    @OneToOne(() => Report, (report: Report) => report.order)
+    report: Report;
 
     @CreateDateColumn({
         default: () => 'getdate()',

@@ -376,6 +376,7 @@ export const entityConfigs = {
                 'mentee.degree',
                 'meeting',
                 'meeting.meetingStatus',
+                'report',
             ],
             sortableColumns: ['meeting.start'],
             defaultSortBy: [['meeting.start', 'ASC']],
