@@ -182,7 +182,7 @@ export class GeneralEntityService {
                 );
             }
         }
-        return this.save(entityType, entities);
+        return this.save(user, entityType, entities);
     }
 
     async update(
@@ -219,7 +219,7 @@ export class GeneralEntityService {
             }
         }
 
-        return this.save(entityType, entities);
+        return this.save(user, entityType, entities);
     }
 
     async delete(
@@ -277,7 +277,11 @@ export class GeneralEntityService {
         }
     }
 
-    private async save(entityType: string, entities: any[]): Promise<any[]> {
+    private async save(
+        currentUser: CurrentUserType,
+        entityType: string,
+        entities: any[]
+    ): Promise<any[]> {
         const repository = this.dataSource.getRepository(entityType);
 
         const createdEntities = repository.create(entities) as any[];
@@ -288,12 +292,12 @@ export class GeneralEntityService {
             switch (entityType) {
                 case 'Report':
                     if (!entity.id || entity.id <= 0) {
+                        // send email to callmentor
                         const callmentorReportReceivers = [
                             'lishang9412@gmail.com',
                             'info@call-mentor.com',
                         ];
-                        const notificationContent = JSON.stringify(result);
-                        // console.log(notificationContent);
+                        const reportContent = JSON.stringify(result);
                         const mailOptions = {
                             to: callmentorReportReceivers, // list of receivers
                             from: {
@@ -303,11 +307,26 @@ export class GeneralEntityService {
                             subject: 'Callmentor: New Report', // Subject line
                             template: './email_template',
                             context: {
-                                content: notificationContent,
+                                content: reportContent,
                             },
                         };
-                        //Send email
                         this.mailerService.sendMail(mailOptions);
+
+                        // send email to mentee
+                        this.mailerService.sendMail({
+                            to: currentUser.email,
+                            bcc: 'info@call-mentor.com',
+                            from: {
+                                name: 'Callmentor',
+                                address: process.env.EMAIL_SENDER, // sender address
+                            },
+                            subject: 'Callmentor: We Have Received Your Report', // Subject line
+                            template: './email_template',
+                            context: {
+                                content:
+                                    'Thank you for your report. We will reach out to you as soon as possible.',
+                            },
+                        });
                     }
                     break;
                 default:

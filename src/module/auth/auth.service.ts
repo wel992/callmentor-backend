@@ -94,6 +94,13 @@ export class AuthService {
             );
         }
 
+        if (!user.passwordHashed) {
+            // external login
+            throw new BadRequestException(
+                'Error: Email already used in external signin method. Please try Google or Linkedin!'
+            );
+        }
+
         if (compareSync(password, user.passwordHashed)) {
             user.loginAttempt = 0;
             user = await this.userRepo.save(user);
@@ -331,8 +338,7 @@ export class AuthService {
             template: './email_template',
             context: {
                 content: html,
-              },
-            
+            },
         });
     }
 
@@ -365,6 +371,7 @@ export class AuthService {
                 experience: new Array<Experience>(),
                 menteeId: -1,
                 mentorId: -1,
+                externalLogin: undefined,
                 mentorActive: false,
                 unReadMessages: 0,
                 toJSON() {
@@ -375,10 +382,14 @@ export class AuthService {
         }
 
         const extraInfo = await this.getCurrentUserInfo(tokenInfo.id);
-        return { ...existUser, ...extraInfo, toJSON() {
-            delete this.passwordHashed;
-            return this;
-        }, };
+        return {
+            ...existUser,
+            ...extraInfo,
+            toJSON() {
+                delete this.passwordHashed;
+                return this;
+            },
+        };
     }
 
     async getPermissionsByUserRoleIds(userRoleIds: number[]): Promise<any> {
@@ -430,6 +441,9 @@ export class AuthService {
     async getCurrentUserInfo(id: number) {
         const mentor = await this.mentorRepo.findOne({ where: { userId: id } });
         const mentee = await this.menteeRepo.findOne({ where: { userId: id } });
+        const externalLogin = await this.externalLoginRepo.findOne({
+            where: { userId: id },
+        });
         const unreadNotifications = await this.notificationRepo.count({
             where: {
                 sendToUserId: id,
@@ -439,6 +453,7 @@ export class AuthService {
         return {
             mentorId: mentor?.id,
             menteeId: mentee?.id,
+            externalLogin: externalLogin?.identityProvider,
             mentorActive: mentor?.mentorStatus.name === 'Done',
             unReadMessages: unreadNotifications,
         };
@@ -481,7 +496,7 @@ export class AuthService {
             .toDate();
         this.passwordResetTokenRepo.save(resetToken);
 
-        const html =  `\
+        const html = `\
                <h1>Password Reset</h1>\
                <p>Please click the following link to reset your password with Callmentor:</p>\
                <a href='${envConfigObj().general.frontendHost}/#/reset-password/${otp}'>Reset Password</a>\
@@ -499,8 +514,7 @@ export class AuthService {
             template: './email_template',
             context: {
                 content: html,
-              },
-            
+            },
         });
     }
 
