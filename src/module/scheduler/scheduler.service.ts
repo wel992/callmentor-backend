@@ -479,6 +479,7 @@ export class SchedulerService {
             where: { orderStatusId: upcomingOrderStatus.id },
             relations: {
                 mentor: { user: true },
+                mentee: { user: true },
             },
         }); //Upcoming
         allOrders.forEach(async order => {
@@ -499,7 +500,7 @@ export class SchedulerService {
 
                 const mentorName = `${order.mentor.user.firstName} ${order.mentor.user.lastName}`;
                 const orderLink = `${envConfigObj().general.frontendHost}/#/order-details/${order.id}`;
-                const notificationContent = `If you enjoyed this service, please leave a <a href="${orderLink}" target="_blank">review</a> for ${mentorName}. We really care about your experience as a mentee. Please <a href="${orderLink}" target="_blank">report</a> any issues if you were not satisfied with ${mentorName}'s service.`;
+                const notificationContent = `If you enjoyed this service, please leave a <a href="${orderLink}?action=review" target="_blank">review</a> for ${mentorName}. We really care about your experience as a mentee. Please <a href="${orderLink}?action=report" target="_blank">report</a> any issues if you were not satisfied with ${mentorName}'s service.`;
                 this.notificationService.writeNotification(
                     orderDetail.order.mentee.user.id,
                     orderDetail.order.mentee.user.email,

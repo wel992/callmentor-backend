@@ -98,7 +98,12 @@ export class ZoomMeetingService {
             'Content-Type': 'application/json',
         };
 
-        return await axios.post(`${this.api_base_url}${endpoint}`, body, { headers });
+        return await axios
+            .post(`${this.api_base_url}${endpoint}`, body, { headers })
+            .catch(e => {
+                console.log(e);
+                return e;
+            });
     }
 
     private async zoomGet(endpoint) {
@@ -111,6 +116,11 @@ export class ZoomMeetingService {
             'Content-Type': 'application/json',
         };
 
-        return await axios.get(`${this.api_base_url}${endpoint}`, { headers });
+        return await axios
+            .get(`${this.api_base_url}${endpoint}`, { headers })
+            .catch(e => {
+                console.log(e);
+                return e;
+            });
     }
 }

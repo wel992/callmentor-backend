@@ -248,7 +248,7 @@ export class OrderController {
                 icsString
             );
         }
-        return { status: session.status };
+        return { status: order.totalPrice === 0 ? 'complete' : session.status };
     }
 
     // @Post('test')

@@ -140,7 +140,7 @@ export class GeneralEntityService {
 
         if (ifSelf) {
             const { selfField, selfUserValue } = this.getSelfConfig(entityConfig, user);
-            where[selfField] = user[selfUserValue];
+            this.relationRecur(where, selfField.split('.'), user[selfUserValue]);
         }
 
         return repository
@@ -168,8 +168,18 @@ export class GeneralEntityService {
         const entityConfig = this.getEntityConfig(entityType);
         if (ifSelf) {
             const { selfField, selfUserValue } = this.getSelfConfig(entityConfig, user);
-            for (const entity of entities) {
-                entity[selfField] = user[selfUserValue];
+            if (
+                entities.find(entity => {
+                    let value = entity;
+                    for (const field of selfField.split('.')) {
+                        value = value[field];
+                    }
+                    return value !== user[selfUserValue];
+                })
+            ) {
+                throw new ForbiddenException(
+                    'You are not allowed to create entity that does not belong to you with this api'
+                );
             }
         }
         return this.save(entityType, entities);
@@ -195,16 +205,17 @@ export class GeneralEntityService {
                 where: { id: In(entities.map(entity => entity.id)) },
             });
             if (
-                originalEntities.find(
-                    originalEntity => originalEntity[selfField] !== user[selfUserValue]
-                )
+                originalEntities.find(originalEntity => {
+                    let originalValue = originalEntity;
+                    for (const field of selfField.split('.')) {
+                        originalValue = originalValue[field];
+                    }
+                    return originalValue !== user[selfUserValue];
+                })
             ) {
                 throw new ForbiddenException(
                     'You are not allowed to update entity that does not belong to you with this api'
                 );
-            }
-            for (const entity of entities) {
-                entity[selfField] = user[selfUserValue];
             }
         }
 
@@ -254,15 +265,15 @@ export class GeneralEntityService {
         };
     }
 
-    private relationRecur(relations: any, fields: string[]) {
+    private relationRecur(relations: any, fields: string[], value: any = true) {
         const field = fields.shift();
         if (!relations[field] && fields.length === 0) {
-            relations[field] = true;
-        } else if (!relations[field] || typeof relations[field] === 'boolean') {
+            relations[field] = value;
+        } else if (!relations[field] || relations[field] === value) {
             relations[field] = {};
-            this.relationRecur(relations[field], fields);
+            this.relationRecur(relations[field], fields, value);
         } else if (relations[field] && fields.length !== 0) {
-            this.relationRecur(relations[field], fields);
+            this.relationRecur(relations[field], fields, value);
         }
     }
 

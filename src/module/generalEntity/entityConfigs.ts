@@ -414,7 +414,13 @@ export const entityConfigs = {
         },
         reportableColumns: ['meetingStatusId'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
-        relations: ['meetingStatus', 'zoomMeeting'],
+        relations: ['meetingStatus', 'zoomMeeting', 'order'],
+        self: {
+            field: (currentUser: CurrentUserType) =>
+                currentUser.mentorId ? 'order.mentorId' : 'order.menteeId',
+            currentUserValue: (currentUser: CurrentUserType) =>
+                currentUser.mentorId ? 'mentorId' : 'menteeId',
+        },
     },
     Expertise: {
         class: Expertise,
