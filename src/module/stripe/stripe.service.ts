@@ -87,6 +87,11 @@ export class StripeService {
                         requested: true,
                     },
                 },
+                // individual:{
+                //     verification:{
+
+                //     }
+                // },
                 business_profile: {
                     url: 'https://call-mentor.com',
                     product_description:
@@ -182,6 +187,7 @@ export class StripeService {
         //No state is passed with this URL.
         //After a user is redirected to your return_url,
         //check the state of the requirements attribute on their account.
+        await setTimeout(() => {},10000);
         const stripeAccount = await this.getStripeUserAccount(currentUser);
         let passedOnBoarding = true;
         for (const property in stripeAccount.requirements) {

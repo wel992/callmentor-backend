@@ -587,10 +587,10 @@ export class SchedulerService {
             where: { orderStatusId: endedOrderStatus.id },
         }); //Find orders with Ended status
         const dateOffset = 24 * 60 * 60 * 1000 * 7; //7 days
-        const threeDaysAgo = new Date();
-        threeDaysAgo.setTime(threeDaysAgo.getTime() - dateOffset); //Three days ago
+        const SevenDaysAgo = new Date();
+        SevenDaysAgo.setTime(SevenDaysAgo.getTime() - dateOffset); //7 days ago
         allEndedOrders.forEach(async order => {
-            if (order.endedAt < threeDaysAgo) {
+            if (order.endedAt < SevenDaysAgo) {
                 //Check if there are pending report
                 const report = await this.reportRepo.findOne({
                     where: { orderId: order.id },
