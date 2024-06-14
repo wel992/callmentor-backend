@@ -324,7 +324,7 @@ export class GeneralEntityService {
                             template: './email_template',
                             context: {
                                 content:
-                                    'Thank you for your report. We will reach out to you as soon as possible.',
+                                    'We have received your report and will review it promptly. We will get back to you as soon as possible. Thank you!',
                             },
                         });
                     }
