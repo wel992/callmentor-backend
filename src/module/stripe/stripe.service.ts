@@ -178,7 +178,7 @@ export class StripeService {
         return accountLinkRes.url;
     }
 
-    public async callbackAccountLink(currentUser: CurrentUserType):Promise<Boolean> {
+    public async callbackAccountLink(currentUser: CurrentUserType):Promise<any> {
         //Stripe will issue a redirect back to this URL when the user completes the Connect Onboarding flow,
         //or clicks Save for later at any point in the flow.
         //It does not mean that all information has been collected,
@@ -213,10 +213,30 @@ export class StripeService {
                 where: { name: 'Done' },
             });
             await this.mentorRepo.save(mentorRec);
-            return true; 
+            return {
+                status: "ok",
+                reason: null
+            } 
         }
         else{
-            return false; 
+            if (stripeAccount.requirements["errors"].length != 0){
+                return {
+                    status: "failed",
+                    reason: "error"
+                }
+            }
+
+            if(stripeAccount.requirements["pending_verification"].length != 0){
+                return {
+                    status: "failed",
+                    reason: "pending"
+                }
+            }
+
+            return {
+                status: "failed",
+                reason: "unknown"
+            }
         }
     }
 
