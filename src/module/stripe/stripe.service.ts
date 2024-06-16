@@ -87,6 +87,11 @@ export class StripeService {
                         requested: true,
                     },
                 },
+                // individual:{
+                //     verification:{
+
+                //     }
+                // },
                 business_profile: {
                     url: 'https://call-mentor.com',
                     product_description:
