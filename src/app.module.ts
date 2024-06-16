@@ -75,12 +75,19 @@ export class StartupService implements OnApplicationBootstrap {
             },
         }),
         ServeStaticModule.forRoot({
-            serveRoot: '/uploads',
-            rootPath: join(__dirname, '..', 'uploads'),
+            serveRoot: '/mentor-quiz',
+            rootPath: join(__dirname, '..', 'mentorQuiz'),
             serveStaticOptions: {
                 dotfiles: 'ignore',
             },
         }),
+        // ServeStaticModule.forRoot({
+        //     serveRoot: '/uploads',
+        //     rootPath: join(__dirname, '..', 'uploads'),
+        //     serveStaticOptions: {
+        //         dotfiles: 'ignore',
+        //     },
+        // }),
         GoogleModule,
         ZoomModule,
         StripeModule,
