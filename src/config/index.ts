@@ -81,6 +81,7 @@ export const envConfigObj = (): Configurations => ({
         clientId: process.env.LINKEDIN_CLIENT_ID,
         secret: process.env.LINKEDIN_SECRET
     },
+    workingEnvironment: process.env.workingEnvironment || "development"
 });
 
 /**
@@ -101,6 +102,7 @@ export interface Configurations {
     stripe?: StripeOptions;
     googleSSO?: SSOOptions;
     linkedInSSO?:SSOOptions;
+    workingEnvironment?:string;
 }
 
 export interface GeneralOptions {

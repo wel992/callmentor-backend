@@ -69,6 +69,10 @@ export class SchedulerService {
     //     );
     //     return job;
     // }
+    @Cron('0 * * * * *')
+    async reportScheduler(){
+        this.logger.log('Scheduler is running...');
+    }
 
     //At 0 and 30 minutes past the hour
     @Cron('0 */30 * * * *')
