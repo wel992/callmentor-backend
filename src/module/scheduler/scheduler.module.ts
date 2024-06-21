@@ -18,7 +18,16 @@ import { IcsModule } from '../ics/ics.module';
 
 @Module({
     imports: [
-        TypeOrmModule.forFeature([Timeslot, Mentor, Order, Report, Meeting, MeetingStatus, OrderStatus, ReportStatus]),
+        TypeOrmModule.forFeature([
+            Timeslot,
+            Mentor,
+            Order,
+            Report,
+            Meeting,
+            MeetingStatus,
+            OrderStatus,
+            ReportStatus,
+        ]),
         RealtimeModule,
         NotificationModule,
         MeetingModule,

@@ -21,6 +21,7 @@ import { OrderService } from './module/order/order.service';
 import { ScheduleModule } from '@nestjs/schedule';
 import { SchedulerModule } from './module/scheduler/scheduler.module';
 import { SearchModule } from './module/search/search.module';
+import { MentorModule } from './module/mentor/mentor.module';
 
 @Injectable()
 export class StartupService implements OnApplicationBootstrap {
@@ -96,6 +97,7 @@ export class StartupService implements OnApplicationBootstrap {
         ScheduleModule.forRoot(),
         SchedulerModule,
         SearchModule,
+        MentorModule,
     ],
     providers: [StartupService],
 })
