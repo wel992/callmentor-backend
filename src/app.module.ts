@@ -30,16 +30,21 @@ export class StartupService implements OnApplicationBootstrap {
         private orderService: OrderService
     ) {}
     async onApplicationBootstrap() {
-        const orderList = await this.orderService.getAll();
-        orderList.forEach(order => {
-            this.googleDriveService.removeGlobalAccess(order.googleDriveFolderId);
-            this.logger.log('Remove public access for ' + order.googleDriveFolderId);
-        });
+        //Do it only on the production server.
+        if(envConfigObj().workingEnvironment == "production"){
+            const orderList = await this.orderService.getAll();
+            orderList.forEach(order => {
+                this.googleDriveService.removeGlobalAccess(order.googleDriveFolderId);
+                this.logger.log('Remove public access for ' + order.googleDriveFolderId);
+            });
+        }
     }
 }
 
 @Module({
     imports: [
+
+        
         /**
          * Feature Modules below:
          */
@@ -93,9 +98,11 @@ export class StartupService implements OnApplicationBootstrap {
         StripeModule,
         ServiceModule,
         RealtimeModule,
-        ScheduleModule.forRoot(),
-        SchedulerModule,
         SearchModule,
+        ScheduleModule.forRoot(),
+        
+        //Start scheduler only on production mode.
+        ...(envConfigObj().workingEnvironment == "production" ? [ SchedulerModule] : []),
     ],
     providers: [StartupService],
 })
