@@ -160,7 +160,7 @@ export class OrderController {
         };
     }
 
-    @UseGuards(AuthGuard('jwt'))
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
     @Get('/:orderId')
     async getOrderDetails(
         @CurrentUser() user: CurrentUserType,

@@ -21,6 +21,7 @@ import { OrderService } from './module/order/order.service';
 import { ScheduleModule } from '@nestjs/schedule';
 import { SchedulerModule } from './module/scheduler/scheduler.module';
 import { SearchModule } from './module/search/search.module';
+import { MentorModule } from './module/mentor/mentor.module';
 
 @Injectable()
 export class StartupService implements OnApplicationBootstrap {
@@ -31,7 +32,7 @@ export class StartupService implements OnApplicationBootstrap {
     ) {}
     async onApplicationBootstrap() {
         //Do it only on the production server.
-        if(envConfigObj().workingEnvironment == "production"){
+        if (envConfigObj().workingEnvironment == 'production') {
             const orderList = await this.orderService.getAll();
             orderList.forEach(order => {
                 this.googleDriveService.removeGlobalAccess(order.googleDriveFolderId);
@@ -43,8 +44,6 @@ export class StartupService implements OnApplicationBootstrap {
 
 @Module({
     imports: [
-
-        
         /**
          * Feature Modules below:
          */
@@ -99,10 +98,11 @@ export class StartupService implements OnApplicationBootstrap {
         ServiceModule,
         RealtimeModule,
         SearchModule,
+        MentorModule,
         ScheduleModule.forRoot(),
-        
+
         //Start scheduler only on production mode.
-        ...(envConfigObj().workingEnvironment == "production" ? [ SchedulerModule] : []),
+        ...(envConfigObj().workingEnvironment == 'production' ? [SchedulerModule] : []),
     ],
     providers: [StartupService],
 })

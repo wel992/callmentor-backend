@@ -111,7 +111,7 @@ export const entityConfigs = {
                 id: [FilterOperator.IN],
             },
         },
-        reportableColumns: ['id'],
+        reportableColumns: ['id', 'mentorId'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
         self: {
             field: 'mentorId',
