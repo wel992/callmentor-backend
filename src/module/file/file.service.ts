@@ -58,7 +58,7 @@ export class FileService {
                 if (err) {
                     reject(err);
                 }
-                resolve(text.split(' ').length);
+                resolve(text ? text.split(' ').length : 0);
             });
         });
     }
@@ -73,7 +73,11 @@ export class FileService {
         return this.fileRepo.save(fileEntity);
     }
 
-    async createFileFromAzure(file: UploadedFileMetadata, user: CurrentUserType) {
+    async createFileFromAzure(
+        file: UploadedFileMetadata,
+        user: CurrentUserType,
+        isPrivate: boolean
+    ) {
         const fileEntity = new File();
         fileEntity.createdById = user.id;
         fileEntity.location = file.storageUrl.replace(
@@ -83,6 +87,7 @@ export class FileService {
         fileEntity.size = this.calculateFileSize(parseInt(file.size));
         fileEntity.name = file.originalname;
         fileEntity.type = file.mimetype;
+        fileEntity.isPrivate = isPrivate;
         const typesForWordCount = [
             'application/pdf',
             'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
