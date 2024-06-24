@@ -1,6 +1,7 @@
 import { CurrentUser } from '@/decorators/currentUser.decorator';
 import {
     Controller,
+    ForbiddenException,
     Get,
     Param,
     ParseIntPipe,
@@ -66,15 +67,16 @@ export class FileController {
     // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
     @UseGuards(AuthGuard('jwt'))
-    @Post('azure/upload')
+    @Post('azure/upload/:isPrivate?')
     @UseInterceptors(FileInterceptor('file'))
     public async UploadedAzureFilesUsingInterceptor(
         @UploadedFile()
         file: UploadedFileMetadata,
-        @CurrentUser() user: CurrentUserType
+        @CurrentUser() user: CurrentUserType,
+        @Param('isPrivate') isPrivate?: string
     ) {
-        const originalname = Buffer.from(file.originalname, 'latin1').toString('utf8')
-        console.log('ori: ' + originalname);
+        const originalname = Buffer.from(file.originalname, 'latin1').toString('utf8');
+        // console.log('ori: ' + originalname);
         // Generating a 32 random chars long string
         const randomName =
             Array(16)
@@ -91,12 +93,38 @@ export class FileController {
             originalname,
             storageUrl,
         };
-        return await this.fileService.createFileFromAzure(file, user);
+        return await this.fileService.createFileFromAzure(
+            file,
+            user,
+            isPrivate === 'true'
+        );
     }
 
     @Get('/azure/:id')
     async getAzureFile(@Param('id', ParseIntPipe) id: number, @Res() res: Response) {
         const { fileEntity, stream } = await this.fileService.getAzureFileById(id);
+        if (fileEntity.isPrivate) {
+            throw new ForbiddenException('Permission Denied');
+        }
+        res.setHeader('Content-type', fileEntity.type);
+        return stream.pipe(res);
+    }
+
+    @UseGuards(AuthGuard('jwt'))
+    @Get('/azure/private/:id')
+    async getAzureFilePrivate(
+        @Param('id', ParseIntPipe) id: number,
+        @CurrentUser() user: CurrentUserType,
+        @Res() res: Response
+    ) {
+        const { fileEntity, stream } = await this.fileService.getAzureFileById(id);
+        if (
+            fileEntity.isPrivate &&
+            fileEntity.createdById !== user.id &&
+            !user.isSuperadmin
+        ) {
+            throw new ForbiddenException('Permission Denied');
+        }
         res.setHeader('Content-type', fileEntity.type);
         return stream.pipe(res);
     }

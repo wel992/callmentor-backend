@@ -324,7 +324,7 @@ export class GeneralEntityService {
                             template: './email_template',
                             context: {
                                 content:
-                                    'We have received your report and will review it promptly. We will get back to you as soon as possible. Thank you!',
+                                    'We have received your report. The Callmentor team is working on processing it and will get back to you as soon as possible.',
                             },
                         });
                     }
