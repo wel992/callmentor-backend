@@ -91,7 +91,7 @@ export class FileController {
         file = {
             ...file,
             originalname,
-            storageUrl,
+            storageUrl:storageUrl ||'',
         };
         return await this.fileService.createFileFromAzure(
             file,
