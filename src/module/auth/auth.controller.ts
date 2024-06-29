@@ -152,38 +152,38 @@ export class AuthController {
      * After being authenticated by Google
      * @param req
      */
-    @Get('/google/callback')
-    @UseGuards(AuthGuard('google'))
-    @Redirect(envConfigObj().general.frontendHost, 301)
-    async googleAuthRedirect(@Req() req) {
-        if (req.user) {
-            // console.log(req.user);
-            const externalLoginRec = await this.authService.getExternalLoginRecord(
-                req.user.externalLoginId,
-                req.user.identityProvider
-            );
-            if (!externalLoginRec) {
-                //Require Sign UP
-                // return { signUpInfo: req.user };
-                return {
-                    url: `${envConfigObj().general.frontendHost}/#/emailValidation?email=${req.user.email}&externalLoginId=${req.user.externalLoginId}&identityProvider=${req.user.identityProvider}`,
-                };
-            } else {
-                const tokenInfo: TokenInfoDto = {
-                    id: externalLoginRec.userId,
-                };
-                // return {
-                //     token: await this.jwtService.signAsync(tokenInfo),
-                // };
-                const token = await this.jwtService.signAsync(tokenInfo);
-                return {
-                    url: `${envConfigObj().general.frontendHost}/#/externalCallback?token=${token}`,
-                };
-            }
-        } else {
-            throw new UnauthorizedException('Unauthorized.');
-        }
-    }
+    // @Get('/google/callback')
+    // @UseGuards(AuthGuard('google'))
+    // @Redirect(envConfigObj().general.frontendHost, 301)
+    // async googleAuthRedirect(@Req() req) {
+    //     if (req.user) {
+    //         // console.log(req.user);
+    //         const externalLoginRec = await this.authService.getExternalLoginRecord(
+    //             req.user.externalLoginId,
+    //             req.user.identityProvider
+    //         );
+    //         if (!externalLoginRec) {
+    //             //Require Sign UP
+    //             // return { signUpInfo: req.user };
+    //             return {
+    //                 url: `${envConfigObj().general.frontendHost}/#/emailValidation?email=${req.user.email}&externalLoginId=${req.user.externalLoginId}&identityProvider=${req.user.identityProvider}`,
+    //             };
+    //         } else {
+    //             const tokenInfo: TokenInfoDto = {
+    //                 id: externalLoginRec.userId,
+    //             };
+    //             // return {
+    //             //     token: await this.jwtService.signAsync(tokenInfo),
+    //             // };
+    //             const token = await this.jwtService.signAsync(tokenInfo);
+    //             return {
+    //                 url: `${envConfigObj().general.frontendHost}/#/externalCallback?token=${token}`,
+    //             };
+    //         }
+    //     } else {
+    //         throw new UnauthorizedException('Unauthorized.');
+    //     }
+    // }
 
     /**
      * Endpoint to start a "sign-in via Linkedin" challenge
@@ -197,19 +197,49 @@ export class AuthController {
      * After being authenticated by Linkedin
      * @param req
      */
-    @Get('/linkedin/callback')
-    @UseGuards(AuthGuard('linkedin'))
+    // @Get('/linkedin/callback')
+    // @UseGuards(AuthGuard('linkedin'))
+    // @Redirect(envConfigObj().general.frontendHost, 301)
+    // async linkedinAuthRedirect(@Req() req) {
+    //     if (req.user) {
+    //         // console.log(req.user);
+    //         const externalLoginRec = await this.authService.getExternalLoginRecord(
+    //             req.user.externalLoginId,
+    //             req.user.identityProvider
+    //         );
+    //         if (!externalLoginRec) {
+    //             //Require Sign UP
+    //             // return { signUpInfo: req.user };
+    //             return {
+    //                 url: `${envConfigObj().general.frontendHost}/#/emailValidation?email=${req.user.email}&externalLoginId=${req.user.externalLoginId}&identityProvider=${req.user.identityProvider}`,
+    //             };
+    //         } else {
+    //             const tokenInfo: TokenInfoDto = {
+    //                 id: externalLoginRec.userId,
+    //             };
+    //             // return {
+    //             //     token: await this.jwtService.signAsync(tokenInfo),
+    //             // };
+    //             const token = await this.jwtService.signAsync(tokenInfo);
+    //             return {
+    //                 url: `${envConfigObj().general.frontendHost}/#/externalCallback?token=${token}`,
+    //             };
+    //         }
+    //     } else {
+    //         throw new UnauthorizedException('Unauthorized.');
+    //     }
+    // }
+
+    @Get('/:provider/callback')
+    @UseGuards(AuthGuard('dynamic'))
     @Redirect(envConfigObj().general.frontendHost, 301)
-    async linkedinAuthRedirect(@Req() req) {
+    async authRedirect(@Req() req, @Param('provider') provider: string) {
         if (req.user) {
-            // console.log(req.user);
             const externalLoginRec = await this.authService.getExternalLoginRecord(
                 req.user.externalLoginId,
                 req.user.identityProvider
             );
             if (!externalLoginRec) {
-                //Require Sign UP
-                // return { signUpInfo: req.user };
                 return {
                     url: `${envConfigObj().general.frontendHost}/#/emailValidation?email=${req.user.email}&externalLoginId=${req.user.externalLoginId}&identityProvider=${req.user.identityProvider}`,
                 };
@@ -217,9 +247,6 @@ export class AuthController {
                 const tokenInfo: TokenInfoDto = {
                     id: externalLoginRec.userId,
                 };
-                // return {
-                //     token: await this.jwtService.signAsync(tokenInfo),
-                // };
                 const token = await this.jwtService.signAsync(tokenInfo);
                 return {
                     url: `${envConfigObj().general.frontendHost}/#/externalCallback?token=${token}`,
