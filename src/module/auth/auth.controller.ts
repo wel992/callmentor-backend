@@ -140,22 +140,8 @@ export class AuthController {
         return this.authService.savePermissions(permissions);
     }
 
-    /**
-     * Endpoint to start a "sign-in via Google" challenge
-     * @param req
-     */
-    @Get('/google')
-    @UseGuards(AuthGuard('google'))
-    async googleAuth(@Req() req) {}
 
-    /**
-     * After being authenticated by Google
-     * @param req
-     */
-    @Get('/google/callback')
-    @UseGuards(AuthGuard('google'))
-    @Redirect(envConfigObj().general.frontendHost, 301)
-    async googleAuthRedirect(@Req() req) {
+    async externalAuth(req) {
         if (req.user) {
             // console.log(req.user);
             const externalLoginRec = await this.authService.getExternalLoginRecord(
@@ -183,6 +169,26 @@ export class AuthController {
         } else {
             throw new UnauthorizedException('Unauthorized.');
         }
+    }
+
+
+    /**
+     * Endpoint to start a "sign-in via Google" challenge
+     * @param req
+     */
+    @Get('/google')
+    @UseGuards(AuthGuard('google'))
+    async googleAuth(@Req() req) {}
+
+    /**
+     * After being authenticated by Google
+     * @param req
+     */
+    @Get('/google/callback')
+    @UseGuards(AuthGuard('google'))
+    @Redirect(envConfigObj().general.frontendHost, 301)
+    async googleAuthRedirect(@Req() req) {
+        return this.externalAuth(req);
     }
 
     /**
@@ -201,34 +207,9 @@ export class AuthController {
     @UseGuards(AuthGuard('linkedin'))
     @Redirect(envConfigObj().general.frontendHost, 301)
     async linkedinAuthRedirect(@Req() req) {
-        if (req.user) {
-            // console.log(req.user);
-            const externalLoginRec = await this.authService.getExternalLoginRecord(
-                req.user.externalLoginId,
-                req.user.identityProvider
-            );
-            if (!externalLoginRec) {
-                //Require Sign UP
-                // return { signUpInfo: req.user };
-                return {
-                    url: `${envConfigObj().general.frontendHost}/#/emailValidation?email=${req.user.email}&externalLoginId=${req.user.externalLoginId}&identityProvider=${req.user.identityProvider}`,
-                };
-            } else {
-                const tokenInfo: TokenInfoDto = {
-                    id: externalLoginRec.userId,
-                };
-                // return {
-                //     token: await this.jwtService.signAsync(tokenInfo),
-                // };
-                const token = await this.jwtService.signAsync(tokenInfo);
-                return {
-                    url: `${envConfigObj().general.frontendHost}/#/externalCallback?token=${token}`,
-                };
-            }
-        } else {
-            throw new UnauthorizedException('Unauthorized.');
-        }
+        return this.externalAuth(req);
     }
+
 
     @Post('/signupExternal')
     async signupExternal(@Body() signupDto: SignupExternalDto) {
