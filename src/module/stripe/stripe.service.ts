@@ -167,6 +167,9 @@ export class StripeService {
             type: 'account_onboarding',
             return_url: envConfigObj().general.frontendHost + '/#/mentor/stripe/callback',
             refresh_url: envConfigObj().general.frontendHost + '/#/mentor/stripe/refresh',
+            collection_options: {
+                fields: "currently_due"
+            },
         });
 
         if (!accountLinkRes.url) {

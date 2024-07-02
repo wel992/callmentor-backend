@@ -15,6 +15,7 @@ import { Meeting } from '@/entity/meeting.entity';
 import { OrderStatus } from '@/entity/orderStatus.entity';
 import { ReportStatus } from '@/entity/reportStatus.entity';
 import { IcsModule } from '../ics/ics.module';
+import { SchedulerController } from './scheduler.controller';
 
 @Module({
     imports: [
@@ -36,6 +37,7 @@ import { IcsModule } from '../ics/ics.module';
         IcsModule,
     ],
     providers: [SchedulerService],
+    controllers: [SchedulerController],
     exports: [SchedulerService],
 })
 export class SchedulerModule {}
