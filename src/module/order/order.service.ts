@@ -85,6 +85,7 @@ export class OrderService {
         googleDriveFolderId: string,
         payment_session: string,
         price: number,
+        comment: string
     ) {
         const order = new Order();
         order.paymentSession = payment_session;
@@ -98,6 +99,7 @@ export class OrderService {
         order.menteeId = currentUser.menteeId;
         order.googleDriveFolderId = googleDriveFolderId;
         order.totalPrice = price;
+        order.comment = comment;
         return await this.orderRepo.save(order);
     }
 
