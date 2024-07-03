@@ -237,7 +237,7 @@ export class OrderController {
             const link = `${envConfigObj().general.frontendHost}/#/mentor/order-details/${order.id}`;
             var createdOrderNotificationContent = `<p>${user.firstName} ${user.lastName} has just placed an order with you! Please go to <a href="${link}" target="_blank">order</a> and confirm the order.</p><p>Mentee's comment: ${order.comment}</p>`;
             //Ignore the comment if there is no comment left by the mentee.
-            if(order.comment || order.comment == ""){
+            if( !order.comment || order.comment == ""){
                 createdOrderNotificationContent = `<p>${user.firstName} ${user.lastName} has just placed an order with you! Please go to <a href="${link}" target="_blank">order</a> and confirm the order.</p>`;
             }
             //Send notification from mentee to mentor via socket realtime messaging
