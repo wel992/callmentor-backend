@@ -153,6 +153,37 @@ export class SchedulerService {
     }
 
     //At 0 and 30 minutes past the hour
+    @Cron('0 */30 * * * *')
+    async scanAndCompleteMeeting() {
+        this.logger.log('Start executing 30 minutes scan and complete meeting job...');
+        const queryStartTime = new Date();
+        const queryEndTime = new Date();
+        queryStartTime.setMinutes(queryStartTime.getMinutes() - 5);
+        queryEndTime.setMinutes(queryEndTime.getMinutes() + 5);
+
+        const upcomingMeetingStatus = await this.meetingStatusRepo.findOne({
+            where: {
+                name: 'Upcoming',
+            },
+        });
+        const completedMeetingStatus = await this.meetingStatusRepo.findOne({
+            where: {
+                name: 'Completed',
+            },
+        });
+
+        const meetings = await this.meetingRepo.find({
+            where: { end: Between(queryStartTime, queryEndTime), meetingStatusId: upcomingMeetingStatus.id},
+        });
+        
+        meetings.forEach(meeting => {
+            meeting.meetingStatusId = completedMeetingStatus.id;
+        });
+        this.meetingRepo.save(meetings);
+        this.logger.log('Executed 30 minutes scan and complete meeting job.');
+    }
+
+    //At 0 and 30 minutes past the hour
     //Automatically reject meeting rescheduling request, if the original start time, or the new requested start time, is no more than 12 hours left.
     @Cron('0 */30 * * * *')
     async scanAndRejectMeetingReschedulingRequest() {

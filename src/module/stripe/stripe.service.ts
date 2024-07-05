@@ -62,7 +62,8 @@ export class StripeService {
      * Return the url link from Stripe for user on-boarding form.
      */
     public async createStripeConnectAccountIfNotExist(
-        currentUser: CurrentUserType
+        currentUser: CurrentUserType,
+        returnLink = true
     ): Promise<string> {
         const mentorRec = await this.mentorRepo.findOne({
             where: { userId: currentUser.id },
@@ -118,9 +119,35 @@ export class StripeService {
 
         //Next generate the onboard link for the user to setup proper infomation including
         //bank info.
-        const url = await this.refreshAccountLink(currentUser);
+        if (returnLink) {
+            return await this.refreshAccountLink(currentUser);
+        } else {
+            return await this.createAccountSession(mentorRec.stripeId);
+        }
+    }
 
-        return url;
+    private async createAccountSession(stripeId: string) {
+        const session = await this.stripe.accountSessions.create({
+            account: stripeId,
+            components: {
+                account_onboarding: {
+                    enabled: true,
+                    features: {
+                        external_account_collection: true,
+                    },
+                },
+                payouts_list: {
+                    enabled: true,
+                },
+                payments: {
+                    enabled: true,
+                },
+                balances: {
+                    enabled: true,
+                },
+            },
+        });
+        return session.client_secret;
     }
 
     public async getStripeUserAccount(currentUser: CurrentUserType) {
@@ -167,6 +194,9 @@ export class StripeService {
             type: 'account_onboarding',
             return_url: envConfigObj().general.frontendHost + '/#/mentor/stripe/callback',
             refresh_url: envConfigObj().general.frontendHost + '/#/mentor/stripe/refresh',
+            collection_options: {
+                fields: "currently_due"
+            },
         });
 
         if (!accountLinkRes.url) {
@@ -178,7 +208,7 @@ export class StripeService {
         return accountLinkRes.url;
     }
 
-    public async callbackAccountLink(currentUser: CurrentUserType):Promise<any> {
+    public async callbackAccountLink(currentUser: CurrentUserType): Promise<any> {
         //Stripe will issue a redirect back to this URL when the user completes the Connect Onboarding flow,
         //or clicks Save for later at any point in the flow.
         //It does not mean that all information has been collected,
@@ -214,29 +244,28 @@ export class StripeService {
             });
             await this.mentorRepo.save(mentorRec);
             return {
-                status: "ok",
-                reason: null
-            } 
-        }
-        else{
-            if (stripeAccount.requirements["errors"].length != 0){
+                status: 'ok',
+                reason: null,
+            };
+        } else {
+            if (stripeAccount.requirements['errors'].length != 0) {
                 return {
-                    status: "failed",
-                    reason: "error"
-                }
+                    status: 'failed',
+                    reason: 'error',
+                };
             }
 
-            if(stripeAccount.requirements["pending_verification"].length != 0){
+            if (stripeAccount.requirements['pending_verification'].length != 0) {
                 return {
-                    status: "failed",
-                    reason: "pending"
-                }
+                    status: 'failed',
+                    reason: 'pending',
+                };
             }
 
             return {
-                status: "failed",
-                reason: "unknown"
-            }
+                status: 'failed',
+                reason: 'unknown',
+            };
         }
     }
 
@@ -336,7 +365,7 @@ export class StripeService {
             expand: ['payment_intent.latest_charge'],
         });
         //Probably free session.
-        if(session.amount_total == 0){
+        if (session.amount_total == 0) {
             return;
         }
         const payment_intent = session.payment_intent as Stripe.PaymentIntent;
