@@ -83,8 +83,8 @@ export class SchedulerService {
         queryStartTime.setMinutes(queryStartTime.getMinutes() + 25);
         queryEndTime.setMinutes(queryEndTime.getMinutes() + 35);
         const meetings = await this.meetingRepo.find({
-            relations: { order: { mentor: { user: true }, mentee: { user: true } } },
-            where: { start: Between(queryStartTime, queryEndTime) },
+            relations: { order: { mentor: { user: true }, mentee: { user: true } }, meetingStatus: true },
+            where: { start: Between(queryStartTime, queryEndTime), meetingStatus: { name: 'Upcoming' } },
         });
         this.logger.log('Start executing 30 minutes meeting reminder job...');
         meetings.forEach(meeting => {
