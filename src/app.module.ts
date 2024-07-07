@@ -101,7 +101,7 @@ export class StartupService implements OnApplicationBootstrap {
         SearchModule,
         MentorModule,
         ScheduleModule.forRoot(),
-        SchedulerOnDemandModule,
+        // SchedulerOnDemandModule,
         //Start scheduler only on production mode.
         ...(envConfigObj().workingEnvironment == 'production' ? [SchedulerModule] : []),
     ],
