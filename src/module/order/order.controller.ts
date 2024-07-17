@@ -235,7 +235,7 @@ export class OrderController {
             const icsString = this.icsService.createEvents(events);
             //Send notification to mentor
             const link = `${envConfigObj().general.frontendHost}/#/mentor/order-details/${order.id}`;
-            var createdOrderNotificationContent = `<p>${user.firstName} ${user.lastName} has just placed an order with you! Please go to <a href="${link}" target="_blank">order</a> and confirm the order.</p><p>Comment from ${order.mentee.user.firstName}: <br> ${order.comment}</p>`;
+            var createdOrderNotificationContent = `<p>${user.firstName} ${user.lastName} has just placed an order with you! Please go to <a href="${link}" target="_blank">order</a> and confirm the order.</p><p style="white-space: pre-line">Comment from ${order.mentee.user.firstName}: <br> ${order.comment}</p>`;
             //Ignore the comment if there is no comment left by the mentee.
             if( !order.comment || order.comment == ""){
                 createdOrderNotificationContent = `<p>${user.firstName} ${user.lastName} has just placed an order with you! Please go to <a href="${link}" target="_blank">order</a> and confirm the order.</p>`;
