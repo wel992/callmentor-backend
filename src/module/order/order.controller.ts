@@ -893,6 +893,13 @@ export class OrderController {
 
         const meeting = await this.orderService.acceptRescheduledMeeting(meetingDetail);
 
+        const zoomMeeting = meeting.zoomMeeting;
+        const newMeetingInfo = this.orderService.generateZoomMeetingInfo(
+            meeting.order.service,
+            meeting.start
+        );
+        await this.zoomMeetingService.updateMeetingTime(zoomMeeting, newMeetingInfo);
+
         const orderDetail = await this.orderService.getOrderDetails(meeting.orderId);
         const order = orderDetail.order;
         const serviceType = order.service.serviceType.name;

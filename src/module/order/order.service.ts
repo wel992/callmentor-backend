@@ -132,6 +132,7 @@ export class OrderService {
     // }
 
     generateZoomMeetingInfo(service: Service, start: Date) {
+        console.log('Current Time Zone:', Intl.DateTimeFormat().resolvedOptions().timeZone)
         return {
             topic: service.serviceType.name,
             start_time: moment(start).format('YYYY-MM-DDTHH:mm:SS'),
@@ -198,8 +199,9 @@ export class OrderService {
         const meeting = await this.meetingRepo.findOne({
             where: { id: meetingId },
             relations: {
-                order: { mentee: { user: true }, mentor: { user: true } },
+                order: { mentee: { user: true }, mentor: { user: true }, service: {serviceType: true} },
                 meetingStatus: true,
+                zoomMeeting: true,
             },
         });
         return meeting;
