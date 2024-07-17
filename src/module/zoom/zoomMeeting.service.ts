@@ -37,18 +37,20 @@ export class ZoomMeetingService {
 
     async updateMeetingTime(zoomMeetingToUpdate: ZoomMeeting, newMeetingInfo) {
         const meetingId = zoomMeetingToUpdate.meetingNumber;
-    
-        const updateResponse = await this.zoomPatch(`/meetings/${meetingId}`, newMeetingInfo);
-    
+
+        const updateResponse = await this.zoomPatch(
+            `/meetings/${meetingId}`,
+            newMeetingInfo
+        );
+
         if (updateResponse.status !== 204) {
             throw new InternalServerErrorException('Unable to update zoom meeting time');
         }
-    
+
         await this.zoomMeetingRepo.save(zoomMeetingToUpdate);
-    
+
         return zoomMeetingToUpdate;
     }
-
 
     getSignature(meetingNumber, role) {
         const iat = Math.round(new Date().getTime() / 1000) - 30;
@@ -123,14 +125,14 @@ export class ZoomMeetingService {
 
     private async zoomPatch(endpoint, body) {
         const authResponse = await this.authZoom();
-    
+
         const access_token = authResponse.data.access_token;
-    
+
         const headers = {
             Authorization: `Bearer ${access_token}`,
             'Content-Type': 'application/json',
         };
-    
+
         return await axios
             .patch(`${this.api_base_url}${endpoint}`, body, { headers })
             .catch(e => {

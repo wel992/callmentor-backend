@@ -132,7 +132,6 @@ export class OrderService {
     // }
 
     generateZoomMeetingInfo(service: Service, start: Date) {
-        console.log('Current Time Zone:', Intl.DateTimeFormat().resolvedOptions().timeZone)
         return {
             topic: service.serviceType.name,
             start_time: moment(start).format('YYYY-MM-DDTHH:mm:SS'),
