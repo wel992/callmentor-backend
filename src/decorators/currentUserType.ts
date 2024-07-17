@@ -5,5 +5,6 @@ export interface CurrentUserType extends User {
     menteeId?: number;
     externalLogin?: string;
     mentorActive?: boolean;
+    payoutReady?: boolean;
     unReadMessages?: number;
 }

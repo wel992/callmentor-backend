@@ -45,6 +45,7 @@ export class Init1704916787638 implements MigrationInterface {
         await queryRunner.query(`insert into mentor_status (name) values ('Profiling')`);
         await queryRunner.query(`insert into mentor_status (name) values ('Reviewing')`);
         await queryRunner.query(`insert into mentor_status (name) values ('Training')`);
+        await queryRunner.query(`insert into mentor_status (name) values ('Adding Availability')`);
         await queryRunner.query(`insert into mentor_status (name) values ('Connecting Payout')`);
         await queryRunner.query(`insert into mentor_status (name) values ('Done')`);
         await queryRunner.query(`insert into work_permit_type (name) values ('Work Permit')`);

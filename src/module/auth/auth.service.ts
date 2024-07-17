@@ -373,6 +373,7 @@ export class AuthService {
                 mentorId: undefined,
                 externalLogin: undefined,
                 mentorActive: false,
+                payoutReady: false,
                 unReadMessages: 0,
                 toJSON() {
                     delete this.passwordHashed;
@@ -454,7 +455,10 @@ export class AuthService {
             mentorId: mentor?.id,
             menteeId: mentee?.id,
             externalLogin: externalLogin?.identityProvider,
-            mentorActive: mentor?.mentorStatus.name === 'Done',
+            mentorActive: ['Done', 'Connecting Payout'].includes(
+                mentor?.mentorStatus.name
+            ),
+            payoutReady: mentor?.mentorStatus.name === 'Done',
             unReadMessages: unreadNotifications,
         };
     }

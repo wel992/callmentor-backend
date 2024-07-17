@@ -52,6 +52,7 @@ export class ServiceService {
                 service = await this.serviceRepo.save({
                     serviceType,
                     mentorId: currentUser.mentorId,
+                    isAvailable: serviceType.name.startsWith('Free'),
                 });
                 services.push(service);
             }
