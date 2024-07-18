@@ -25,6 +25,7 @@ export const envConfigObj = (): Configurations => ({
             migrations: [__dirname + '/../migrations/**/*{.ts,.js}'],
             migrationsTableName: 'custom_migration_table',
             requestTimeout: 30000,
+            migrationsRun: true
         },
     ],
     jwt: {
