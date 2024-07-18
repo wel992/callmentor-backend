@@ -69,7 +69,7 @@ export class OrderController {
         // create payment session
         const payment_items = [
             {
-                product_name: `${service.serviceType.name} from ${service.mentor.user.firstName} ${service.mentor.user.lastName}`,
+                product_name: `Total`,
                 amount: parseInt((price * 100).toFixed(0)),
             },
         ];
