@@ -39,7 +39,7 @@ jobs:
         uses: azure/webapps-deploy@v2
         with:
           app-name: 'callmentor-innertest'
-          slot-name: 'Production'
+          slot-name: 'Staging'
           package: 'release.zip'
           publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE_305710CF24DC44518DE2853CC3B53E15 }}
           
