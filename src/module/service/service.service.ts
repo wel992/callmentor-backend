@@ -140,8 +140,9 @@ export class ServiceService {
             }
         })
         const newTimeSlots = [];
+        const nonRepeatedTimeSlot = startTimes.filter((c) => !repeatedSlots.map((a)=>a.start.getTime()).includes(c.getTime()));
         //Insert new timeslots if there are no repeated
-        startTimes.forEach(async startTime => {
+        nonRepeatedTimeSlot.forEach(async startTime => {
             if(!repeatedSlots.map((c)=>c.start).includes(startTime)){
                 const newTimeSlot = new Timeslot();
                 newTimeSlot.mentorId = mentorId;
