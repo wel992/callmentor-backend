@@ -25,18 +25,9 @@ export class ServiceController {
         return await this.serviceService.getServices(user);
     }
 
-    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
-    // @Post('addTimeRange')
-    async addTimeRange(@CurrentUser() user: CurrentUserType, @Body() body) {
+    async addTimeRange(user: CurrentUserType, body) {
         // console.log(body)
         const mentorId = user.mentorId;
-        const servicesMatch = await this.serviceService.isServicesMatch(
-            mentorId,
-            body.servicesAccepted
-        );
-        if (!servicesMatch) {
-            throw new BadRequestException('The services are invalid.');
-        }
 
         if (
             !this.serviceService.isValidTimeForTimeSlot(body.start) ||
@@ -53,25 +44,34 @@ export class ServiceController {
             startDateSet,
             body.servicesAccepted
         );
-      
     }
-  
-   // accept
+
+    // accept
     // times[]: {start, end} 1,3,5 {start 1, end 1} {start 3, end 3} {start 5, end5} -> addTimeRange
     //servicesAccepted
-    
+
     @Post('addTimeRange')
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
     async BatchCreate(@CurrentUser() user: CurrentUserType, @Body() body) {
-      const { times, servicesAccepted } = body;
-      const results = [];
-  
-      for (const time of times) {
-        const result = await this.addTimeRange(user, { start: time.start, end: time.end, servicesAccepted });
-        results.push(result);
-      }
-  
-      return results;
+        const { times, servicesAccepted } = body;
+        const servicesMatch = await this.serviceService.isServicesMatch(
+            user.mentorId,
+            servicesAccepted
+        );
+        if (!servicesMatch) {
+            throw new BadRequestException('The services are invalid.');
+        }
+        const results = [];
+        for (const time of times) {
+            const result = await this.addTimeRange(user, {
+                start: time.start,
+                end: time.end,
+                servicesAccepted,
+            });
+            results.push(result);
+        }
+
+        return results;
     }
 
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
