@@ -26,8 +26,9 @@ export class ServiceController {
     }
 
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
-    @Post('addTimeRange')
+    // @Post('addTimeRange')
     async addTimeRange(@CurrentUser() user: CurrentUserType, @Body() body) {
+        // console.log(body)
         const mentorId = user.mentorId;
         const servicesMatch = await this.serviceService.isServicesMatch(
             mentorId,
@@ -47,12 +48,30 @@ export class ServiceController {
         }
 
         const startDateSet = this.serviceService.getStartDateSet(body.start, body.end);
-
         return await this.serviceService.addTimeSlot(
             mentorId,
             startDateSet,
             body.servicesAccepted
         );
+      
+    }
+  
+   // accept
+    // times[]: {start, end} 1,3,5 {start 1, end 1} {start 3, end 3} {start 5, end5} -> addTimeRange
+    //servicesAccepted
+    
+    @Post('addTimeRange')
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
+    async BatchCreate(@CurrentUser() user: CurrentUserType, @Body() body) {
+      const { times, servicesAccepted } = body;
+      const results = [];
+  
+      for (const time of times) {
+        const result = await this.addTimeRange(user, { start: time.start, end: time.end, servicesAccepted });
+        results.push(result);
+      }
+  
+      return results;
     }
 
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
