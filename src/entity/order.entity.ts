@@ -115,4 +115,12 @@ export class Order {
 
     @Column({ default: null })
     completedAt?: Date;
+
+    
+    @Column({
+        type: 'varchar',
+        length: 5000,
+        nullable: true,
+    })
+    comment: string;
 }

@@ -113,7 +113,8 @@ export class OrderController {
             service,
             googleDriveFolderId,
             payment_session.id,
-            price
+            price,
+            orderRequest.comment
         );
 
         //Create the google doc containing mentee's comments
@@ -234,7 +235,11 @@ export class OrderController {
             const icsString = this.icsService.createEvents(events);
             //Send notification to mentor
             const link = `${envConfigObj().general.frontendHost}/#/mentor/order-details/${order.id}`;
-            const createdOrderNotificationContent = `${user.firstName} ${user.lastName} has just placed an order with you! Please go to <a href="${link}" target="_blank">order</a> and confirm the order.`;
+            var createdOrderNotificationContent = `<p>${user.firstName} ${user.lastName} has just placed an order with you! Please go to <a href="${link}" target="_blank">order</a> and confirm the order.</p><p style="white-space: pre-line">Comment from ${order.mentee.user.firstName}: <br> ${order.comment}</p>`;
+            //Ignore the comment if there is no comment left by the mentee.
+            if( !order.comment || order.comment == ""){
+                createdOrderNotificationContent = `<p>${user.firstName} ${user.lastName} has just placed an order with you! Please go to <a href="${link}" target="_blank">order</a> and confirm the order.</p>`;
+            }
             //Send notification from mentee to mentor via socket realtime messaging
             this.realtimeService.publishNotificationToUserViaSocket(
                 order.mentor.userId,
@@ -887,6 +892,13 @@ export class OrderController {
         }
 
         const meeting = await this.orderService.acceptRescheduledMeeting(meetingDetail);
+
+        const zoomMeeting = meeting.zoomMeeting;
+        const newMeetingInfo = this.orderService.generateZoomMeetingInfo(
+            meeting.order.service,
+            meeting.start
+        );
+        await this.zoomMeetingService.updateMeetingTime(zoomMeeting, newMeetingInfo);
 
         const orderDetail = await this.orderService.getOrderDetails(meeting.orderId);
         const order = orderDetail.order;

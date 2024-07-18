@@ -29,7 +29,9 @@ export class MentorController {
         if (
             !user.isSuperadmin &&
             (user.mentorId !== mentorId ||
-                !['Reviewing', 'Connecting Payout'].includes(statusName))
+                !['Reviewing', 'Connecting Payout', 'Adding Availability'].includes(
+                    statusName
+                ))
         ) {
             throw new ForbiddenException(
                 'You are not allowed to update this mentor to this status'

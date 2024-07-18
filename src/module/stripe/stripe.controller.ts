@@ -16,19 +16,13 @@ export class StripeController {
         const finishedOnboarding =
             await this.stripeService.callbackAccountLink(currentUser);
         let retryCounter = 0;
-        let onboardingRefreshUrl = '';
+        // let onboardingRefreshUrl = '';
         if (finishedOnboarding.status == 'ok') {
             return {
                 url: `${envConfigObj().general.frontendHost}/#/mentor/review`,
             };
         } else {
             switch (finishedOnboarding.reason) {
-                case 'error':
-                    onboardingRefreshUrl = (await this.AccountLinkRefresh(currentUser))
-                        .url;
-                    return {
-                        url: onboardingRefreshUrl,
-                    };
                 case 'pending':
                     //Retry 6 times with 10 seconds interval if is under pending
                     while (retryCounter < 6) {
@@ -46,11 +40,14 @@ export class StripeController {
                             }
                             //If something else happens, return onboarding link.
                             else {
-                                const onboardingRefreshUrl = (
-                                    await this.AccountLinkRefresh(currentUser)
-                                ).url;
+                                // const onboardingRefreshUrl = (
+                                //     await this.AccountLinkRefresh(currentUser)
+                                // ).url;
+                                // return {
+                                //     url: onboardingRefreshUrl,
+                                // };
                                 return {
-                                    url: onboardingRefreshUrl,
+                                    url: `${envConfigObj().general.frontendHost}/#/mentor/review`,
                                 };
                             }
                         }
@@ -58,17 +55,23 @@ export class StripeController {
                         await this.sleep(10000);
                     }
                     // if still pending in 60 seconds, return onboarding link.
-                    onboardingRefreshUrl = (await this.AccountLinkRefresh(currentUser))
-                        .url;
+                    // onboardingRefreshUrl = (await this.AccountLinkRefresh(currentUser))
+                    //     .url;
+                    // return {
+                    //     url: onboardingRefreshUrl,
+                    // };
                     return {
-                        url: onboardingRefreshUrl,
+                        url: `${envConfigObj().general.frontendHost}/#/mentor/review`,
                     };
                 default:
                     // Otherwise, return onboarding link.
-                    onboardingRefreshUrl = (await this.AccountLinkRefresh(currentUser))
-                        .url;
+                    // onboardingRefreshUrl = (await this.AccountLinkRefresh(currentUser))
+                    //     .url;
+                    // return {
+                    //     url: onboardingRefreshUrl,
+                    // };
                     return {
-                        url: onboardingRefreshUrl,
+                        url: `${envConfigObj().general.frontendHost}/#/mentor/review`,
                     };
             }
         }
@@ -89,6 +92,17 @@ export class StripeController {
         //with the same parameters, and redirect the user back into the Connect Onboarding flow to create a seamless experience.
         return {
             url: await this.stripeService.createStripeConnectAccountIfNotExist(user),
+        };
+    }
+
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
+    @Get('/accountSession')
+    async getAccountSession(@CurrentUser() user: CurrentUserType) {
+        return {
+            clientSecret: await this.stripeService.createStripeConnectAccountIfNotExist(
+                user,
+                false
+            ),
         };
     }
 

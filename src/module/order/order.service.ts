@@ -85,6 +85,7 @@ export class OrderService {
         googleDriveFolderId: string,
         payment_session: string,
         price: number,
+        comment: string
     ) {
         const order = new Order();
         order.paymentSession = payment_session;
@@ -98,6 +99,7 @@ export class OrderService {
         order.menteeId = currentUser.menteeId;
         order.googleDriveFolderId = googleDriveFolderId;
         order.totalPrice = price;
+        order.comment = comment;
         return await this.orderRepo.save(order);
     }
 
@@ -196,8 +198,9 @@ export class OrderService {
         const meeting = await this.meetingRepo.findOne({
             where: { id: meetingId },
             relations: {
-                order: { mentee: { user: true }, mentor: { user: true } },
+                order: { mentee: { user: true }, mentor: { user: true }, service: {serviceType: true} },
                 meetingStatus: true,
+                zoomMeeting: true,
             },
         });
         return meeting;

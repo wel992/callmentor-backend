@@ -22,6 +22,7 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { SchedulerModule } from './module/scheduler/scheduler.module';
 import { SearchModule } from './module/search/search.module';
 import { MentorModule } from './module/mentor/mentor.module';
+import { SchedulerOnDemandModule } from './module/schedulerOnDemand/schedulerOnDemand.module';
 
 @Injectable()
 export class StartupService implements OnApplicationBootstrap {
@@ -100,7 +101,7 @@ export class StartupService implements OnApplicationBootstrap {
         SearchModule,
         MentorModule,
         ScheduleModule.forRoot(),
-
+        // SchedulerOnDemandModule,
         //Start scheduler only on production mode.
         ...(envConfigObj().workingEnvironment == 'production' ? [SchedulerModule] : []),
     ],

@@ -52,6 +52,7 @@ export class ServiceService {
                 service = await this.serviceRepo.save({
                     serviceType,
                     mentorId: currentUser.mentorId,
+                    isAvailable: serviceType.name.startsWith('Free'),
                 });
                 services.push(service);
             }
@@ -128,32 +129,33 @@ export class ServiceService {
     }
 
     async addTimeSlot(mentorId: number, startTimes: Date[], services: Service[]) {
-        // const services = await this.serviceRepo.find({
-        //     where :{
-        //         mentorId: mentorId,
-        //         serviceTypeId: In(serviceTypeIds)
-        //     }
-        // });
+        //Get repeated slots
+        var repeatedSlots = await this.timeslotRepo.find({
+            where:{
+                start: In(startTimes),
+                mentorId: mentorId
+            },
+            relations:{
+                servicesAccepted: true
+            }
+        })
         const newTimeSlots = [];
+        //Insert new timeslots if there are no repeated
         startTimes.forEach(async startTime => {
-            const newTimeSlot = new Timeslot();
-            newTimeSlot.mentorId = mentorId;
-            newTimeSlot.start = startTime;
-            newTimeSlot.servicesAccepted = services;
-            newTimeSlots.push(newTimeSlot);
+            if(!repeatedSlots.map((c)=>c.start).includes(startTime)){
+                const newTimeSlot = new Timeslot();
+                newTimeSlot.mentorId = mentorId;
+                newTimeSlot.start = startTime;
+                newTimeSlot.servicesAccepted = services;
+                newTimeSlots.push(newTimeSlot);
+            }     
         });
         await this.timeslotRepo.save(newTimeSlots);
-
-        //Check if there is no other time slots allowing resume rewrite
-        // const warning = checkOddNumberOfResumeTimeslots();
-        // switch(warning){
-        //     case 0:
-        //         return { isSuccess: true };
-        //     case 1:
-        //         const warningMsg = "There is only "
-        //         return { isSuccess: true };
-        // }
-
+        //Update existing timeslot with unioned services.
+        repeatedSlots.forEach(slot => {
+            slot.servicesAccepted = [...new Set([...slot.servicesAccepted, ...services])]
+        });
+        await this.timeslotRepo.save(repeatedSlots);
         return { isSuccess: true };
     }
 
