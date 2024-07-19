@@ -17,7 +17,8 @@ export class fillData1712960640936 implements MigrationInterface {
         var query = "insert into expertise (name) values "
         var counter = 0;
         for await (const line of rl) {
-            query = query + "('" + line + "'),"
+            var lineWithDoubleQuote = line.replace(/'/g, "''");
+            query = query + "('" + lineWithDoubleQuote + "'),"
             counter = counter + 1;
             //SQL Server only allow to insert up to 1000 row at one query. 
             if(counter >= 1000){
@@ -40,7 +41,8 @@ export class fillData1712960640936 implements MigrationInterface {
         var query = "insert into company (name) values "
         var counter = 0;
         for await (const line of rl) {
-            query = query + "('" + line + "'),"
+            var lineWithDoubleQuote = line.replace(/'/g, "''");
+            query = query + "('" + lineWithDoubleQuote + "'),"
             counter = counter + 1;
             if(counter >= 1000){
                 counter = 0;
@@ -60,7 +62,8 @@ export class fillData1712960640936 implements MigrationInterface {
         var query = "insert into field (name) values "
         var counter = 0;
         for await (const line of rl) {
-            query = query + "('" + line + "'),"
+            var lineWithDoubleQuote = line.replace(/'/g, "''");
+            query = query + "('" + lineWithDoubleQuote + "'),"
             counter = counter + 1;
             if(counter >= 1000){
                 counter = 0;
@@ -80,7 +83,8 @@ export class fillData1712960640936 implements MigrationInterface {
         var query = "insert into job_title (name) values "
         var counter = 0;
         for await (const line of rl) {
-            query = query + "('" + line + "'),"
+            var lineWithDoubleQuote = line.replace(/'/g, "''");
+            query = query + "('" + lineWithDoubleQuote + "'),"
             counter = counter + 1;
             if(counter >= 1000){
                 counter = 0;
@@ -100,7 +104,8 @@ export class fillData1712960640936 implements MigrationInterface {
         var query = "insert into language (name) values "
         var counter = 0;
         for await (const line of rl) {
-            query = query + "('" + line + "'),"
+            var lineWithDoubleQuote = line.replace(/'/g, "''");
+            query = query + "('" + lineWithDoubleQuote + "'),"
             counter = counter + 1;
             if(counter >= 1000){
                 counter = 0;
@@ -120,7 +125,8 @@ export class fillData1712960640936 implements MigrationInterface {
         var query = "insert into location (city) values "
         var counter = 0;
         for await (const line of rl) {
-            query = query + "('" + line + "'),"
+            var lineWithDoubleQuote = line.replace(/'/g, "''");
+            query = query + "('" + lineWithDoubleQuote + "'),"
             counter = counter + 1;
             if(counter >= 1000){
                 counter = 0;
@@ -140,7 +146,8 @@ export class fillData1712960640936 implements MigrationInterface {
         var query = "insert into major (name) values "
         var counter = 0;
         for await (const line of rl) {
-            query = query + "('" + line + "'),"
+            var lineWithDoubleQuote = line.replace(/'/g, "''");
+            query = query + "('" + lineWithDoubleQuote + "'),"
             counter = counter + 1;
             if(counter >= 1000){
                 counter = 0;
@@ -162,7 +169,9 @@ export class fillData1712960640936 implements MigrationInterface {
             if(schoolJsonArrayResult[line].alpha_two_code != "CA"){
                 continue;
             }
-            query = query + "('" + schoolJsonArrayResult[line].name + "', '" + schoolJsonArrayResult[line].domains[0] + "'),"
+            var nameWithDoubleQuote = schoolJsonArrayResult[line].name.replace(/'/g, "''");
+            var domainWithDoubleQuote = schoolJsonArrayResult[line].domains[0].replace(/'/g, "''");
+            query = query + "('" + nameWithDoubleQuote + "', '" + domainWithDoubleQuote + "'),"
             counter = counter + 1;
             if(counter >= 1000){
                 counter = 0;
