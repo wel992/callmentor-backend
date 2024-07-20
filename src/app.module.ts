@@ -88,7 +88,7 @@ export class StartupService implements OnApplicationBootstrap {
         }),
         ServeStaticModule.forRoot({
             serveRoot: '/.well-known',
-            rootPath: join(__dirname, '..', '.well-known'),
+            rootPath: join(__dirname, '..', 'well-known'),
             serveStaticOptions: {
                 dotfiles: 'ignore',
             },
