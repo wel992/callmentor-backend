@@ -86,6 +86,13 @@ export class StartupService implements OnApplicationBootstrap {
                 dotfiles: 'ignore',
             },
         }),
+        ServeStaticModule.forRoot({
+            serveRoot: '/.well-known',
+            rootPath: join(__dirname, '..', '.well-known'),
+            serveStaticOptions: {
+                dotfiles: 'ignore',
+            },
+        }),
         // ServeStaticModule.forRoot({
         //     serveRoot: '/uploads',
         //     rootPath: join(__dirname, '..', 'uploads'),

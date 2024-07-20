@@ -12,6 +12,7 @@ import {
     Put,
     ConflictException,
     ForbiddenException,
+    InternalServerErrorException,
 } from '@nestjs/common';
 import { OrderService } from './order.service';
 import { CurrentUser } from '@/decorators/currentUser.decorator';
@@ -55,110 +56,115 @@ export class OrderController {
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
     @Post('/')
     async createOrder(@Body() orderRequest: any, @CurrentUser() user: CurrentUserType) {
-        const { service, mentor, meetings, resumeEntityId } =
-            await this.orderService.generateOrderRequest(orderRequest);
-        const resume =
-            resumeEntityId > 0
-                ? await this.fileService.getAzureFileById(resumeEntityId)
-                : null;
-        const price = await this.orderService.getServicePrice(
-            service,
-            resume?.fileEntity
-        );
-
-        // create payment session
-        const payment_items = [
-            {
-                product_name: `Total`,
-                amount: parseInt((price * 100).toFixed(0)),
-            },
-        ];
-        const payment_session = await this.stripeService.createSession(payment_items);
-
-        // create google drive folder
-        const mentorName = `${service.mentor.user.firstName}_${service.mentor.user.lastName}`;
-        const folderName = `${service.serviceType.name}-${mentorName}`;
-        const folder = await this.googleDriveService.createFolder(folderName);
-        // create a trash bin folder
-        const trashBinFolder = await this.googleDriveService.createFolder(
-            'bin',
-            folder.data.id
-        );
-        const googleDriveFolderId = folder.data.id;
-
-        // upload resume
-        if (resumeEntityId > 0) {
-            const resumeGdFile = await this.googleDriveService.uploadSingleFile(
-                resume.fileEntity.name,
-                resume.stream,
-                resume.fileEntity.type,
-                googleDriveFolderId
-            );
-        }
-
-        // upload files
-        for (const fileEntity of service.files) {
-            const file = await this.fileService.getAzureFileReadStream(fileEntity);
-            const gdFile = await this.googleDriveService.uploadSingleFile(
-                fileEntity.name,
-                file,
-                fileEntity.type,
-                googleDriveFolderId
-            );
-        }
-
-        // create order
-        const order = await this.orderService.createOrder(
-            user,
-            service,
-            googleDriveFolderId,
-            payment_session.id,
-            price,
-            orderRequest.comment
-        );
-
-        //Create the google doc containing mentee's comments
-        await this.googleWPSService.createCommentDoc(
-            googleDriveFolderId,
-            orderRequest.comment
-        );
-
-        // create meeting(s)
-        for (const m of meetings) {
-            const zoomMeetingInfo = this.orderService.generateZoomMeetingInfo(
+        try {
+            const { service, mentor, meetings, resumeEntityId } =
+                await this.orderService.generateOrderRequest(orderRequest);
+            const resume =
+                resumeEntityId > 0
+                    ? await this.fileService.getAzureFileById(resumeEntityId)
+                    : null;
+            const price = await this.orderService.getServicePrice(
                 service,
-                m.start
-            );
-            const zoomMeeting =
-                await this.zoomMeetingService.createMeeting(zoomMeetingInfo);
-            const meeting = await this.orderService.createMeeting(
-                order,
-                mentor.id,
-                zoomMeeting,
-                m.start,
-                m.end
+                resume?.fileEntity
             );
 
-            //NOT IN USE
-            //Create a scheduled reminder to notify mentor && mentee half hour before the meeting.
-            //THE NOTIFICATION CONTENT NEED TO BE UPDATED LATER!!!!
-            // const halfHourBeforeMeetingReminderContent = "There is a meeting comming in 30 minutes!"
-            // const halfHourReminderJob = this.schedulerService.createHalfHourNotificationJobToBoth(
-            //     new Date(m.start),
-            //     service.mentor.userId,
-            //     service.mentor.user.email,
-            //     user.id,
-            //     user.email,
-            //     halfHourBeforeMeetingReminderContent
-            //     );
-            // this.schedulerRegistry.addCronJob('MeetingReminder_' + zoomMeeting.id, halfHourReminderJob);
-            // halfHourReminderJob.start();
+            // create payment session
+            const payment_items = [
+                {
+                    product_name: `Total`,
+                    amount: parseInt((price * 100).toFixed(0)),
+                },
+            ];
+            const payment_session = await this.stripeService.createSession(payment_items);
+
+            // create google drive folder
+            const mentorName = `${service.mentor.user.firstName}_${service.mentor.user.lastName}`;
+            const folderName = `${service.serviceType.name}-${mentorName}`;
+            const folder = await this.googleDriveService.createFolder(folderName);
+            // create a trash bin folder
+            const trashBinFolder = await this.googleDriveService.createFolder(
+                'bin',
+                folder.data.id
+            );
+            const googleDriveFolderId = folder.data.id;
+
+            // upload resume
+            if (resumeEntityId > 0) {
+                const resumeGdFile = await this.googleDriveService.uploadSingleFile(
+                    resume.fileEntity.name,
+                    resume.stream,
+                    resume.fileEntity.type,
+                    googleDriveFolderId
+                );
+            }
+
+            // upload files
+            for (const fileEntity of service.files) {
+                const file = await this.fileService.getAzureFileReadStream(fileEntity);
+                const gdFile = await this.googleDriveService.uploadSingleFile(
+                    fileEntity.name,
+                    file,
+                    fileEntity.type,
+                    googleDriveFolderId
+                );
+            }
+
+            // create order
+            const order = await this.orderService.createOrder(
+                user,
+                service,
+                googleDriveFolderId,
+                payment_session.id,
+                price,
+                orderRequest.comment
+            );
+
+            //Create the google doc containing mentee's comments
+            await this.googleWPSService.createCommentDoc(
+                googleDriveFolderId,
+                orderRequest.comment
+            );
+
+            // create meeting(s)
+            for (const m of meetings) {
+                const zoomMeetingInfo = this.orderService.generateZoomMeetingInfo(
+                    service,
+                    m.start
+                );
+                const zoomMeeting =
+                    await this.zoomMeetingService.createMeeting(zoomMeetingInfo);
+                const meeting = await this.orderService.createMeeting(
+                    order,
+                    mentor.id,
+                    zoomMeeting,
+                    m.start,
+                    m.end
+                );
+
+                //NOT IN USE
+                //Create a scheduled reminder to notify mentor && mentee half hour before the meeting.
+                //THE NOTIFICATION CONTENT NEED TO BE UPDATED LATER!!!!
+                // const halfHourBeforeMeetingReminderContent = "There is a meeting comming in 30 minutes!"
+                // const halfHourReminderJob = this.schedulerService.createHalfHourNotificationJobToBoth(
+                //     new Date(m.start),
+                //     service.mentor.userId,
+                //     service.mentor.user.email,
+                //     user.id,
+                //     user.email,
+                //     halfHourBeforeMeetingReminderContent
+                //     );
+                // this.schedulerRegistry.addCronJob('MeetingReminder_' + zoomMeeting.id, halfHourReminderJob);
+                // halfHourReminderJob.start();
+            }
+
+            return {
+                payment_session_id: payment_session.id,
+                createdAt: order.createdAt,
+            };
+        } catch (error) {
+            console.error(error);
+            throw new InternalServerErrorException(error.message);
         }
-
-        return {
-            payment_session_id: payment_session.id,
-            createdAt: order.createdAt,
-        };
     }
 
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
@@ -235,9 +241,9 @@ export class OrderController {
             const icsString = this.icsService.createEvents(events);
             //Send notification to mentor
             const link = `${envConfigObj().general.frontendHost}/#/mentor/order-details/${order.id}`;
-            var createdOrderNotificationContent = `<p>${user.firstName} ${user.lastName} has just placed an order with you! Please go to <a href="${link}" target="_blank">order</a> and confirm the order.</p><p style="white-space: pre-line">Comment from ${order.mentee.user.firstName}: <br> ${order.comment}</p>`;
+            let createdOrderNotificationContent = `<p>${user.firstName} ${user.lastName} has just placed an order with you! Please go to <a href="${link}" target="_blank">order</a> and confirm the order.</p><p style="white-space: pre-line">Comment from ${order.mentee.user.firstName}: <br> ${order.comment}</p>`;
             //Ignore the comment if there is no comment left by the mentee.
-            if( !order.comment || order.comment == ""){
+            if (!order.comment || order.comment == '') {
                 createdOrderNotificationContent = `<p>${user.firstName} ${user.lastName} has just placed an order with you! Please go to <a href="${link}" target="_blank">order</a> and confirm the order.</p>`;
             }
             //Send notification from mentee to mentor via socket realtime messaging
