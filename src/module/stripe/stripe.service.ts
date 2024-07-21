@@ -33,7 +33,7 @@ export class StripeService {
                     product_data: {
                         name: i.product_name,
                     },
-                    unit_amount: Math.round(i.amount * 1.045),
+                    unit_amount: i.amount,
                 },
                 quantity: 1,
             })),

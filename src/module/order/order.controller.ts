@@ -67,12 +67,17 @@ export class OrderController {
                 service,
                 resume?.fileEntity
             );
+            const stripeFee = this.orderService.getStripeFee(price);
 
             // create payment session
             const payment_items = [
                 {
-                    product_name: `Total`,
+                    product_name: `${service.serviceType.name} from ${service.mentor.user.firstName} ${service.mentor.user.lastName}`,
                     amount: parseInt((price * 100).toFixed(0)),
+                },
+                {
+                    product_name: 'Stripe Fee',
+                    amount: parseInt((stripeFee * 100).toFixed(0)),
                 },
             ];
             const payment_session = await this.stripeService.createSession(payment_items);

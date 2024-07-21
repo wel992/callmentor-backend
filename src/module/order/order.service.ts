@@ -39,6 +39,8 @@ export class OrderService {
         private readonly serviceService: ServiceService,
     ) {}
 
+    stripeFeePercentage = 0.045;
+
     async generateCart(body: { from: string; cart: number[] }): Promise<CartItemDto[]> {
         const { from, cart } = body;
         const allServices = await this.serviceRepo.find({
@@ -235,7 +237,7 @@ export class OrderService {
         return await this.orderRepo.save(order);
     }
 
-    async getServicePrice(service: Service, file: File) {
+    getServicePrice(service: Service, file: File) {
         let price = 0;
         switch (service.serviceType.name.toLowerCase()) {
             case 'resume review':
@@ -246,6 +248,10 @@ export class OrderService {
                 break;
         }
         return parseFloat(price.toFixed(2));
+    }
+
+    getStripeFee(price: number) {
+        return parseFloat((price * this.stripeFeePercentage).toFixed(2));
     }
 
     async generateOrderRequest(orderRequest: OrderRequest) {
