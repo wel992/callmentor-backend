@@ -53,6 +53,9 @@ export class ServiceService {
                     serviceType,
                     mentorId: currentUser.mentorId,
                     isAvailable: serviceType.name.startsWith('Free'),
+                    description: serviceType.name.startsWith('Free')
+                        ? 'Come and book a free session with me for career and networking!'
+                        : null,
                 });
                 services.push(service);
             }
@@ -130,31 +133,33 @@ export class ServiceService {
 
     async addTimeSlot(mentorId: number, startTimes: Date[], services: Service[]) {
         //Get repeated slots
-        var repeatedSlots = await this.timeslotRepo.find({
-            where:{
+        const repeatedSlots = await this.timeslotRepo.find({
+            where: {
                 start: In(startTimes),
-                mentorId: mentorId
+                mentorId: mentorId,
             },
-            relations:{
-                servicesAccepted: true
-            }
-        })
+            relations: {
+                servicesAccepted: true,
+            },
+        });
         const newTimeSlots = [];
-        const nonRepeatedTimeSlot = startTimes.filter((c) => !repeatedSlots.map((a)=>a.start.getTime()).includes(c.getTime()));
+        const nonRepeatedTimeSlot = startTimes.filter(
+            c => !repeatedSlots.map(a => a.start.getTime()).includes(c.getTime())
+        );
         //Insert new timeslots if there are no repeated
         nonRepeatedTimeSlot.forEach(async startTime => {
-            if(!repeatedSlots.map((c)=>c.start).includes(startTime)){
+            if (!repeatedSlots.map(c => c.start).includes(startTime)) {
                 const newTimeSlot = new Timeslot();
                 newTimeSlot.mentorId = mentorId;
                 newTimeSlot.start = startTime;
                 newTimeSlot.servicesAccepted = services;
                 newTimeSlots.push(newTimeSlot);
-            }     
+            }
         });
         await this.timeslotRepo.save(newTimeSlots);
         //Update existing timeslot with unioned services.
         repeatedSlots.forEach(slot => {
-            slot.servicesAccepted = [...new Set([...slot.servicesAccepted, ...services])]
+            slot.servicesAccepted = [...new Set([...slot.servicesAccepted, ...services])];
         });
         await this.timeslotRepo.save(repeatedSlots);
         return { isSuccess: true };
@@ -256,11 +261,14 @@ export class ServiceService {
 
     /**
      * Get all available services of a given mentor, if the service is both turned on by the mentor, and has at least one set of timeslots for all meetings from two days later to future.
-     * @param mentorId 
+     * @param mentorId
      * @param filesIncluded whether to join and include files entity to the service entity.
-     * @returns 
+     * @returns
      */
-    async getAvailableServices(mentorId: number, filesIncluded:boolean = false): Promise<Service[]> {
+    async getAvailableServices(
+        mentorId: number,
+        filesIncluded: boolean = false
+    ): Promise<Service[]> {
         //This can be store into the memory cache as it almost never change.
         const serviceTypes = await this.serviceTypeRepo.find();
         const serviceTypesMap = new Map();
@@ -290,9 +298,9 @@ export class ServiceService {
                 isAvailable: true,
                 mentorId: mentorId,
             },
-            relations:{
+            relations: {
                 files: filesIncluded,
-            }
+            },
         });
 
         const availableServices = [];
