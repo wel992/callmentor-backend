@@ -96,7 +96,7 @@ export class StripeService {
                 business_profile: {
                     url: 'https://call-mentor.com',
                     product_description:
-                        'Provide educational services such as resume review/rewrite, mock interview, etc.',
+                        'Provide educational services such as resume review/rewrite, mock interview, etc. through Callmentor. ',
                     mcc: '8299',
                 },
                 settings: {
