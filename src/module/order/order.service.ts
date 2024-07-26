@@ -404,12 +404,12 @@ export class OrderService {
         );
         meeting = await this.meetingRepo.save(meeting);
 
-        meeting.order.orderStatus = await this.orderStatusRepo.findOne({
-            where: {
-                name: 'Pending Approval',
-            },
-        });
-        await this.orderRepo.save(meeting.order);
+        // meeting.order.orderStatus = await this.orderStatusRepo.findOne({
+        //     where: {
+        //         name: 'Pending Approval',
+        //     },
+        // });
+        // await this.orderRepo.save(meeting.order);
         //await this.timeslotSplit(newTimeslot, meeting.start, meeting.end);
 
         return meeting;
@@ -432,12 +432,12 @@ export class OrderService {
         meeting.end = meeting.rescheduledEnd;
         meeting = await this.meetingRepo.save(meeting);
 
-        meeting.order.orderStatus = await this.orderStatusRepo.findOne({
-            where: {
-                name: 'Upcoming',
-            },
-        });
-        await this.orderRepo.save(meeting.order);
+        // meeting.order.orderStatus = await this.orderStatusRepo.findOne({
+        //     where: {
+        //         name: 'Upcoming',
+        //     },
+        // });
+        // await this.orderRepo.save(meeting.order);
         return meeting;
     }
 
@@ -457,12 +457,12 @@ export class OrderService {
         meeting.rescheduledEnd = null;
         meeting = await this.meetingRepo.save(meeting);
 
-        meeting.order.orderStatus = await this.orderStatusRepo.findOne({
-            where: {
-                name: 'Upcoming',
-            },
-        });
-        await this.orderRepo.save(meeting.order);
+        // meeting.order.orderStatus = await this.orderStatusRepo.findOne({
+        //     where: {
+        //         name: 'Upcoming',
+        //     },
+        // });
+        // await this.orderRepo.save(meeting.order);
         return meeting;
     }
 
