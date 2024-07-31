@@ -70,7 +70,7 @@ export class SchedulerService {
     //     return job;
     // }
     @Cron('0 * * * * *')
-    async reportScheduler(){
+    async reportScheduler() {
         this.logger.log('Scheduler is running...');
     }
 
@@ -83,8 +83,14 @@ export class SchedulerService {
         queryStartTime.setMinutes(queryStartTime.getMinutes() + 25);
         queryEndTime.setMinutes(queryEndTime.getMinutes() + 35);
         const meetings = await this.meetingRepo.find({
-            relations: { order: { mentor: { user: true }, mentee: { user: true } }, meetingStatus: true },
-            where: { start: Between(queryStartTime, queryEndTime), meetingStatus: { name: 'Upcoming' } },
+            relations: {
+                order: { mentor: { user: true }, mentee: { user: true } },
+                meetingStatus: true,
+            },
+            where: {
+                start: Between(queryStartTime, queryEndTime),
+                meetingStatus: { name: 'Upcoming' },
+            },
         });
         this.logger.log('Start executing 30 minutes meeting reminder job...');
         meetings.forEach(meeting => {
@@ -173,9 +179,12 @@ export class SchedulerService {
         });
 
         const meetings = await this.meetingRepo.find({
-            where: { end: Between(queryStartTime, queryEndTime), meetingStatusId: upcomingMeetingStatus.id},
+            where: {
+                end: Between(queryStartTime, queryEndTime),
+                meetingStatusId: upcomingMeetingStatus.id,
+            },
         });
-        
+
         meetings.forEach(meeting => {
             meeting.meetingStatusId = completedMeetingStatus.id;
         });

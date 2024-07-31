@@ -54,6 +54,9 @@ export class Report {
     })
     reportStatusId: number;
 
+    @Column('decimal', { precision: 10, scale: 2, default: () => '0' })
+    refundedPrice: number;
+
     @CreateDateColumn({
         default: () => 'getdate()',
     })

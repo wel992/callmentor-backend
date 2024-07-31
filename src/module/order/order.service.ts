@@ -1,23 +1,23 @@
-import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { Mentor } from '@/entity/mentor.entity';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository, MoreThanOrEqual, Between } from 'typeorm';
+import { In, Repository, Between } from 'typeorm';
 import Timeslot from '@/entity/timeslot.entity';
 import { Service } from '@/entity/service.entity';
 import { CartItemDto, OrderRequest } from './dto/cart.dto';
 import { CurrentUserType } from '@/decorators/currentUserType';
 import { Order } from '@/entity/order.entity';
 import { Meeting } from '@/entity/meeting.entity';
-import { calendar_v3 } from '@googleapis/calendar';
 import * as moment from 'moment';
 import { MeetingStatus } from '@/entity/meetingStatus.entity';
 import { ZoomMeeting } from '@/entity/zoomMeeting.entity';
 import { OrderStatus } from '@/entity/orderStatus.entity';
 import { File } from '@/entity/file.entity';
-import { promises } from 'dns';
-import { start } from 'repl';
-import { elementAt } from 'rxjs';
 import { ServiceService } from '../service/service.service';
+import { ReportDto } from './dto/report.dto';
+import { Report } from '@/entity/report.entity';
+import { ReportStatus } from '@/entity/reportStatus.entity';
+import { MailerService } from '@nestjs-modules/mailer';
 
 @Injectable()
 export class OrderService {
@@ -36,7 +36,13 @@ export class OrderService {
         private readonly meetingStatusRepo: Repository<MeetingStatus>,
         @InjectRepository(OrderStatus)
         private readonly orderStatusRepo: Repository<OrderStatus>,
+        @InjectRepository(Report)
+        private readonly reportRepo: Repository<Report>,
+        @InjectRepository(ReportStatus)
+        private readonly reportStatusRepo: Repository<ReportStatus>,
         private readonly serviceService: ServiceService,
+        @Inject(MailerService)
+        private readonly mailerService: MailerService
     ) {}
 
     stripeFeePercentage = 0.045;
@@ -68,17 +74,22 @@ export class OrderService {
         const resultPromise = mentors.map(async mentor => {
             const wantedServices = allServices.filter(s => s.mentorId === mentor.id);
             //Added: Check whether there is available timeslots for the service.
-            const availableServices = await this.serviceService.getAvailableServices(mentor.id, true);
-            const availableServicesIds = availableServices.map((c) => c.id);
-            const canDoService = wantedServices.filter((c) => availableServicesIds.includes(c.id))
+            const availableServices = await this.serviceService.getAvailableServices(
+                mentor.id,
+                true
+            );
+            const availableServicesIds = availableServices.map(c => c.id);
+            const canDoService = wantedServices.filter(c =>
+                availableServicesIds.includes(c.id)
+            );
             return {
-                "mentor": mentor,
-                "services": canDoService,
+                mentor: mentor,
+                services: canDoService,
             } as CartItemDto;
         });
         const result = await Promise.all(resultPromise);
         //Do not return this mentor if the mentor has no service available in the cart.
-        return result.filter((c) => c.services.length > 0)
+        return result.filter(c => c.services.length > 0);
     }
 
     async createOrder(
@@ -174,7 +185,7 @@ export class OrderService {
                 mentor: { user: true },
                 orderStatus: true,
                 meeting: { meetingStatus: true },
-                service: {serviceType:true}
+                service: { serviceType: true },
             },
         });
         // if (order.userId !== currentUser.id) {
@@ -200,7 +211,11 @@ export class OrderService {
         const meeting = await this.meetingRepo.findOne({
             where: { id: meetingId },
             relations: {
-                order: { mentee: { user: true }, mentor: { user: true }, service: {serviceType: true} },
+                order: {
+                    mentee: { user: true },
+                    mentor: { user: true },
+                    service: { serviceType: true },
+                },
                 meetingStatus: true,
                 zoomMeeting: true,
             },
@@ -216,10 +231,10 @@ export class OrderService {
             where: { paymentSession: paymentSessionId },
             relations: {
                 orderStatus: true,
-                mentor: { user: true},
-                mentee: { user: true},
+                mentor: { user: true },
+                mentee: { user: true },
                 meeting: true,
-                service: {serviceType: true}
+                service: { serviceType: true },
             },
         });
         // if (order.userId !== currentUser.id) {
@@ -519,29 +534,77 @@ export class OrderService {
         return minDate;
     }
 
-    async getNumberOfOrdersFinishedThisMonth(user: CurrentUserType):Promise<number>{
+    async getNumberOfOrdersFinishedThisMonth(user: CurrentUserType): Promise<number> {
         const mentorRecord = await this.mentorRepo.findOneOrFail({
             where: {
                 userId: user.id,
             },
         });
         const now = new Date();
-        var firstDayOfThisMonth = new Date();
+        const firstDayOfThisMonth = new Date();
         firstDayOfThisMonth.setDate(1);
         firstDayOfThisMonth.setHours(0, 0, 0, 0);
         const orderCompletedStatus = await this.orderStatusRepo.findOne({
-            where:{
-                name: "Completed"
-            }
+            where: {
+                name: 'Completed',
+            },
         });
         const orders = await this.orderRepo.find({
-            where:{
+            where: {
                 mentorId: mentorRecord.id,
                 completedAt: Between(firstDayOfThisMonth, now),
-                orderStatusId: orderCompletedStatus.id
-            }
-        })
+                orderStatusId: orderCompletedStatus.id,
+            },
+        });
         return orders.length;
+    }
+
+    async createReport(user: CurrentUserType, reportDto: ReportDto) {
+        const reportStatuses = await this.reportStatusRepo.find();
+        const reportStatus = reportStatuses.find(
+            rs => rs.name === (reportDto.ifNeedRefund ? 'pending' : 'resolved')
+        );
+        const report = await this.reportRepo.save({
+            reportStatus,
+            ...reportDto,
+        });
+
+        // send email to callmentor
+        const callmentorReportReceivers = [
+            'lishang9412@gmail.com',
+            'info@call-mentor.com',
+        ];
+        const reportContent = JSON.stringify(reportDto);
+        const mailOptions = {
+            to: callmentorReportReceivers, // list of receivers
+            from: {
+                name: 'Callmentor',
+                address: process.env.EMAIL_SENDER, // sender address
+            },
+            subject: 'Callmentor: New Report', // Subject line
+            template: './email_template',
+            context: {
+                content: reportContent,
+            },
+        };
+        this.mailerService.sendMail(mailOptions);
+
+        // send email to mentee
+        this.mailerService.sendMail({
+            to: user.email,
+            bcc: 'info@call-mentor.com',
+            from: {
+                name: 'Callmentor',
+                address: process.env.EMAIL_SENDER, // sender address
+            },
+            subject: 'Callmentor: We Have Received Your Report', // Subject line
+            template: './email_template',
+            context: {
+                content:
+                    'We have received your report. The Callmentor team is working on processing it and will get back to you as soon as possible.',
+            },
+        });
+        return report;
     }
 
     private getStartEnd(duration, start: string) {

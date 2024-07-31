@@ -30,6 +30,7 @@ import { GoogleWPSService } from '../google/googleWPS.service';
 import { EventForICS } from '../ics/dto/eventModel.dto';
 import { IcsService } from '../ics/ics.service';
 import { envConfigObj } from '@/config';
+import { ReportDto } from './dto/report.dto';
 // import { SchedulerService } from '../scheduler/scheduler.service';
 
 @Controller('order')
@@ -1035,5 +1036,18 @@ export class OrderController {
         @CurrentUser() user: CurrentUserType
     ): Promise<number> {
         return await this.orderService.getNumberOfOrdersFinishedThisMonth(user);
+    }
+
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
+    @Post('/report')
+    async createReport(
+        @Body() reportBody: ReportDto,
+        @CurrentUser() user: CurrentUserType
+    ) {
+        //Check if the order belongs to the user.
+        if (!this.orderService.hasAccessToOrder(reportBody.orderId, user.id)) {
+            throw new ForbiddenException('The order does not belong to the user');
+        }
+        return await this.orderService.createReport(user, reportBody);
     }
 }

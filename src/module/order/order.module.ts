@@ -19,9 +19,9 @@ import { NotificationModule } from '../notification/notification.module';
 // import { SchedulerModule } from '../scheduler/scheduler.module';
 import { ScheduleModule } from '@nestjs/schedule';
 import { ServiceModule } from '../service/service.module';
-import { ServiceService } from '../service/service.service';
-import { GoogleWPSService } from '../google/googleWPS.service';
 import { IcsModule } from '../ics/ics.module';
+import { Report } from '@/entity/report.entity';
+import { ReportStatus } from '@/entity/reportStatus.entity';
 
 @Module({
     imports: [
@@ -33,6 +33,8 @@ import { IcsModule } from '../ics/ics.module';
             Meeting,
             MeetingStatus,
             OrderStatus,
+            Report,
+            ReportStatus,
         ]),
         ZoomModule,
         GoogleModule,

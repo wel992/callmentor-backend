@@ -9,14 +9,11 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { PaginateQuery, paginate } from 'nestjs-paginate';
 import { DataSource, In } from 'typeorm';
 import { entityConfigs } from './entityConfigs';
-import { MailerService } from '@nestjs-modules/mailer';
 
 export class GeneralEntityService {
     constructor(
         @InjectDataSource()
-        private dataSource: DataSource,
-        @Inject(MailerService)
-        private readonly mailerService: MailerService
+        private dataSource: DataSource
     ) {}
 
     getMetadata(entityType: string) {
@@ -283,57 +280,8 @@ export class GeneralEntityService {
         entities: any[]
     ): Promise<any[]> {
         const repository = this.dataSource.getRepository(entityType);
-
         const createdEntities = repository.create(entities) as any[];
         const result = await repository.save(createdEntities);
-
-        for (const entity of entities) {
-            // after save
-            switch (entityType) {
-                case 'Report':
-                    if (!entity.id || entity.id <= 0) {
-                        // send email to callmentor
-                        const callmentorReportReceivers = [
-                            'lishang9412@gmail.com',
-                            'info@call-mentor.com',
-                        ];
-                        const reportContent = JSON.stringify(result);
-                        const mailOptions = {
-                            to: callmentorReportReceivers, // list of receivers
-                            from: {
-                                name: 'Callmentor',
-                                address: process.env.EMAIL_SENDER, // sender address
-                            },
-                            subject: 'Callmentor: New Report', // Subject line
-                            template: './email_template',
-                            context: {
-                                content: reportContent,
-                            },
-                        };
-                        this.mailerService.sendMail(mailOptions);
-
-                        // send email to mentee
-                        this.mailerService.sendMail({
-                            to: currentUser.email,
-                            bcc: 'info@call-mentor.com',
-                            from: {
-                                name: 'Callmentor',
-                                address: process.env.EMAIL_SENDER, // sender address
-                            },
-                            subject: 'Callmentor: We Have Received Your Report', // Subject line
-                            template: './email_template',
-                            context: {
-                                content:
-                                    'We have received your report. The Callmentor team is working on processing it and will get back to you as soon as possible.',
-                            },
-                        });
-                    }
-                    break;
-                default:
-                    break;
-            }
-        }
-
         return result;
     }
 

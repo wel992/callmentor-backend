@@ -4,3 +4,8 @@
 1. npm install (npm i)
 2. setup .env
 3. npm run start:dev
+
+
+### When db changes
+1. npm run typeorm migration:generate src/migrations/[migration name]
+2. npm run typeorm migration:run
