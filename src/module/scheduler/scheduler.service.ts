@@ -613,46 +613,51 @@ export class SchedulerService {
                 name: 'Completed',
             },
         });
-        const resolvedReportStatus = await this.reportStatusRepo.findOne({
-            where: {
-                name: 'resolved',
+
+        const dateOffset = 24 * 60 * 60 * 1000 * 7; //7 days
+        const SevenDaysAgo = new Date();
+        SevenDaysAgo.setTime(SevenDaysAgo.getTime() - dateOffset); //7 days ago
+
+        const allEnded7DaysAgoOrders = await this.orderRepo.find({
+            where: { 
+                orderStatusId: endedOrderStatus.id,
+                endedAt: LessThan(SevenDaysAgo)
             },
-        });
-        const allEndedOrders = await this.orderRepo.find({
-            where: { orderStatusId: endedOrderStatus.id },
-        }); //Find orders with Ended status
-        const dateOffset = 24 * 60 * 60 * 1000 * 3; //3 days
-        const ThreeDaysAgo = new Date();
-        ThreeDaysAgo.setTime(ThreeDaysAgo.getTime() - dateOffset); //3 days ago
-        allEndedOrders.forEach(async order => {
-            if (order.endedAt < ThreeDaysAgo) {
-                //Check if there are pending report
-                const report = await this.reportRepo.findOne({
-                    where: { orderId: order.id },
-                });
-                //If there is no report or the report status is resolved.
-                if (!report || report.reportStatusId == resolvedReportStatus.id) {
-                    if (order.totalPrice > 0) {
-                        //Issue the transfer
+        }); //Find orders with Ended status and have been ended for more than 7 days
+        
+        allEnded7DaysAgoOrders.forEach(async order => {
+            //Check if there are pending report
+            const report = await this.reportRepo.findOne({
+                where: { orderId: order.id },
+            });
+            //If there is no report.
+            // If the order has report, do not automate the transfer here. Need manual handling.
+            if (!report) {
+                if (order.totalPrice > 0) {
+                    //Issue the transfer
+                    try{
                         await this.stripeServices.sendMoneyToMentor(
                             order.totalPrice * 0.9, // 10% Commission fee.
                             order.mentorId
                         );
+                        //Mark this order from Ended to Completed
+                        order.orderStatus = completedOrderStatus; //completed
+                        order.completedAt = new Date();
+                        this.orderRepo.save(order);
+                        this.logger.log(
+                            'Sent ' +
+                                order.totalPrice +
+                                '$ to mentor: ' +
+                                order.mentorId +
+                                '.'
+                        );
+                        this.logger.log('Order No.' + order.id + ' has completed.');
                     }
-
-                    //Mark this order from Ended to Completed
-                    order.orderStatus = completedOrderStatus; //completed
-                    order.completedAt = new Date();
-                    this.orderRepo.save(order);
-                    this.logger.log(
-                        'Sent ' +
-                            order.totalPrice +
-                            '$ to mentor: ' +
-                            order.mentorId +
-                            '.'
-                    );
-                    this.logger.log('Order No.' + order.id + ' has ended.');
-                }
+                    catch(e){
+                        this.logger.error("Exception when executing daily money transfer job: orderId " + order.id + "; message: "  + e.message);
+                        return;
+                    }
+                } 
             }
         });
         this.logger.log('Executed daily money transfer job.');
