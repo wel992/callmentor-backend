@@ -145,6 +145,9 @@ export class StripeService {
                 balances: {
                     enabled: true,
                 },
+                account_management: {
+                    enabled: true,
+                },
             },
         });
         return session.client_secret;
