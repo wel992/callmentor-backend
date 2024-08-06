@@ -176,5 +176,6 @@ Xhosa
 Yiddish 
 Yoruba 
 Zhuang, Chuang 
-Chinese 
+Mandarin
 Zulu 
+Cantonese
