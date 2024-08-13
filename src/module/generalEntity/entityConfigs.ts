@@ -214,7 +214,7 @@ export const entityConfigs = {
         class: Company,
         paginateConfig: {
             sortableColumns: ['id', 'name'],
-            defaultSortBy: [['id', 'ASC']],
+            defaultSortBy: [['name', 'ASC']],
             searchableColumns: ['name'],
             filterableColumns: {
                 id: [FilterOperator.IN],
@@ -227,7 +227,7 @@ export const entityConfigs = {
         class: Field,
         paginateConfig: {
             sortableColumns: ['id', 'name'],
-            defaultSortBy: [['id', 'ASC']],
+            defaultSortBy: [['name', 'ASC']],
             searchableColumns: ['name'],
             filterableColumns: {
                 id: [FilterOperator.IN],
@@ -253,7 +253,7 @@ export const entityConfigs = {
         class: Location,
         paginateConfig: {
             sortableColumns: ['id', 'city'],
-            defaultSortBy: [['id', 'ASC']],
+            defaultSortBy: [['city', 'ASC']],
             searchableColumns: ['city'],
             filterableColumns: {
                 id: [FilterOperator.IN],
@@ -426,7 +426,7 @@ export const entityConfigs = {
         class: Expertise,
         paginateConfig: {
             sortableColumns: ['id', 'name'],
-            defaultSortBy: [['id', 'ASC']],
+            defaultSortBy: [['name', 'ASC']],
             searchableColumns: ['name'],
             filterableColumns: {
                 id: [FilterOperator.IN],
@@ -439,7 +439,7 @@ export const entityConfigs = {
         class: Language,
         paginateConfig: {
             sortableColumns: ['id', 'name'],
-            defaultSortBy: [['id', 'ASC']],
+            defaultSortBy: [['name', 'ASC']],
             searchableColumns: ['name'],
             filterableColumns: {
                 id: [FilterOperator.IN],
@@ -465,7 +465,7 @@ export const entityConfigs = {
         class: Major,
         paginateConfig: {
             sortableColumns: ['id', 'name'],
-            defaultSortBy: [['id', 'ASC']],
+            defaultSortBy: [['name', 'ASC']],
             searchableColumns: ['name'],
             filterableColumns: {
                 id: [FilterOperator.IN],
