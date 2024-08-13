@@ -755,10 +755,41 @@ export class OrderController {
         }
 
         this.orderService.approveOrder(orderId, orderDetail.meetings);
-        //Notify the mentee about this good news via websocket and email.
+        //Notify the mentee and mentor about this good news via websocket and email.
         //Need to rephrase here.
+
+        //Generate Meeting Event ics file
+        const events: EventForICS[] = [];
+        const meetings = orderDetail.meetings;
+        meetings.forEach(meeting => {
+            const event: EventForICS = {
+                title:
+                    'Callmentor meeting between ' +
+                    orderDetail.order.mentor.user.firstName +
+                    ' ' +
+                    orderDetail.order.mentor.user.lastName +
+                    ' and ' +
+                    orderDetail.order.mentee.user.firstName +
+                    ' ' +
+                    orderDetail.order.mentee.user.lastName,
+                description: orderDetail.order.service.serviceType.name,
+                startUTC: meeting.start,
+                endUTC: meeting.end,
+                mentorName:
+                orderDetail.order.mentor.user.firstName + ' ' + orderDetail.order.mentor.user.lastName,
+                menteeName:
+                orderDetail.order.mentee.user.firstName + ' ' + orderDetail.order.mentee.user.lastName,
+                mentorEmail: orderDetail.order.mentor.user.email,
+                menteeEmail: orderDetail.order.mentee.user.email,
+            };
+            events.push(event);
+        });
+        const icsString = this.icsService.createEvents(events);
+
+
         const link = `${envConfigObj().general.frontendHost}/#/cospace`;
-        const notificationContentToMentee = `Congratulations! Your mentor ${orderDetail.order.mentor.user.firstName} ${orderDetail.order.mentor.user.lastName} has just approved your order! Now you can check the upcoming event at <a href="${link}" target="_blank">Cospace</a>. `;
+        const notificationContentToMentee = `Congratulations! Your mentor ${orderDetail.order.mentor.user.firstName} ${orderDetail.order.mentor.user.lastName} has just approved your order! Now you can check the upcoming events at <a href="${link}" target="_blank">Cospace</a>. `;
+        const notificationContentToMentor = `Here is your upcoming meeting detail with your mentee: ${orderDetail.order.mentee.user.firstName} ${orderDetail.order.mentee.user.lastName}. You can also check the upcoming events at <a href="${link}" target="_blank">Cospace</a>. `;
         this.realtimeService.publishNotificationToUserViaSocket(
             orderDetail.order.mentee.userId,
             notificationContentToMentee
@@ -766,9 +797,19 @@ export class OrderController {
         this.notificationService.writeNotification(
             user.id,
             orderDetail.order.mentee.user.email,
-            notificationContentToMentee
+            notificationContentToMentee,
+            icsString
         );
-
+        this.realtimeService.publishNotificationToUserViaSocket(
+            orderDetail.order.mentor.userId,
+            notificationContentToMentor
+        );
+        this.notificationService.writeNotification(
+            user.id,
+            orderDetail.order.mentor.user.email,
+            notificationContentToMentor,
+            icsString
+        );
         return { status: 'Done' };
     }
 
