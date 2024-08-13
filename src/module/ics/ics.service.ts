@@ -22,14 +22,12 @@ export class IcsService {
                     {
                         name: event.menteeName,
                         email: event.menteeEmail,
-                        rsvp: true,
                         partstat: 'NEEDS-ACTION',
                         role: 'REQ-PARTICIPANT',
                     },
                     {
                         name: event.mentorName,
                         email: event.mentorEmail,
-                        rsvp: true,
                         partstat: 'NEEDS-ACTION',
                         role: 'REQ-PARTICIPANT',
                     },
