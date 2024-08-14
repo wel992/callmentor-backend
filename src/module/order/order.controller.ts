@@ -987,6 +987,7 @@ export class OrderController {
         //Let mentee know about the approved changes
         const link = `${envConfigObj().general.frontendHost}/#/order-details/${order.id}`;
         const notificationContentToMentee = `Congratulations! Your mentor has just approved the new rescheduled time! The meeting start time has been set to your newer proposed time as shown above. You can check the upcoming event at <a href="${link}" target="_blank">Cospace</a>. `;
+        const notificationContentToMentor = `You have approved a rescheduled meeting Time. The meeting start time has been set to your newer proposed time as shown above. You can check the upcoming event at <a href="${link}" target="_blank">Cospace</a>. `;
         this.realtimeService.publishNotificationToUserViaSocket(
             meetingDetail.order.mentee.userId,
             notificationContentToMentee
@@ -995,6 +996,16 @@ export class OrderController {
             user.id,
             meetingDetail.order.mentee.user.email,
             notificationContentToMentee,
+            icsString
+        );
+        this.realtimeService.publishNotificationToUserViaSocket(
+            meetingDetail.order.mentor.userId,
+            notificationContentToMentor
+        );
+        this.notificationService.writeNotification(
+            user.id,
+            meetingDetail.order.mentor.user.email,
+            notificationContentToMentor,
             icsString
         );
 
