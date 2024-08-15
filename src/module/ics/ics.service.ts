@@ -33,7 +33,7 @@ export class IcsService {
                     },
                 ],
                 status: 'CONFIRMED',
-                method: 'REQUEST',
+                method: 'PUBLISH',
                 busyStatus: 'BUSY',
                 startInputType: 'utc',
                 endInputType: 'utc',
