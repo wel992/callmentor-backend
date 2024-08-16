@@ -74,6 +74,41 @@ export class ServiceController {
         return results;
     }
 
+    async deleteTimeRange(user: CurrentUserType, body) {
+        const mentorId = user.mentorId;
+    
+        if (
+            !this.serviceService.isValidTimeForTimeSlot(body.start) ||
+            !this.serviceService.isValidTimeForTimeSlot(body.end)
+        ) {
+            throw new BadRequestException(
+                'Operation failed! The start or end time must be on the hour or half past.'
+            );
+        }
+    
+        return await this.serviceService.deleteTimeSlot(
+            mentorId,
+            body.start
+        );
+    }
+
+    @Post('batchDelete')
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
+    async batchDelete(@CurrentUser() user: CurrentUserType, @Body() body) {
+        const { times } = body;
+        const results = [];
+        
+        for (const time of times) {
+            const result = await this.deleteTimeRange(user, {
+                start: time.start,
+                end: time.end,
+            });
+            results.push(result);
+        }
+
+        return results;
+    }
+
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
     @Post('removeTimeRange')
     async removeTimeRange(@CurrentUser() user: CurrentUserType, @Body() body) {
