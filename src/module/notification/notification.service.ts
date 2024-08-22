@@ -109,7 +109,7 @@ export class NotificationService {
                 address: process.env.EMAIL_SENDER, // sender address
             },
             subject: 'Callmentor Notification', // Subject line
-            template: './email_template',
+            template: './email_template_v2',
             context: {
                 content: notificationContent,
               },

@@ -307,7 +307,7 @@ export const entityConfigs = {
             relations: ['serviceType', 'files'],
             sortableColumns: ['serviceType.name', 'serviceType.order'],
             defaultSortBy: [['serviceType.order', 'ASC']],
-            searchableColumns: ['serviceType.name', 'description', 'duration', 'price'],
+            searchableColumns: ['serviceType.name', 'description', 'price'],
             filterableColumns: {
                 id: [FilterOperator.IN],
                 mentorId: [FilterOperator.EQ],
