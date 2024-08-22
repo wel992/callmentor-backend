@@ -127,6 +127,8 @@ export class SchedulerService {
             const linkMentor = `${envConfigObj().general.frontendHost}/#/mentor/cospace`;
             const toMentorMessage = `Your meeting with ${menteeUser.firstName} ${menteeUser.lastName} will begin in 30 minutes. Please go to <a href="${linkMentor}" target="_blank">Cospace</a> and join the meeting. `;
             const toMenteeMessage = `Your meeting with ${mentorUser.firstName} ${mentorUser.lastName} will begin in 30 minutes. Please go to <a href="${linkMentee}" target="_blank">Cospace</a> and join the meeting. `;
+            const meetingLinkMentor = `${envConfigObj().general.frontendHost}/#/mentor/zoom-meeting/${meeting.id}`;
+            const meetingLinkMentee = `${envConfigObj().general.frontendHost}/#/zoom-meeting/${meeting.id}`;
             //To mentor
             this.realtimeService.publishNotificationToUserViaSocket(
                 mentorUser.id,
@@ -136,7 +138,8 @@ export class SchedulerService {
                 mentorUser.id,
                 mentorUser.email,
                 toMentorMessage,
-                icsString
+                icsString,
+                meetingLinkMentor
             );
             //To mentee
             this.realtimeService.publishNotificationToUserViaSocket(
@@ -147,7 +150,8 @@ export class SchedulerService {
                 menteeUser.id,
                 menteeUser.email,
                 toMenteeMessage,
-                icsString
+                icsString,
+                meetingLinkMentee
             );
             this.logger.log(
                 'Meeting ID: ' +
@@ -248,6 +252,8 @@ export class SchedulerService {
                 const linkMentee = `${envConfigObj().general.frontendHost}/#/order-details/${meeting.order.id}`;
                 const notificationContentMentor = `The meeting reschedule request has been automatically rejected by Callmentor as it was not accepted or declined by the mentor 12 hours before the original start time. The meeting will starts at the original time as shown above. Please go to <a href="${linkMentor}" target="_blank">order</a> and check details.`;
                 const notificationContentMentee = `The meeting reschedule request has been automatically rejected by Callmentor as it was not accepted or declined by the mentor 12 hours before the original start time. The meeting will starts at the original time as shown above. Please go to <a href="${linkMentee}" target="_blank">order</a> and check details.`;
+                const meetingLinkMentor = `${envConfigObj().general.frontendHost}/#/mentor/zoom-meeting/${meeting.id}`;
+                const meetingLinkMentee = `${envConfigObj().general.frontendHost}/#/zoom-meeting/${meeting.id}`;
                 this.realtimeService.publishNotificationToUserViaSocket(
                     meeting.order.mentee.userId,
                     notificationContentMentee
@@ -256,7 +262,8 @@ export class SchedulerService {
                     meeting.order.mentee.userId,
                     meeting.order.mentee.user.email,
                     notificationContentMentee,
-                    icsString
+                    icsString,
+                    meetingLinkMentee
                 );
                 this.realtimeService.publishNotificationToUserViaSocket(
                     meeting.order.mentor.userId,
@@ -266,7 +273,8 @@ export class SchedulerService {
                     meeting.order.mentor.userId,
                     meeting.order.mentor.user.email,
                     notificationContentMentor,
-                    icsString
+                    icsString,
+                    meetingLinkMentor
                 );
             }
         });
@@ -453,6 +461,9 @@ export class SchedulerService {
                 const linkMentee = `${envConfigObj().general.frontendHost}/#/order-details/${order.id}`;
                 const notificationContentMentor = `Reminder: Your meeting with mentee ${order.mentee.user.firstName} ${order.mentee.user.lastName} will start in 24 hours. You can check the event at <a href="${linkMentor}" target="_blank">order</a>.`;
                 const notificationContentMentee = `Reminder: Your meeting with mentor ${order.mentor.user.firstName} ${order.mentor.user.lastName} will start in 24 hours. You can check the event at <a href="${linkMentee}" target="_blank">order</a>.`;
+                const earliestMeeting = meetings.sort(function(a,b){return a.start.getTime() - b.start.getTime()})[0];
+                const meetingLinkMentor = `${envConfigObj().general.frontendHost}/#/mentor/zoom-meeting/${earliestMeeting.id}`;
+                const meetingLinkMentee = `${envConfigObj().general.frontendHost}/#/zoom-meeting/${earliestMeeting.id}`;
                 this.realtimeService.publishNotificationToUserViaSocket(
                     order.mentor.userId,
                     notificationContentMentor
@@ -461,7 +472,8 @@ export class SchedulerService {
                     order.mentor.userId,
                     order.mentor.user.email,
                     notificationContentMentor,
-                    icsString
+                    icsString,
+                    meetingLinkMentor
                 );
                 this.realtimeService.publishNotificationToUserViaSocket(
                     order.mentee.userId,
@@ -471,7 +483,8 @@ export class SchedulerService {
                     order.mentee.userId,
                     order.mentee.user.email,
                     notificationContentMentee,
-                    icsString
+                    icsString,
+                    meetingLinkMentee
                 );
             }
         });

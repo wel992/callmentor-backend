@@ -988,6 +988,8 @@ export class OrderController {
         const link = `${envConfigObj().general.frontendHost}/#/order-details/${order.id}`;
         const notificationContentToMentee = `Congratulations! Your mentor has just approved the new rescheduled time! The meeting start time has been set to your newer proposed time as shown above. You can check the upcoming event at <a href="${link}" target="_blank">Cospace</a>. `;
         const notificationContentToMentor = `You have approved a rescheduled meeting Time. The meeting start time has been set to your newer proposed time as shown above. You can check the upcoming event at <a href="${link}" target="_blank">Cospace</a>. `;
+        const meetingLinkMentor = `${envConfigObj().general.frontendHost}/#/mentor/zoom-meeting/${meetingId}`;
+        const meetingLinkMentee = `${envConfigObj().general.frontendHost}/#/zoom-meeting/${meetingId}`;
         this.realtimeService.publishNotificationToUserViaSocket(
             meetingDetail.order.mentee.userId,
             notificationContentToMentee
@@ -996,7 +998,8 @@ export class OrderController {
             user.id,
             meetingDetail.order.mentee.user.email,
             notificationContentToMentee,
-            icsString
+            icsString,
+            meetingLinkMentee
         );
         this.realtimeService.publishNotificationToUserViaSocket(
             meetingDetail.order.mentor.userId,
@@ -1006,7 +1009,8 @@ export class OrderController {
             user.id,
             meetingDetail.order.mentor.user.email,
             notificationContentToMentor,
-            icsString
+            icsString,
+            meetingLinkMentor
         );
 
         return meeting;
@@ -1068,6 +1072,7 @@ export class OrderController {
         //Let mentee know about the approved changes
         const link = `${envConfigObj().general.frontendHost}/#/order-details/${order.id}`;
         const notificationContentToMentee = `Sorry, your mentor has just declined the new rescheduled time. The meeting will start at the original time as shown above. Please go to <a href="${link}" target="_blank">order</a> and check details.`;
+        const meetingLinkMentee = `${envConfigObj().general.frontendHost}/#/zoom-meeting/${meetingId}`;
         this.realtimeService.publishNotificationToUserViaSocket(
             meetingDetail.order.mentee.userId,
             notificationContentToMentee
@@ -1076,7 +1081,8 @@ export class OrderController {
             user.id,
             meetingDetail.order.mentee.user.email,
             notificationContentToMentee,
-            icsString
+            icsString,
+            meetingLinkMentee
         );
 
         return meeting;
