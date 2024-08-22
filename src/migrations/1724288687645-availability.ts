@@ -12,6 +12,13 @@ export class Availability1724288687645 implements MigrationInterface {
         await queryRunner.query(`CREATE TABLE "availability_services_accepted_service" ("availabilityId" int NOT NULL, "serviceId" int NOT NULL, CONSTRAINT "PK_78d71c2116a3c22bf8d8fc76be1" PRIMARY KEY ("availabilityId", "serviceId"))`);
         await queryRunner.query(`CREATE INDEX "IDX_c8074600c3e53343e1209eca50" ON "availability_services_accepted_service" ("availabilityId") `);
         await queryRunner.query(`CREATE INDEX "IDX_569cce840042f3e61e989d5991" ON "availability_services_accepted_service" ("serviceId") `);
+        await queryRunner.query(`INSERT INTO dayof_week (name, value) VALUES ('Sun', 0)`);
+        await queryRunner.query(`INSERT INTO dayof_week (name, value) VALUES ('Mon', 1)`);
+        await queryRunner.query(`INSERT INTO dayof_week (name, value) VALUES ('Tue', 2)`);
+        await queryRunner.query(`INSERT INTO dayof_week (name, value) VALUES ('Wed', 3)`);
+        await queryRunner.query(`INSERT INTO dayof_week (name, value) VALUES ('Thu', 4)`);
+        await queryRunner.query(`INSERT INTO dayof_week (name, value) VALUES ('Fri', 5)`);
+        await queryRunner.query(`INSERT INTO dayof_week (name, value) VALUES ('Sat', 6)`);
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {
