@@ -1,0 +1,18 @@
+import {
+    Column,
+    CreateDateColumn,
+    DeleteDateColumn,
+    Entity,
+    PrimaryGeneratedColumn,
+    UpdateDateColumn,
+} from 'typeorm';
+
+@Entity()
+export class DayofWeek {
+    @PrimaryGeneratedColumn()
+    id:number
+    @Column()
+    name:string
+    @Column()
+    value: number
+}
