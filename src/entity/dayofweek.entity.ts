@@ -15,4 +15,18 @@ export class DayofWeek {
     name:string
     @Column()
     value: number
+    
+    @CreateDateColumn({
+        default: () => 'getdate()',
+    })
+    public createdAt: Date;
+
+    @UpdateDateColumn({
+        default: () => 'getdate()',
+        onUpdate: 'getdate()',
+    })
+    public updatedAt: Date;
+
+    @DeleteDateColumn({ default: null })
+    deletedAt?: Date;
 }
