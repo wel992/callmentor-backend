@@ -27,6 +27,9 @@ import Timeslot from '@/entity/timeslot.entity';
 import { User } from '@/entity/user.entity';
 import { UserRole } from '@/entity/userRole.entity';
 import { FilterOperator, FilterSuffix } from 'nestjs-paginate';
+import {DayofWeek} from '@/entity/dayofweek.entity';
+import {Availability} from '@/entity/availability.entity';
+
 
 export const entityConfigs = {
     User: {
@@ -555,4 +558,38 @@ export const entityConfigs = {
         reportableColumns: ['id'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
     },
+    DayofWeek:{
+        class: DayofWeek,
+        paginateConfig: {
+            sortableColumns: ['id', 'name','value'],
+            defaultSortBy: [['id', 'ASC']],
+            searchableColumns: ['name','value'],
+            filterableColumns: {
+                id: [FilterOperator.IN],
+            },
+        },
+        reportableColumns: ['name','value'],
+        noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
+    },
+    Availability: {
+        class: Availability,
+        paginateConfig: {
+            relations:['mentor','daysOfWeek','servicesAccepted'],
+            sortableColumns: ['id', 'start', 'end'],  
+            defaultSortBy: [['id', 'ASC']],  
+            searchableColumns:  ['id','start', 'end','timezone'],
+            filterableColumns: {
+                id: [FilterOperator.IN], 
+                mentorId: [FilterOperator.EQ],
+
+            },
+        },
+       reportableColumns: ['start', 'end','timezone'],
+       noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
+       self:{
+        field:'mentorId',
+        currentUserValue:'mentorId',
+
+       }  
+    }
 };
