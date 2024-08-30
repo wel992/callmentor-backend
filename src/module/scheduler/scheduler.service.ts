@@ -687,25 +687,25 @@ export class SchedulerService {
 
     //Run Monthly on 28th at 00:00 UTC
     //Create payouts to send money from mentor's Stripe accounts to their bank accounts.
-    @Cron('0 0 0 28 * *')
-    async monthlyPayoutsForMentor() {
-        this.logger.log('Started monthly payout job.');
+    // @Cron('0 0 0 28 * *')
+    // async monthlyPayoutsForMentor() {
+    //     this.logger.log('Started monthly payout job.');
 
-        const allMentors = await this.mentorRepo.find({
-            relations: {
-                user: true,
-            },
-        });
-        const link = `${envConfigObj().general.frontendHost}/#/mentor/`;
-        allMentors.forEach(mentor => {
-            const emailContent = `Dear ${mentor.user.firstName} ${mentor.user.lastName}, this is your monthly payment notification from Callmentor. Your earnings from the Callmentor platform will be deposited into your bank account. Click <a href="${link}" target="_blank">here</a> to review your dashboard. Thank you for supporting Callmentor!`;
-            this.stripeServices.sendAllPayoutToMentor(mentor.userId);
-            this.notificationService.writeNotification(
-                mentor.userId,
-                mentor.user.email,
-                emailContent
-            );
-        });
-        this.logger.log('Executed monthly payout job.');
-    }
+    //     const allMentors = await this.mentorRepo.find({
+    //         relations: {
+    //             user: true,
+    //         },
+    //     });
+    //     const link = `${envConfigObj().general.frontendHost}/#/mentor/`;
+    //     allMentors.forEach(mentor => {
+    //         const emailContent = `Dear ${mentor.user.firstName} ${mentor.user.lastName}, this is your monthly payment notification from Callmentor. Your earnings from the Callmentor platform will be deposited into your bank account. Click <a href="${link}" target="_blank">here</a> to review your dashboard. Thank you for supporting Callmentor!`;
+    //         this.stripeServices.sendAllPayoutToMentor(mentor.userId);
+    //         this.notificationService.writeNotification(
+    //             mentor.userId,
+    //             mentor.user.email,
+    //             emailContent
+    //         );
+    //     });
+    //     this.logger.log('Executed monthly payout job.');
+    // }
 }

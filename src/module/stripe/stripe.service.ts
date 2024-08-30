@@ -102,7 +102,9 @@ export class StripeService {
                 settings: {
                     payouts: {
                         schedule: {
-                            interval: 'manual', // This turns off automatic payoff. Need to schedule payout manually by our scheduler.
+                            interval: 'monthly',
+                            monthly_anchor: 20,
+                            delay_days: 7
                         },
                     },
                 },
@@ -378,6 +380,28 @@ export class StripeService {
             charge: charge.id,
             //payment_intent: payment_intent.id,
             reason: 'requested_by_customer',
+        });
+    }
+
+    public async updateStripAccount(){
+        const mentors = await this.mentorRepo.find();
+        mentors.forEach(async mentor => {
+            if(mentor.stripeId){
+                await this.stripe.accounts.update(
+                    mentor.stripeId, 
+                    {
+                        settings: {
+                            payouts: {
+                                schedule: {
+                                    interval: 'monthly',
+                                    monthly_anchor: 20,
+                                    delay_days: 7
+                                },
+                            },
+                        },
+                    }
+                );
+            }
         });
     }
 }

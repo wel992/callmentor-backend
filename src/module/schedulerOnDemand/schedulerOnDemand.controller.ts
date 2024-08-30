@@ -50,9 +50,9 @@ export class SchedulerOnDemandController {
             case "dailyTransferMoneyForMentor":
                 this.schedulerService.dailyTransferMoneyForMentor();
                 return "success";
-            case "monthlyPayoutsForMentor":
-                this.schedulerService.monthlyPayoutsForMentor();
-                return "success";
+            // case "monthlyPayoutsForMentor":
+            //     this.schedulerService.monthlyPayoutsForMentor();
+            //     return "success";
             case "scanAndCompleteMeeting":
                 this.schedulerService.scanAndCompleteMeeting();
                 return "success";
