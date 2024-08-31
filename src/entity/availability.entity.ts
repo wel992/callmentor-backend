@@ -23,6 +23,9 @@ export class Availability {
     mentor: Mentor;
 
     @Column()
+    mentorId: number;
+
+    @Column()
     start: Date;
 
     @Column()

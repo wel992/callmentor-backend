@@ -10,12 +10,14 @@ import {
 @Entity()
 export class DayofWeek {
     @PrimaryGeneratedColumn()
-    id:number
+    id: number;
+
     @Column()
-    name:string
+    name: string;
+
     @Column()
-    value: number
-    
+    value: number;
+
     @CreateDateColumn({
         default: () => 'getdate()',
     })

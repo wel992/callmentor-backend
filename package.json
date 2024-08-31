@@ -53,6 +53,7 @@
         "ics": "^3.7.2",
         "jsrsasign": "^11.0.0",
         "moment": "^2.30.1",
+        "moment-timezone": "^0.5.45",
         "mssql": "^10.0.1",
         "mysql2": "^3.6.3",
         "nestjs-paginate": "^8.6.0",

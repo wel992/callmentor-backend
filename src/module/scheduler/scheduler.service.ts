@@ -19,6 +19,7 @@ import { ReportStatus } from '@/entity/reportStatus.entity';
 import { EventForICS } from '../ics/dto/eventModel.dto';
 import { IcsService } from '../ics/ics.service';
 import { envConfigObj } from '@/config';
+import { ServiceService } from '../service/service.service';
 
 @Injectable()
 export class SchedulerService {
@@ -31,6 +32,7 @@ export class SchedulerService {
         private readonly stripeServices: StripeService,
         private readonly orderServices: OrderService,
         private readonly icsService: IcsService,
+        private readonly serviceService: ServiceService,
         @InjectRepository(Timeslot)
         private readonly timeslotRepo: Repository<Timeslot>,
         @InjectRepository(Mentor)
@@ -707,5 +709,14 @@ export class SchedulerService {
             );
         });
         this.logger.log('Executed monthly payout job.');
+    }
+
+    @Cron('0 0 0 28 * *')
+    async createTimeslotsBasedOnAvailability() {
+        this.logger.log('Started Create Timeslots Based On Availability job.');
+
+        await this.serviceService.createTimeslotsBasedOnAvailability();
+
+        this.logger.log('Executed Create Timeslots Based On Availability job.');
     }
 }
