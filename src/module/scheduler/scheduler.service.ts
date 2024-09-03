@@ -19,6 +19,7 @@ import { ReportStatus } from '@/entity/reportStatus.entity';
 import { EventForICS } from '../ics/dto/eventModel.dto';
 import { IcsService } from '../ics/ics.service';
 import { envConfigObj } from '@/config';
+import { ServiceService } from '../service/service.service';
 
 @Injectable()
 export class SchedulerService {
@@ -31,6 +32,7 @@ export class SchedulerService {
         private readonly stripeServices: StripeService,
         private readonly orderServices: OrderService,
         private readonly icsService: IcsService,
+        private readonly serviceService: ServiceService,
         @InjectRepository(Timeslot)
         private readonly timeslotRepo: Repository<Timeslot>,
         @InjectRepository(Mentor)
@@ -125,8 +127,8 @@ export class SchedulerService {
             const menteeUser = meeting.order.mentee.user;
             const linkMentee = `${envConfigObj().general.frontendHost}/#/cospace`;
             const linkMentor = `${envConfigObj().general.frontendHost}/#/mentor/cospace`;
-            const toMentorMessage = `Your meeting with ${menteeUser.firstName} ${menteeUser.lastName} will begin in 30 minutes. Please go to <a href="${linkMentor}" target="_blank">Cospace</a> and join the meeting. `;
-            const toMenteeMessage = `Your meeting with ${mentorUser.firstName} ${mentorUser.lastName} will begin in 30 minutes. Please go to <a href="${linkMentee}" target="_blank">Cospace</a> and join the meeting. `;
+            const toMentorMessage = `Your meeting with ${menteeUser.firstName} ${menteeUser.lastName} will begin in 30 minutes. You can check the meeting details and documents in <a href="${linkMentor}" target="_blank">Cospace</a>. `;
+            const toMenteeMessage = `Your meeting with ${mentorUser.firstName} ${mentorUser.lastName} will begin in 30 minutes. You can check the meeting details and documents in <a href="${linkMentee}" target="_blank">Cospace</a>. `;
             const meetingLinkMentor = `${envConfigObj().general.frontendHost}/#/mentor/zoom-meeting/${meeting.id}`;
             const meetingLinkMentee = `${envConfigObj().general.frontendHost}/#/zoom-meeting/${meeting.id}`;
             //To mentor
@@ -702,4 +704,13 @@ export class SchedulerService {
     //     });
     //     this.logger.log('Executed monthly payout job.');
     // }
+
+    @Cron('0 0 0 28 * *')
+    async createTimeslotsBasedOnAvailability() {
+        this.logger.log('Started Create Timeslots Based On Availability job.');
+
+        await this.serviceService.createTimeslotsBasedOnAvailability();
+
+        this.logger.log('Executed Create Timeslots Based On Availability job.');
+    }
 }

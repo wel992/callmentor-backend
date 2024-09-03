@@ -52,7 +52,7 @@ export class MentorService {
                         address: process.env.EMAIL_SENDER, // sender address
                     },
                     subject: 'Callmentor: New Mentor', // Subject line
-                    template: './email_template',
+                    template: './email_template_v2',
                     context: {
                         content: content,
                     },
@@ -69,7 +69,7 @@ export class MentorService {
                         address: process.env.EMAIL_SENDER, // sender address
                     },
                     subject: 'Callmentor: Mentor Review Completed', // Subject line
-                    template: './email_template',
+                    template: './email_template_v2',
                     context: {
                         content: `Congratulations! We have reviewed and approved your profile, and you can now proceed to complete the Mentor <a href="${envConfigObj().general.frontendHost}/#/mentor/review">signup</a>!`,
                     },
@@ -85,7 +85,7 @@ export class MentorService {
                         address: process.env.EMAIL_SENDER, // sender address
                     },
                     subject: 'Callmentor: Mentor Review Completed', // Subject line
-                    template: './email_template',
+                    template: './email_template_v2',
                     context: {
                         content: `
                         Thank you for your submission. Unfortunately, we are unable to move forward with your profile at this time. We encourage you to <a href="${envConfigObj().general.frontendHost}/#/mentor/review">update your information</a> and submit it again in the future.`,

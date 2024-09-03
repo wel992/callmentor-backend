@@ -582,7 +582,7 @@ export class OrderService {
                 address: process.env.EMAIL_SENDER, // sender address
             },
             subject: 'Callmentor: New Report', // Subject line
-            template: './email_template',
+            template: './email_template_v2',
             context: {
                 content: reportContent,
             },
@@ -598,7 +598,7 @@ export class OrderService {
                 address: process.env.EMAIL_SENDER, // sender address
             },
             subject: 'Callmentor: We Have Received Your Report', // Subject line
-            template: './email_template',
+            template: './email_template_v2',
             context: {
                 content:
                     'We have received your report. The Callmentor team is working on processing it and will get back to you as soon as possible.',

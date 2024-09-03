@@ -74,6 +74,13 @@ export class ServiceController {
         return results;
     }
 
+    @Post('batchDeleteTimeRange')
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
+    async batchDelete(@CurrentUser() user: CurrentUserType, @Body() body) {
+        const { start, end } = body;
+        return await this.serviceService.batchDeleteTimeSlot(user.mentorId, start, end);
+    }
+
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
     @Post('removeTimeRange')
     async removeTimeRange(@CurrentUser() user: CurrentUserType, @Body() body) {

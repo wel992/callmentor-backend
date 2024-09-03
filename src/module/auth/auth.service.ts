@@ -323,7 +323,7 @@ export class AuthService {
 
         const html = `\
                <h1>Verify your login</h1>\
-               <p>Here's your one-time password to sign up to CallMentor:</p>\
+               <p>Here's your one-time password to sign up to Callmentor:</p>\
                <p>${password}</p>\
                <p>This code will expire in ${this.EXPIRE_HOURS} hours.</p>\
            `; // HTML body content
@@ -335,7 +335,7 @@ export class AuthService {
                 address: process.env.EMAIL_SENDER, // sender address
             },
             subject: 'CallMentor Verification Code', // Subject line
-            template: './email_template',
+            template: './email_template_v2',
             context: {
                 content: html,
             },
@@ -515,7 +515,7 @@ export class AuthService {
                 address: process.env.EMAIL_SENDER, // sender address
             },
             subject: 'CallMentor Password Reset Link', // Subject line
-            template: './email_template',
+            template: './email_template_v2',
             context: {
                 content: html,
             },

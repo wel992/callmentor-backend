@@ -6,10 +6,12 @@ import { Service } from '@/entity/service.entity';
 import Timeslot from '@/entity/timeslot.entity';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, MoreThan, Repository } from 'typeorm';
+import { Between, In, MoreThan, MoreThanOrEqual, Repository } from 'typeorm';
 import * as moment from 'moment';
+import 'moment-timezone';
 import { warn } from 'console';
 import { SearchService } from '../search/search.service';
+import { Availability } from '@/entity/availability.entity';
 
 @Injectable()
 export class ServiceService {
@@ -22,6 +24,8 @@ export class ServiceService {
         private readonly timeslotRepo: Repository<Timeslot>,
         @InjectRepository(Mentor)
         private readonly mentorRepo: Repository<Mentor>,
+        @InjectRepository(Availability)
+        private readonly availabilityRepo: Repository<Availability>,
         private readonly searchService: SearchService
     ) {}
 
@@ -170,12 +174,25 @@ export class ServiceService {
             where: {
                 start: In(startTimes),
                 mentorId: mentorId,
+                isAvailable: true,
             },
         });
-        slots.forEach(async slot => {
-            if (slot.isAvailable) {
-                slot.deletedAt = new Date(); //Only delete timeslots that are available.
-            }
+        await this.timeslotRepo.remove(slots);
+        return { isSuccess: true };
+    }
+
+    async batchDeleteTimeSlot(mentorId: number, start: Date, end?: Date) {
+        let condition = MoreThanOrEqual(start);
+        if (end) {
+            const realEnd = moment(end).subtract(1, 'seconds').toDate();
+            condition = Between(start, realEnd);
+        }
+        const slots = await this.timeslotRepo.find({
+            where: {
+                start: condition,
+                mentorId: mentorId,
+                isAvailable: true,
+            },
         });
         await this.timeslotRepo.remove(slots);
         return { isSuccess: true };
@@ -339,5 +356,60 @@ export class ServiceService {
             currentStartDate = currentStartDate.add(30, 'minutes'); // Add 30 min
         }
         return startDateSet;
+    }
+
+    async createTimeslotsBasedOnAvailability() {
+        const allAvailabilities = await this.availabilityRepo.find({
+            relations: ['daysOfWeek', 'servicesAccepted'],
+        });
+
+        for (const availability of allAvailabilities) {
+            // find next Sunday
+            const nextSunday = moment().tz(availability.timezone).startOf('day');
+            nextSunday.set(
+                'date',
+                nextSunday.get('date') + ((7 - nextSunday.get('day')) % 7 || 7)
+            );
+
+            const startDate = nextSunday.clone().add(3, 'weeks');
+            const endDate = nextSunday.clone().add(4, 'weeks');
+            const currentStartDate = startDate.clone();
+
+            while (currentStartDate.isBefore(endDate)) {
+                console.log(
+                    availability.daysOfWeek.map(d => d.value),
+                    currentStartDate.day()
+                );
+                if (
+                    availability.daysOfWeek
+                        .map(d => d.value)
+                        .includes(currentStartDate.day())
+                ) {
+                    // create timeslot
+                    const astart = moment(availability.start).tz(availability.timezone);
+                    const aend = moment(availability.end).tz(availability.timezone);
+                    const start = currentStartDate
+                        .set('hour', astart.get('hour'))
+                        .set('minute', astart.get('minute'))
+                        .toDate();
+                    const end = currentStartDate
+                        .set('hour', aend.get('hour'))
+                        .set('minute', aend.get('minute'))
+                        .toDate();
+                    if (
+                        this.isValidTimeForTimeSlot(start.toISOString()) &&
+                        this.isValidTimeForTimeSlot(end.toISOString())
+                    ) {
+                        const startDateSet = this.getStartDateSet(start, end);
+                        await this.addTimeSlot(
+                            availability.mentorId,
+                            startDateSet,
+                            availability.servicesAccepted
+                        );
+                    }
+                }
+                currentStartDate.add(1, 'day');
+            }
+        }
     }
 }

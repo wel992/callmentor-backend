@@ -27,6 +27,8 @@ import Timeslot from '@/entity/timeslot.entity';
 import { User } from '@/entity/user.entity';
 import { UserRole } from '@/entity/userRole.entity';
 import { FilterOperator, FilterSuffix } from 'nestjs-paginate';
+import { DayofWeek } from '@/entity/dayofweek.entity';
+import { Availability } from '@/entity/availability.entity';
 
 export const entityConfigs = {
     User: {
@@ -214,7 +216,7 @@ export const entityConfigs = {
         class: Company,
         paginateConfig: {
             sortableColumns: ['id', 'name'],
-            defaultSortBy: [['id', 'ASC']],
+            defaultSortBy: [['name', 'ASC']],
             searchableColumns: ['name'],
             filterableColumns: {
                 id: [FilterOperator.IN],
@@ -227,7 +229,7 @@ export const entityConfigs = {
         class: Field,
         paginateConfig: {
             sortableColumns: ['id', 'name'],
-            defaultSortBy: [['id', 'ASC']],
+            defaultSortBy: [['name', 'ASC']],
             searchableColumns: ['name'],
             filterableColumns: {
                 id: [FilterOperator.IN],
@@ -253,7 +255,7 @@ export const entityConfigs = {
         class: Location,
         paginateConfig: {
             sortableColumns: ['id', 'city'],
-            defaultSortBy: [['id', 'ASC']],
+            defaultSortBy: [['city', 'ASC']],
             searchableColumns: ['city'],
             filterableColumns: {
                 id: [FilterOperator.IN],
@@ -307,7 +309,7 @@ export const entityConfigs = {
             relations: ['serviceType', 'files'],
             sortableColumns: ['serviceType.name', 'serviceType.order'],
             defaultSortBy: [['serviceType.order', 'ASC']],
-            searchableColumns: ['serviceType.name', 'description', 'duration', 'price'],
+            searchableColumns: ['serviceType.name', 'description', 'price'],
             filterableColumns: {
                 id: [FilterOperator.IN],
                 mentorId: [FilterOperator.EQ],
@@ -426,7 +428,7 @@ export const entityConfigs = {
         class: Expertise,
         paginateConfig: {
             sortableColumns: ['id', 'name'],
-            defaultSortBy: [['id', 'ASC']],
+            defaultSortBy: [['name', 'ASC']],
             searchableColumns: ['name'],
             filterableColumns: {
                 id: [FilterOperator.IN],
@@ -439,7 +441,7 @@ export const entityConfigs = {
         class: Language,
         paginateConfig: {
             sortableColumns: ['id', 'name'],
-            defaultSortBy: [['id', 'ASC']],
+            defaultSortBy: [['name', 'ASC']],
             searchableColumns: ['name'],
             filterableColumns: {
                 id: [FilterOperator.IN],
@@ -465,7 +467,7 @@ export const entityConfigs = {
         class: Major,
         paginateConfig: {
             sortableColumns: ['id', 'name'],
-            defaultSortBy: [['id', 'ASC']],
+            defaultSortBy: [['name', 'ASC']],
             searchableColumns: ['name'],
             filterableColumns: {
                 id: [FilterOperator.IN],
@@ -554,5 +556,42 @@ export const entityConfigs = {
         },
         reportableColumns: ['id'],
         noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
+    },
+    DayofWeek: {
+        class: DayofWeek,
+        paginateConfig: {
+            sortableColumns: ['id', 'name', 'value'],
+            defaultSortBy: [['id', 'ASC']],
+            searchableColumns: ['name', 'value'],
+            filterableColumns: {
+                id: [FilterOperator.IN],
+            },
+        },
+        reportableColumns: ['name', 'value'],
+        noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
+    },
+    Availability: {
+        class: Availability,
+        paginateConfig: {
+            relations: [
+                'mentor',
+                'daysOfWeek',
+                'servicesAccepted',
+                'servicesAccepted.serviceType',
+            ],
+            sortableColumns: ['id', 'start', 'end'],
+            defaultSortBy: [['id', 'ASC']],
+            searchableColumns: ['servicesAccepted.serviceType.name'],
+            filterableColumns: {
+                id: [FilterOperator.IN],
+                mentorId: [FilterOperator.EQ],
+            },
+        },
+        reportableColumns: ['start', 'end', 'timezone'],
+        noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
+        self: {
+            field: 'mentorId',
+            currentUserValue: 'mentorId',
+        },
     },
 };
