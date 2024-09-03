@@ -6,7 +6,7 @@ import { Service } from '@/entity/service.entity';
 import Timeslot from '@/entity/timeslot.entity';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, MoreThan, Repository } from 'typeorm';
+import { Between, In, MoreThan, MoreThanOrEqual, Repository } from 'typeorm';
 import * as moment from 'moment';
 import 'moment-timezone';
 import { warn } from 'console';
@@ -174,12 +174,25 @@ export class ServiceService {
             where: {
                 start: In(startTimes),
                 mentorId: mentorId,
+                isAvailable: true,
             },
         });
-        slots.forEach(async slot => {
-            if (slot.isAvailable) {
-                slot.deletedAt = new Date(); //Only delete timeslots that are available.
-            }
+        await this.timeslotRepo.remove(slots);
+        return { isSuccess: true };
+    }
+
+    async batchDeleteTimeSlot(mentorId: number, start: Date, end?: Date) {
+        let condition = MoreThanOrEqual(start);
+        if (end) {
+            const realEnd = moment(end).subtract(1, 'seconds').toDate();
+            condition = Between(start, realEnd);
+        }
+        const slots = await this.timeslotRepo.find({
+            where: {
+                start: condition,
+                mentorId: mentorId,
+                isAvailable: true,
+            },
         });
         await this.timeslotRepo.remove(slots);
         return { isSuccess: true };
