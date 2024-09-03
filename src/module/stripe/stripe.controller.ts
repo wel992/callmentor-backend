@@ -139,4 +139,9 @@ export class StripeController {
             setTimeout(resolve, ms);
         });
     }
+
+    @Get('/UpdateStripeUsersPayout')
+    async UpdateStripeUsersPayout(){
+        await this.stripeService.updateStripAccount();
+    }
 }
