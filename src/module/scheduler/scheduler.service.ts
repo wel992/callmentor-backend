@@ -5,7 +5,7 @@ import { NotificationService } from '../notification/notification.service';
 import { MeetingService } from '../meeting/meeting.service';
 import { InjectRepository } from '@nestjs/typeorm';
 import Timeslot from '@/entity/timeslot.entity';
-import { Between, In, LessThan, Repository } from 'typeorm';
+import { Between, In, LessThan, LessThanOrEqual, Repository } from 'typeorm';
 import { StripeService } from '../stripe/stripe.service';
 import { Mentor } from '@/entity/mentor.entity';
 import { Order } from '@/entity/order.entity';
@@ -496,25 +496,19 @@ export class SchedulerService {
     }
 
     //Run Daily at 00:00 UTC
-    //Only soft delete time slots ending between now and 24 hours ago, in case more and more tasks to do.
+    //Hard delete time slots ending between now and 24 hours ago, in case more and more tasks to do.
     @Cron('0 0 0 * * *')
     async softDeleteOldTimeSlot() {
-        this.logger.log('Started soft delete old time slots job.');
+        this.logger.log('Started delete old time slots job.');
         const halfHourAgo = new Date();
         halfHourAgo.setMinutes(halfHourAgo.getMinutes() - 30);
-        const oneDayAgo = new Date();
-        oneDayAgo.setDate(oneDayAgo.getDate() - 1);
         const recordsToBeDeleted = await this.timeslotRepo.find({
-            where: { start: Between(oneDayAgo, halfHourAgo), deletedAt: null },
+            where: { start: LessThanOrEqual(halfHourAgo)},
         });
-        const numOfRecordsToBeDeleted = recordsToBeDeleted.length;
-        recordsToBeDeleted.forEach(record => {
-            record.deletedAt = new Date();
-        });
-        this.timeslotRepo.save(recordsToBeDeleted);
+        await this.timeslotRepo.remove(recordsToBeDeleted);
         this.logger.log(
-            'Executed soft delete old time slots job. ' +
-                numOfRecordsToBeDeleted +
+            'Executed delete old time slots job. ' +
+                recordsToBeDeleted.length +
                 ' timeslots deleted.'
         );
     }
@@ -689,27 +683,27 @@ export class SchedulerService {
 
     //Run Monthly on 28th at 00:00 UTC
     //Create payouts to send money from mentor's Stripe accounts to their bank accounts.
-    @Cron('0 0 0 28 * *')
-    async monthlyPayoutsForMentor() {
-        this.logger.log('Started monthly payout job.');
+    // @Cron('0 0 0 28 * *')
+    // async monthlyPayoutsForMentor() {
+    //     this.logger.log('Started monthly payout job.');
 
-        const allMentors = await this.mentorRepo.find({
-            relations: {
-                user: true,
-            },
-        });
-        const link = `${envConfigObj().general.frontendHost}/#/mentor/`;
-        allMentors.forEach(mentor => {
-            const emailContent = `Dear ${mentor.user.firstName} ${mentor.user.lastName}, this is your monthly payment notification from Callmentor. Your earnings from the Callmentor platform will be deposited into your bank account. Click <a href="${link}" target="_blank">here</a> to review your dashboard. Thank you for supporting Callmentor!`;
-            this.stripeServices.sendAllPayoutToMentor(mentor.userId);
-            this.notificationService.writeNotification(
-                mentor.userId,
-                mentor.user.email,
-                emailContent
-            );
-        });
-        this.logger.log('Executed monthly payout job.');
-    }
+    //     const allMentors = await this.mentorRepo.find({
+    //         relations: {
+    //             user: true,
+    //         },
+    //     });
+    //     const link = `${envConfigObj().general.frontendHost}/#/mentor/`;
+    //     allMentors.forEach(mentor => {
+    //         const emailContent = `Dear ${mentor.user.firstName} ${mentor.user.lastName}, this is your monthly payment notification from Callmentor. Your earnings from the Callmentor platform will be deposited into your bank account. Click <a href="${link}" target="_blank">here</a> to review your dashboard. Thank you for supporting Callmentor!`;
+    //         this.stripeServices.sendAllPayoutToMentor(mentor.userId);
+    //         this.notificationService.writeNotification(
+    //             mentor.userId,
+    //             mentor.user.email,
+    //             emailContent
+    //         );
+    //     });
+    //     this.logger.log('Executed monthly payout job.');
+    // }
 
     @Cron('0 0 0 28 * *')
     async createTimeslotsBasedOnAvailability() {
