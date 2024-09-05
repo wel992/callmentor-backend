@@ -1,5 +1,6 @@
 import {
     Column,
+    CreateDateColumn,
     DeleteDateColumn,
     Entity,
     ManyToOne,
@@ -14,7 +15,7 @@ export class Resume {
     @PrimaryGeneratedColumn()
     id: number;
 
-    @Column()
+    @Column({nullable: true})
     jobTitle: string;
 
     @ManyToOne(() => File, { createForeignKeyConstraints: false })
@@ -22,6 +23,11 @@ export class Resume {
 
     @ManyToOne(() => Mentee, { createForeignKeyConstraints: false })
     mentee: Mentee;
+
+    @CreateDateColumn({
+        default: () => 'getdate()',
+    })
+    public createdAt: Date;
 
     @UpdateDateColumn({
         default: () => 'getdate()',
