@@ -24,6 +24,9 @@ export class Resume {
     @ManyToOne(() => Mentee, { createForeignKeyConstraints: false })
     mentee: Mentee;
 
+    @Column()
+    menteeId: number;
+
     @CreateDateColumn({
         default: () => 'getdate()',
     })
