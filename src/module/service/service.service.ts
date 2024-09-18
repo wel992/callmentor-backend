@@ -359,8 +359,17 @@ export class ServiceService {
     }
 
     async createTimeslotsBasedOnAvailability() {
+        this.createTimeslotsBasedOnAvailabilityWithMentorId(-1, false);
+    }
+
+    async createTimeslotsBasedOnAvailabilityWithMentorId(
+        mentorId = -1,
+        startFromNow = false
+    ) {
+        const where = mentorId > 0 ? { mentorId } : undefined;
         const allAvailabilities = await this.availabilityRepo.find({
             relations: ['daysOfWeek', 'servicesAccepted'],
+            where,
         });
 
         for (const availability of allAvailabilities) {
@@ -371,15 +380,13 @@ export class ServiceService {
                 nextSunday.get('date') + ((7 - nextSunday.get('day')) % 7 || 7)
             );
 
-            const startDate = nextSunday.clone().add(3, 'weeks');
+            const startDate = startFromNow
+                ? nextSunday.clone()
+                : nextSunday.clone().add(3, 'weeks');
             const endDate = nextSunday.clone().add(4, 'weeks');
             const currentStartDate = startDate.clone();
 
             while (currentStartDate.isBefore(endDate)) {
-                console.log(
-                    availability.daysOfWeek.map(d => d.value),
-                    currentStartDate.day()
-                );
                 if (
                     availability.daysOfWeek
                         .map(d => d.value)

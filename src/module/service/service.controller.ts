@@ -111,6 +111,26 @@ export class ServiceController {
         );
     }
 
+    @Post('updateTimeRangeWithAvailability')
+    @UseGuards(AuthGuard('jwt'), LoggedInGuard())
+    async updateTimeRangeWithAvailability(
+        @CurrentUser() user: CurrentUserType,
+        @Body() body
+    ) {
+        await this.serviceService.batchDeleteTimeSlot(
+            user.mentorId,
+            new Date(),
+            undefined
+        );
+        await this.serviceService.createTimeslotsBasedOnAvailabilityWithMentorId(
+            user.mentorId,
+            true
+        );
+        return {
+            result: 'Success',
+        };
+    }
+
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
     @Post('checkIfHasResumeRewrite')
     async checkIfHasResumeRewrite(
