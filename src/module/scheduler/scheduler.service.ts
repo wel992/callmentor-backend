@@ -644,7 +644,7 @@ export class SchedulerService {
         }); //Find orders with Ended status and have been ended for more than 7 days
         
         allEnded7DaysAgoOrders.forEach(async order => {
-            //Check if there are pending report
+            //Check if there are report
             const report = await this.reportRepo.findOne({
                 where: { orderId: order.id },
             });

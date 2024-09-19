@@ -140,8 +140,8 @@ export class StripeController {
         });
     }
 
-    @Get('/UpdateStripeUsersPayout')
-    async UpdateStripeUsersPayout(){
-        await this.stripeService.updateStripAccount();
-    }
+    // @Get('/UpdateStripeUsersPayout')
+    // async UpdateStripeUsersPayout(){
+    //     await this.stripeService.updateStripAccount();
+    // }
 }
