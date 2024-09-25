@@ -2,22 +2,18 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { RealtimeService } from '../realtime/realtime.service';
 import { NotificationService } from '../notification/notification.service';
-import { MeetingService } from '../meeting/meeting.service';
 import { InjectRepository } from '@nestjs/typeorm';
 import Timeslot from '@/entity/timeslot.entity';
 import { Between, In, LessThan, LessThanOrEqual, Repository } from 'typeorm';
 import { StripeService } from '../stripe/stripe.service';
-import { Mentor } from '@/entity/mentor.entity';
 import { Order } from '@/entity/order.entity';
 import { Report } from '@/entity/report.entity';
 import { OrderService } from '../order/order.service';
-import { now } from 'moment';
 import { MeetingStatus } from '@/entity/meetingStatus.entity';
 import { Meeting } from '@/entity/meeting.entity';
 import { OrderStatus } from '@/entity/orderStatus.entity';
 import { ReportStatus } from '@/entity/reportStatus.entity';
 import { EventForICS } from '../ics/dto/eventModel.dto';
-import { IcsService } from '../ics/ics.service';
 import { envConfigObj } from '@/config';
 import { ServiceService } from '../service/service.service';
 
@@ -28,15 +24,11 @@ export class SchedulerService {
     constructor(
         private readonly realtimeService: RealtimeService,
         private readonly notificationService: NotificationService,
-        private readonly meetingSerivce: MeetingService,
         private readonly stripeServices: StripeService,
         private readonly orderServices: OrderService,
-        private readonly icsService: IcsService,
         private readonly serviceService: ServiceService,
         @InjectRepository(Timeslot)
         private readonly timeslotRepo: Repository<Timeslot>,
-        @InjectRepository(Mentor)
-        private readonly mentorRepo: Repository<Mentor>,
         @InjectRepository(Order)
         private readonly orderRepo: Repository<Order>,
         @InjectRepository(Report)
@@ -98,6 +90,7 @@ export class SchedulerService {
         meetings.forEach(meeting => {
             //Generate Meeting Event ics file
             const event: EventForICS = {
+                id: meeting.id,
                 title:
                     'Callmentor meeting between ' +
                     meeting.order.mentor.user.firstName +
@@ -121,8 +114,6 @@ export class SchedulerService {
                 mentorEmail: meeting.order.mentor.user.email,
                 menteeEmail: meeting.order.mentee.user.email,
             };
-            const icsString = this.icsService.createEvents([event]);
-
             const mentorUser = meeting.order.mentor.user;
             const menteeUser = meeting.order.mentee.user;
             const linkMentee = `${envConfigObj().general.frontendHost}/#/cospace`;
@@ -140,7 +131,7 @@ export class SchedulerService {
                 mentorUser.id,
                 mentorUser.email,
                 toMentorMessage,
-                icsString,
+                [event],
                 meetingLinkMentor
             );
             //To mentee
@@ -152,7 +143,7 @@ export class SchedulerService {
                 menteeUser.id,
                 menteeUser.email,
                 toMenteeMessage,
-                icsString,
+                [event],
                 meetingLinkMentee
             );
             this.logger.log(
@@ -225,6 +216,7 @@ export class SchedulerService {
 
                 //Generate Meeting Event ics file
                 const event: EventForICS = {
+                    id: meeting.id,
                     title:
                         'Callmentor meeting between ' +
                         meeting.order.mentor.user.firstName +
@@ -248,7 +240,6 @@ export class SchedulerService {
                     mentorEmail: meeting.order.mentor.user.email,
                     menteeEmail: meeting.order.mentee.user.email,
                 };
-                const icsString = this.icsService.createEvents([event]);
                 //Let both mentee and mentor know that the rescheduling request has been automatically rejected
                 const linkMentor = `${envConfigObj().general.frontendHost}/#/mentor/order-details/${meeting.order.id}`;
                 const linkMentee = `${envConfigObj().general.frontendHost}/#/order-details/${meeting.order.id}`;
@@ -264,7 +255,7 @@ export class SchedulerService {
                     meeting.order.mentee.userId,
                     meeting.order.mentee.user.email,
                     notificationContentMentee,
-                    icsString,
+                    [event],
                     meetingLinkMentee
                 );
                 this.realtimeService.publishNotificationToUserViaSocket(
@@ -275,7 +266,7 @@ export class SchedulerService {
                     meeting.order.mentor.userId,
                     meeting.order.mentor.user.email,
                     notificationContentMentor,
-                    icsString,
+                    [event],
                     meetingLinkMentor
                 );
             }
@@ -432,6 +423,7 @@ export class SchedulerService {
                 const meetings = order.meeting;
                 meetings.forEach(meeting => {
                     const event: EventForICS = {
+                        id: meeting.id,
                         title:
                             'Callmentor meeting between ' +
                             order.mentor.user.firstName +
@@ -457,7 +449,6 @@ export class SchedulerService {
                     };
                     events.push(event);
                 });
-                const icsString = this.icsService.createEvents(events);
                 //Notify mentor and mentee
                 const linkMentor = `${envConfigObj().general.frontendHost}/#/mentor/order-details/${order.id}`;
                 const linkMentee = `${envConfigObj().general.frontendHost}/#/order-details/${order.id}`;
@@ -474,7 +465,7 @@ export class SchedulerService {
                     order.mentor.userId,
                     order.mentor.user.email,
                     notificationContentMentor,
-                    icsString,
+                    events,
                     meetingLinkMentor
                 );
                 this.realtimeService.publishNotificationToUserViaSocket(
@@ -485,7 +476,7 @@ export class SchedulerService {
                     order.mentee.userId,
                     order.mentee.user.email,
                     notificationContentMentee,
-                    icsString,
+                    events,
                     meetingLinkMentee
                 );
             }

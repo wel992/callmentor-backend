@@ -1,10 +1,16 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import * as ics from 'ics';
 import { EventForICS } from './dto/eventModel.dto';
+import { Meeting } from '@/entity/meeting.entity';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class IcsService {
-    constructor() {}
+    constructor(
+        @InjectRepository(Meeting)
+        private readonly meetingRepo: Repository<Meeting>
+    ) {}
 
     /**
      * Create an ics string containing one or multiple events.
@@ -60,5 +66,47 @@ export class IcsService {
             throw new BadRequestException(error);
         }
         return value;
+    }
+
+    async createIcsStringWithMeetingId(meetingId: number) {
+        const meeting = await this.meetingRepo.findOneOrFail({
+            where: { id: meetingId },
+            relations: [
+                'order',
+                'order.service',
+                'order.service.serviceType',
+                'order.mentee',
+                'order.mentee.user',
+                'order.mentor',
+                'order.mentor.user',
+                'order.orderStatus',
+            ],
+        });
+        const eventForICS: EventForICS = {
+            id: meeting.id,
+            title:
+                'Callmentor meeting between ' +
+                meeting.order.mentor.user.firstName +
+                ' ' +
+                meeting.order.mentor.user.lastName +
+                ' and ' +
+                meeting.order.mentee.user.firstName +
+                ' ' +
+                meeting.order.mentee.user.lastName,
+            description: meeting.order.service.serviceType.name,
+            menteeName:
+                meeting.order.mentee.user.firstName +
+                ' ' +
+                meeting.order.mentee.user.lastName,
+            menteeEmail: meeting.order.mentee.user.email,
+            mentorName:
+                meeting.order.mentor.user.firstName +
+                ' ' +
+                meeting.order.mentor.user.lastName,
+            mentorEmail: meeting.order.mentor.user.email,
+            startUTC: meeting.start,
+            endUTC: meeting.end,
+        };
+        return this.createEvents([eventForICS]);
     }
 }
