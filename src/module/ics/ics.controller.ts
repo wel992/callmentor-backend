@@ -1,24 +1,20 @@
-import { Body, Controller, Get, Param, UseGuards, Res } from '@nestjs/common';
-import { Response } from 'express';
-import { AuthGuard } from '@nestjs/passport';
-import { ZoomMeetingService } from '../zoom/zoomMeeting.service';
-import { LoggedInGuard } from '@/guards/loggedIn.guard';
+import { Controller, Param, Get, Res } from '@nestjs/common';
 import { IcsService } from './ics.service';
+import { Response } from 'express';
 
 @Controller('calendar')
 export class IcsController {
     constructor(private readonly icsService: IcsService) {}
 
-    @Get('/:mentorId')
-    public async generateCalendar(
-        @Param('mentorId') mentorId: number,
+    @Get('/:meetingId')
+    public async getMeetingIcs(
+        @Param('meetingId') meetingId: number,
         @Res() res: Response
     ) {
-        const cal = await this.icsService.generateCalendar(mentorId);
+        const icsString = await this.icsService.createIcsStringWithMeetingId(meetingId);
         res.setHeader('Content-Disposition', 'attachment; filename="event.ics"');
         res.setHeader('Content-Type', 'text/calendar; charset=utf-8');
-
         // Send the iCal file as a string
-        res.send(cal.toString());
+        res.send(icsString);
     }
 }

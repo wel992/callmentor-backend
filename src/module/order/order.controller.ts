@@ -6,11 +6,8 @@ import {
     ParseIntPipe,
     Get,
     Param,
-    UnauthorizedException,
     BadRequestException,
     Delete,
-    Put,
-    ConflictException,
     ForbiddenException,
     InternalServerErrorException,
 } from '@nestjs/common';
@@ -28,7 +25,6 @@ import { RealtimeService } from '../realtime/realtime.service';
 import { NotificationService } from '../notification/notification.service';
 import { GoogleWPSService } from '../google/googleWPS.service';
 import { EventForICS } from '../ics/dto/eventModel.dto';
-import { IcsService } from '../ics/ics.service';
 import { envConfigObj } from '@/config';
 import { ReportDto } from './dto/report.dto';
 // import { SchedulerService } from '../scheduler/scheduler.service';
@@ -45,7 +41,6 @@ export class OrderController {
         private readonly realtimeService: RealtimeService,
         private readonly notificationService: NotificationService,
         private readonly googleWPSService: GoogleWPSService,
-        private readonly icsService: IcsService
         //
     ) {}
 
@@ -223,6 +218,7 @@ export class OrderController {
             const meetings = order.meeting;
             meetings.forEach(meeting => {
                 const event: EventForICS = {
+                    id: meeting.id,
                     title:
                         'Callmentor meeting between ' +
                         order.mentor.user.firstName +
@@ -244,7 +240,6 @@ export class OrderController {
                 };
                 events.push(event);
             });
-            const icsString = this.icsService.createEvents(events);
             //Send notification to mentor
             const link = `${envConfigObj().general.frontendHost}/#/mentor/order-details/${order.id}`;
             let createdOrderNotificationContent = `<p>${user.firstName} ${user.lastName} has just placed an order with you! Please go to <a href="${link}" target="_blank">order</a> and confirm the order.</p><p style="white-space: pre-line">Comment from ${order.mentee.user.firstName}: <br> ${order.comment}</p>`;
@@ -262,7 +257,7 @@ export class OrderController {
                 user.id,
                 order.mentor.user.email,
                 createdOrderNotificationContent,
-                icsString
+                events
             );
         }
         return { status: order.totalPrice === 0 ? 'complete' : session.status };
@@ -763,6 +758,7 @@ export class OrderController {
         const meetings = orderDetail.meetings;
         meetings.forEach(meeting => {
             const event: EventForICS = {
+                id: meeting.id,
                 title:
                     'Callmentor meeting between ' +
                     orderDetail.order.mentor.user.firstName +
@@ -784,8 +780,6 @@ export class OrderController {
             };
             events.push(event);
         });
-        const icsString = this.icsService.createEvents(events);
-
 
         const link = `${envConfigObj().general.frontendHost}/#/cospace`;
         const notificationContentToMentee = `Congratulations! Your mentor ${orderDetail.order.mentor.user.firstName} ${orderDetail.order.mentor.user.lastName} has just approved your order! Now you can check the upcoming events at <a href="${link}" target="_blank">Cospace</a>. `;
@@ -798,7 +792,7 @@ export class OrderController {
             user.id,
             orderDetail.order.mentee.user.email,
             notificationContentToMentee,
-            icsString
+            events
         );
         this.realtimeService.publishNotificationToUserViaSocket(
             orderDetail.order.mentor.userId,
@@ -808,7 +802,7 @@ export class OrderController {
             user.id,
             orderDetail.order.mentor.user.email,
             notificationContentToMentor,
-            icsString
+            events
         );
         return { status: 'Done' };
     }
@@ -961,6 +955,7 @@ export class OrderController {
         const meetings = order.meeting;
         meetings.forEach(meeting => {
             const event: EventForICS = {
+                id: meeting.id,
                 title:
                     'Callmentor meeting between ' +
                     order.mentor.user.firstName +
@@ -982,7 +977,6 @@ export class OrderController {
             };
             events.push(event);
         });
-        const icsString = this.icsService.createEvents(events);
 
         //Let mentee know about the approved changes
         const link = `${envConfigObj().general.frontendHost}/#/order-details/${order.id}`;
@@ -998,7 +992,7 @@ export class OrderController {
             user.id,
             meetingDetail.order.mentee.user.email,
             notificationContentToMentee,
-            icsString,
+            events,
             meetingLinkMentee
         );
         this.realtimeService.publishNotificationToUserViaSocket(
@@ -1009,7 +1003,7 @@ export class OrderController {
             user.id,
             meetingDetail.order.mentor.user.email,
             notificationContentToMentor,
-            icsString,
+            events,
             meetingLinkMentor
         );
 
@@ -1047,6 +1041,7 @@ export class OrderController {
         const meetings = order.meeting;
         meetings.forEach(meeting => {
             const event: EventForICS = {
+                id: meeting.id,
                 title:
                     'Callmentor meeting between ' +
                     order.mentor.user.firstName +
@@ -1068,7 +1063,6 @@ export class OrderController {
             };
             events.push(event);
         });
-        const icsString = this.icsService.createEvents(events);
         //Let mentee know about the approved changes
         const link = `${envConfigObj().general.frontendHost}/#/order-details/${order.id}`;
         const notificationContentToMentee = `Sorry, your mentor has just declined the new rescheduled time. The meeting will start at the original time as shown above. Please go to <a href="${link}" target="_blank">order</a> and check details.`;
@@ -1081,7 +1075,7 @@ export class OrderController {
             user.id,
             meetingDetail.order.mentee.user.email,
             notificationContentToMentee,
-            icsString,
+            events,
             meetingLinkMentee
         );
 

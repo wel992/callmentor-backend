@@ -19,7 +19,6 @@ import { NotificationModule } from '../notification/notification.module';
 // import { SchedulerModule } from '../scheduler/scheduler.module';
 import { ScheduleModule } from '@nestjs/schedule';
 import { ServiceModule } from '../service/service.module';
-import { IcsModule } from '../ics/ics.module';
 import { Report } from '@/entity/report.entity';
 import { ReportStatus } from '@/entity/reportStatus.entity';
 
@@ -46,7 +45,6 @@ import { ReportStatus } from '@/entity/reportStatus.entity';
         ScheduleModule,
         ServiceModule,
         GoogleModule,
-        IcsModule
     ],
     controllers: [OrderController],
     providers: [OrderService],
