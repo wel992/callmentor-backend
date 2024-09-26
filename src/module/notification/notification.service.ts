@@ -89,7 +89,7 @@ export class NotificationService {
             <td align="left" style="vertical-align:top;border-collapse:collapse;color:#141414;word-break:break-word;padding:10px;font-family:'Source Sans Pro',sans-serif">
             <div align="left"><a href="` +
                 callLink +
-                `" style="box-sizing:border-box;display:inline-block;text-decoration:none;text-align:center;color:#ffffff;background-color:#082fd5;border-radius:4px;width:auto;max-width:100%;word-break:break-word;word-wrap:break-word;font-size:14px" target="_blank"><span style="display:block;padding:10px 40px;line-height:120%"><span style="line-height:16.8px">Join
+                `" style="box-sizing:border-box;display:inline-block;text-decoration:none;text-align:center;color:#ffffff;background-color:#2563EB;border-radius:4px;width:auto;max-width:100%;word-break:break-word;word-wrap:break-word;font-size:14px" target="_blank"><span style="display:block;padding:10px 40px;line-height:120%"><span style="line-height:16.8px">Join
             call</span></span> </a></div>
             </td>
             </tr>
@@ -146,10 +146,10 @@ export class NotificationService {
                 <tbody>
                 <tr style="vertical-align:top;border-collapse:collapse">
                 <td align="left" style="vertical-align:top;border-collapse:collapse;color:#141414;word-break:break-word;padding:10px;font-family:'Source Sans Pro',sans-serif">
-                <div align="left"><a href="${googleCalendarLink}" style="box-sizing:border-box;display:inline-block;text-decoration:none;text-align:center;color:#ffffff;background-color:#082fd5;border-radius:4px;width:auto;max-width:100%;word-break:break-word;word-wrap:break-word;font-size:14px" target="_blank"><span style="display:block;padding:10px 40px;line-height:120%"><span style="line-height:16.8px">Google</span></span> </a></div>
+                <div align="left"><a href="${googleCalendarLink}" style="box-sizing:border-box;display:inline-block;text-decoration:none;text-align:center;color:#ffffff;background-color:#2563EB;border-radius:4px;width:auto;max-width:100%;word-break:break-word;word-wrap:break-word;font-size:14px" target="_blank"><span style="display:block;padding:10px 40px;line-height:120%"><span style="line-height:16.8px">Google</span></span> </a></div>
                 </td>
                 <td align="left" style="vertical-align:top;border-collapse:collapse;color:#141414;word-break:break-word;padding:10px;font-family:'Source Sans Pro',sans-serif">
-                    <div align="left"><a href="${outlookCalendarLink}" style="box-sizing:border-box;display:inline-block;text-decoration:none;text-align:center;color:#ffffff;background-color:#082fd5;border-radius:4px;width:auto;max-width:100%;word-break:break-word;word-wrap:break-word;font-size:14px" target="_blank"><span style="display:block;padding:10px 40px;line-height:120%"><span style="line-height:16.8px">Outlook</span></span> </a></div>
+                    <div align="left"><a href="${outlookCalendarLink}" style="box-sizing:border-box;display:inline-block;text-decoration:none;text-align:center;color:#ffffff;background-color:#2563EB;border-radius:4px;width:auto;max-width:100%;word-break:break-word;word-wrap:break-word;font-size:14px" target="_blank"><span style="display:block;padding:10px 40px;line-height:120%"><span style="line-height:16.8px">Outlook/iCal</span></span> </a></div>
                     </td>
                 </tr>
                 </tbody>
