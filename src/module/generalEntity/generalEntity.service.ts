@@ -280,8 +280,8 @@ export class GeneralEntityService {
         entities: any[]
     ): Promise<any[]> {
         const repository = this.dataSource.getRepository(entityType);
-        const createdEntities = repository.create(entities) as any[];
-        const result = await repository.save(createdEntities);
+        // const createdEntities = repository.create(entities) as any[];
+        const result = await repository.save(entities);
         return result;
     }
 
