@@ -56,10 +56,11 @@ export class ServiceService {
                 service = await this.serviceRepo.save({
                     serviceType,
                     mentorId: currentUser.mentorId,
-                    isAvailable: serviceType.name.startsWith('Free'),
-                    description: serviceType.name.startsWith('Free')
-                        ? 'Come and book a free session with me for career and networking!'
-                        : null,
+                    isAvailable: serviceType.name === 'Coffee Chat',
+                    description:
+                        serviceType.name === 'Coffee Chat'
+                            ? 'Come and book a Coffee Chat with me for career and networking!'
+                            : null,
                 });
                 services.push(service);
             }
@@ -76,7 +77,7 @@ export class ServiceService {
         });
         let hasResumeRewrite = false;
         services.forEach(service => {
-            if (service.serviceType?.name === 'Resume Rewrite') {
+            if (service.serviceType?.name === 'Resume Writing') {
                 hasResumeRewrite = true;
             }
         });
