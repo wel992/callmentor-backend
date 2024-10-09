@@ -304,7 +304,7 @@ export class ServiceService {
                 mentorId: mentorId,
                 isAvailable: true,
                 deletedAt: null,
-                start: MoreThan(moment().add(36, 'hours').toDate()), //Can only order service at least 36 hours later.
+                start: MoreThan(moment().add(36, 'hours').startOf('day').toDate()), //Can only order service at least 36 hours later.
             },
             relations: {
                 servicesAccepted: true,
