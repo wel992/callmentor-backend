@@ -255,7 +255,7 @@ export class OrderService {
     getServicePrice(service: Service, file: File) {
         let price = 0;
         switch (service.serviceType.name.toLowerCase()) {
-            case 'resume review':
+            case 'Resume Polishing':
                 price = this.resumeReviewPrice(file?.wordCount || 500, service.price);
                 break;
             default:
