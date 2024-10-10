@@ -18,10 +18,10 @@ async function bootstrap() {
 
     // Custom middleware to detect LinkedIn crawler and only use prerender for it
     app.use((req, res, next) => {
-        const userAgent = req.headers['user-agent'] || '';
+        const origin = req.headers['origin'] || '';
 
-        // LinkedIn user agent contains 'LinkedInBot'
-        if (userAgent.includes('LinkedInBot')) {
+        // LinkedIn access: origin is www.linkedin.com
+        if (origin === 'https://www.linkedin.com') {
             prerender(req, res, next);
         } else {
             next(); // Skip prerender for other user agents
