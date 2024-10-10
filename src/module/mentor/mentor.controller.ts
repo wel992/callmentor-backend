@@ -33,21 +33,18 @@ export class MentorController {
         const origin = req.headers.origin || '';
         const mentor = await this.mentorService.getMentorProfile(mentorId);
         const mentorName = `${mentor.user.firstName} ${mentor.user.lastName}`;
-        // if (
-        //     userAgent.includes('LinkedInBot') &&
-        //     origin.includes('https://www.linkedin.com')
-        // ) {
-        // send from linkedin
-        return res.render('mentor-profile', {
-            mentorName: mentorName,
-            description: mentor.description,
-            imgUrl: `${envConfigObj().general.host}/file/azure/${mentor.user.avatarId}`,
-            url: `${envConfigObj().general.host}/mentor/profile/${mentorId}`,
-        });
-        // }
-        // return res.redirect(
-        //     `${envConfigObj().general.frontendHost}/#/mentor-profile/${mentorId}/${mentorName.toLowerCase().replaceAll(' ', '-')}`
-        // );
+        if (origin.includes('https://www.linkedin.com')) {
+            // send from linkedin
+            return res.render('mentor-profile', {
+                mentorName: mentorName,
+                description: mentor.description,
+                imgUrl: `${envConfigObj().general.host}/file/azure/${mentor.user.avatarId}`,
+                url: `${envConfigObj().general.host}/mentor/profile/${mentorId}`,
+            });
+        }
+        return res.redirect(
+            `${envConfigObj().general.frontendHost}/#/mentor-profile/${mentorId}/${mentorName.toLowerCase().replaceAll(' ', '-')}`
+        );
     }
 
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
