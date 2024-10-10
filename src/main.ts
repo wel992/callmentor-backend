@@ -14,14 +14,14 @@ async function bootstrap() {
      * Prerender Configuration
      */
     prerender.set('prerenderToken', envConfigObj().prerenderToken);
-    prerender.whitelisted = ['/#/mentor-profile/.*', '/#/mentor/mentor-profile/.*'];
+    prerender.set('whitelist', ['/#/mentor-profile/.*', '/#/mentor/mentor-profile/.*']);
 
     // Custom middleware to detect LinkedIn crawler and only use prerender for it
     app.use((req, res, next) => {
-        const origin = req.headers['origin'] || '';
+        const userAgent = req.headers['user-agent'] || '';
 
-        // LinkedIn access: origin is www.linkedin.com
-        if (origin === 'https://www.linkedin.com') {
+        // LinkedIn user agent contains 'LinkedInBot'
+        if (userAgent.includes('LinkedInBot')) {
             prerender(req, res, next);
         } else {
             next(); // Skip prerender for other user agents
