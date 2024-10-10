@@ -25,7 +25,7 @@ export const envConfigObj = (): Configurations => ({
             migrations: [__dirname + '/../migrations/**/*{.ts,.js}'],
             migrationsTableName: 'custom_migration_table',
             requestTimeout: 30000,
-            migrationsRun: true
+            migrationsRun: true,
         },
     ],
     jwt: {
@@ -46,7 +46,7 @@ export const envConfigObj = (): Configurations => ({
             dir: join(__dirname, '/../../templates'),
             adapter: new EjsAdapter(),
             options: {
-              strict: false,
+                strict: false,
             },
         },
     },
@@ -76,13 +76,14 @@ export const envConfigObj = (): Configurations => ({
     },
     googleSSO: {
         clientId: process.env.GOOGLE_CLIENT_ID,
-        secret: process.env.GOOGLE_SECRET
+        secret: process.env.GOOGLE_SECRET,
     },
     linkedInSSO: {
         clientId: process.env.LINKEDIN_CLIENT_ID,
-        secret: process.env.LINKEDIN_SECRET
+        secret: process.env.LINKEDIN_SECRET,
     },
-    workingEnvironment: process.env.workingEnvironment || "development"
+    workingEnvironment: process.env.workingEnvironment || 'development',
+    prerenderToken: process.env.PRERENDER_TOKEN,
 });
 
 /**
@@ -102,8 +103,9 @@ export interface Configurations {
     azureStorage?: AzureStorageOptions;
     stripe?: StripeOptions;
     googleSSO?: SSOOptions;
-    linkedInSSO?:SSOOptions;
-    workingEnvironment?:string;
+    linkedInSSO?: SSOOptions;
+    workingEnvironment?: string;
+    prerenderToken?: string;
 }
 
 export interface GeneralOptions {
