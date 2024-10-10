@@ -4,13 +4,17 @@ import {
     Get,
     Param,
     ParseIntPipe,
+    Res,
     UseGuards,
+    Req,
 } from '@nestjs/common';
 import { MentorService } from './mentor.service';
 import { CurrentUser } from '@/decorators/currentUser.decorator';
 import { CurrentUserType } from '@/decorators/currentUserType';
 import { AuthGuard } from '@nestjs/passport';
 import { LoggedInGuard } from '@/guards/loggedIn.guard';
+import { Request, Response } from 'express';
+import { envConfigObj } from '@/config';
 
 @Controller('mentor')
 export class MentorController {
@@ -18,6 +22,33 @@ export class MentorController {
         private readonly mentorService: MentorService
         //
     ) {}
+
+    @Get('/profile/:mentorId')
+    async mentorProfile(
+        @Req() req: Request,
+        @Res() res: Response,
+        @Param('mentorId', ParseIntPipe) mentorId: number
+    ) {
+        const userAgent = req.headers['user-agent'] || '';
+        const origin = req.headers.origin || '';
+        const mentor = await this.mentorService.getMentorProfile(mentorId);
+        const mentorName = `${mentor.user.firstName} ${mentor.user.lastName}`;
+        if (
+            userAgent.includes('LinkedInBot') &&
+            origin.includes('https://www.linkedin.com')
+        ) {
+            // send from linkedin
+            return res.render('mentor-profile', {
+                mentorName: mentorName,
+                description: mentor.description,
+                imageUrl: `${envConfigObj().general.host}/file/azure/${mentor.user.avatarId}`,
+                url: `${envConfigObj().general.host}/mentor/profile/${mentorId}`,
+            });
+        }
+        return res.redirect(
+            `${envConfigObj().general.frontendHost}/#/mentor-profile/${mentorId}/${mentorName.toLowerCase().replaceAll(' ', '-')}`
+        );
+    }
 
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
     @Get('/updateMentorStatus/:mentorId/:statusName')
