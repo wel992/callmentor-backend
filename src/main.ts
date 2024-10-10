@@ -3,30 +3,16 @@ import { AppModule } from './app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { Logger } from '@nestjs/common';
 import { envConfigObj } from './config';
-import * as prerender from 'prerender-node';
+import { NestExpressApplication } from '@nestjs/platform-express';
+import { join } from 'path';
 
 async function bootstrap() {
-    const app = await NestFactory.create(AppModule, {
+    const app = await NestFactory.create<NestExpressApplication>(AppModule, {
         logger: ['log', 'debug', 'error', 'warn'],
     });
 
-    /**
-     * Prerender Configuration
-     */
-    prerender.set('prerenderToken', envConfigObj().prerenderToken);
-    prerender.set('whitelist', ['/#/mentor-profile/.*', '/#/mentor/mentor-profile/.*']);
-
-    // Custom middleware to detect LinkedIn crawler and only use prerender for it
-    app.use((req, res, next) => {
-        const userAgent = req.headers['user-agent'] || '';
-
-        // LinkedIn user agent contains 'LinkedInBot'
-        if (userAgent.includes('LinkedInBot')) {
-            prerender(req, res, next);
-        } else {
-            next(); // Skip prerender for other user agents
-        }
-    });
+    app.setBaseViewsDir(join(__dirname, '..', 'views'));
+    app.setViewEngine('hbs');
 
     /**
      * Cors Configuration

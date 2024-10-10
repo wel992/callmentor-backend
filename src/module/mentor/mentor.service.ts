@@ -20,6 +20,13 @@ export class MentorService {
         private readonly mailerService: MailerService
     ) {}
 
+    async getMentorProfile(mentorId: number) {
+        return await this.mentorRepo.findOneOrFail({
+            where: { id: mentorId },
+            relations: ['user'],
+        });
+    }
+
     async updateMentorStatus(mentorId: number, statusName: string) {
         const mentor = await this.mentorRepo.findOneOrFail({
             where: { id: mentorId },

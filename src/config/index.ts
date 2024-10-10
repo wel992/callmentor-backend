@@ -83,7 +83,6 @@ export const envConfigObj = (): Configurations => ({
         secret: process.env.LINKEDIN_SECRET,
     },
     workingEnvironment: process.env.workingEnvironment || 'development',
-    prerenderToken: process.env.PRERENDER_TOKEN,
 });
 
 /**
@@ -105,7 +104,6 @@ export interface Configurations {
     googleSSO?: SSOOptions;
     linkedInSSO?: SSOOptions;
     workingEnvironment?: string;
-    prerenderToken?: string;
 }
 
 export interface GeneralOptions {
