@@ -3,10 +3,29 @@ import { AppModule } from './app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { Logger } from '@nestjs/common';
 import { envConfigObj } from './config';
+import * as prerender from 'prerender-node';
 
 async function bootstrap() {
     const app = await NestFactory.create(AppModule, {
         logger: ['log', 'debug', 'error', 'warn'],
+    });
+
+    /**
+     * Prerender Configuration
+     */
+    prerender.set('prerenderToken', envConfigObj().prerenderToken);
+    prerender.whitelisted = ['/#/mentor-profile/.*', '/#/mentor/mentor-profile/.*'];
+
+    // Custom middleware to detect LinkedIn crawler and only use prerender for it
+    app.use((req, res, next) => {
+        const userAgent = req.headers['user-agent'] || '';
+
+        // LinkedIn user agent contains 'LinkedInBot'
+        if (userAgent.includes('LinkedInBot')) {
+            prerender(req, res, next);
+        } else {
+            next(); // Skip prerender for other user agents
+        }
     });
 
     /**
