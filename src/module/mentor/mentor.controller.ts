@@ -57,7 +57,7 @@ export class MentorController {
         if (
             !user.isSuperadmin &&
             (user.mentorId !== mentorId ||
-                !['Reviewing', 'Connecting Payout', 'Adding Availability'].includes(
+                !['Reviewing', 'Linking Payout', 'Adding Availability'].includes(
                     statusName
                 ))
         ) {
