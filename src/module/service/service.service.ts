@@ -382,7 +382,7 @@ export class ServiceService {
             );
 
             const startDate = startFromNow
-                ? nextSunday.clone()
+                ? moment().tz(availability.timezone).startOf('day')
                 : nextSunday.clone().add(3, 'weeks');
             const endDate = nextSunday.clone().add(4, 'weeks');
             const currentStartDate = startDate.clone();
