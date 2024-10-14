@@ -646,7 +646,7 @@ export class SchedulerService {
                     //Issue the transfer
                     try{
                         await this.stripeServices.sendMoneyToMentor(
-                            order.totalPrice * 0.9, // 10% Commission fee.
+                            order.totalPrice, // now no Commission fee.
                             order.mentorId
                         );
                         //Mark this order from Ended to Completed
