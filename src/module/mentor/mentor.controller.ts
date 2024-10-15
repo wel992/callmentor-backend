@@ -37,18 +37,19 @@ export class MentorController {
             origin.includes('https://www.linkedin.com') ||
             userAgent.includes('LinkedInBot') ||
             userAgent.includes('https://www.linkedin.com');
-        // if (checkIfFromLinkedin) {
+        if (checkIfFromLinkedin) {
         // send from linkedin
-        return res.render('mentor-profile', {
-            mentorName: `${mentorName}-${checkIfFromLinkedin}-${origin}-${userAgent}`,
-            description: mentor.description,
-            imgUrl: `${envConfigObj().general.host}/file/azure/${mentor.user.avatarId}`,
-            url: `${envConfigObj().general.host}/mentor/profile/${mentorId}`,
-        });
-        // }
-        // return res.redirect(
-        //     `${envConfigObj().general.frontendHost}/#/mentor-profile/${mentorId}/${mentorName.toLowerCase().replaceAll(' ', '-')}`
-        // );
+            return res.render('mentor-profile', {
+                mentorName,
+                description: mentor.description,
+                imgUrl: `${envConfigObj().general.host}/file/azure/${mentor.user.avatarId}`,
+                url: `${envConfigObj().general.host}/mentor/profile/${mentorId}`,
+            });
+        } else {
+            return res.redirect(
+                `${envConfigObj().general.frontendHost}/#/mentor-profile/${mentorId}/${mentorName.toLowerCase().replaceAll(' ', '-')}`
+            );
+        }
     }
 
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
