@@ -38,7 +38,7 @@ export class MentorController {
             userAgent.includes('LinkedInBot') ||
             userAgent.includes('https://www.linkedin.com');
         if (checkIfFromLinkedin) {
-        // send from linkedin
+            // send from linkedin
             return res.render('mentor-profile', {
                 mentorName,
                 description: mentor.description,
