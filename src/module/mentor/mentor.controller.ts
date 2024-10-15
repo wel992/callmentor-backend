@@ -36,7 +36,7 @@ export class MentorController {
         // if (origin.includes('https://www.linkedin.com')) {
         // send from linkedin
         return res.render('mentor-profile', {
-            mentorName: origin,
+            mentorName: `${userAgent}--${origin}--${mentorName}`,
             description: mentor.description,
             imgUrl: `${envConfigObj().general.host}/file/azure/${mentor.user.avatarId}`,
             url: `${envConfigObj().general.host}/mentor/profile/${mentorId}`,
