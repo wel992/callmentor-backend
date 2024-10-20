@@ -97,7 +97,7 @@ export class AuthService {
         if (!user.passwordHashed) {
             // external login
             throw new BadRequestException(
-                'Error: Email already used in external signin method. Please try Google or Linkedin!'
+                'Error: This email is already linked with an external sign-in method. Please try signing in with Google or LinkedIn!'
             );
         }
 
