@@ -426,9 +426,7 @@ export class AuthService {
             mentorId: mentor?.id,
             menteeId: mentee?.id,
             externalLogin: externalLogin?.identityProvider,
-            mentorActive: ['Done', 'Connecting Payout'].includes(
-                mentor?.mentorStatus.name
-            ),
+            mentorActive: ['Done', 'Linking Payout'].includes(mentor?.mentorStatus.name),
             payoutReady: mentor?.mentorStatus.name === 'Done',
             unReadMessages: unreadNotifications,
         };
