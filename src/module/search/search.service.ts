@@ -122,7 +122,7 @@ export class SearchService {
         //Get all mentor ids with conditions above, as well as satisfying location and expertise constraint.
         const mentorsId = await this.mentorRepo.find({
             where: {
-                id: In(Array.from(mentorWithSlots.map(c => c.mentorId))),
+                id: In(Array.from(new Set(mentorWithSlots.map(c => c.mentorId)))),
                 locationId:
                     searchPayload.locationId?.length > 0
                         ? In(searchPayload.locationId)

@@ -118,11 +118,6 @@ export class AuthService {
         let school = null;
         if (!isMentor) {
             school = await this.getSchoolByPostfix(email);
-            if (!school) {
-                throw new BadRequestException(
-                    'Error: Invalid edu Email! Please use a different email.'
-                );
-            }
         }
         // check if email is already registered in both email field and eduEmail field.
         const tryGetUser = await this.userRepo.findOne({
@@ -156,11 +151,6 @@ export class AuthService {
                     },
                 });
                 user.userRoles = userRoles;
-                if (isMentor) {
-                    user.eduEmail = null;
-                } else {
-                    user.eduEmail = email;
-                }
                 user = await this.userRepo.save(user);
                 if (isMentor) {
                     let mentor = new Mentor();
@@ -182,14 +172,8 @@ export class AuthService {
     }
 
     async signupExternal(signupDto: SignupExternalDto): Promise<User> {
-        const {
-            email,
-            eduEmail,
-            oneTimePassword,
-            externalLoginId,
-            isMentor,
-            identityProvider,
-        } = signupDto;
+        const { email, oneTimePassword, externalLoginId, isMentor, identityProvider } =
+            signupDto;
 
         if (this.identityProviderList.indexOf(identityProvider) == -1) {
             throw new BadRequestException('Invalid identity provider.');
@@ -198,12 +182,7 @@ export class AuthService {
         // check if edu email if mentee
         let school = null;
         if (!isMentor) {
-            school = await this.getSchoolByPostfix(eduEmail);
-            if (!school) {
-                throw new BadRequestException(
-                    'Error: Invalid edu Email! Please use a different email.'
-                );
-            }
+            school = await this.getSchoolByPostfix(email);
         }
         // check if email is already registered
         const tryGetUser = await this.userRepo.findOne({
@@ -230,33 +209,14 @@ export class AuthService {
             );
         }
 
-        if (!isMentor) {
-            // check if email is already registered
-            const tryGetUserFromEduEmail = await this.userRepo.findOne({
-                where: [
-                    {
-                        email: eduEmail,
-                    },
-                    {
-                        eduEmail: eduEmail,
-                    },
-                ],
-            });
-            if (tryGetUserFromEduEmail) {
-                throw new BadRequestException(
-                    'Error: Edu Email already used! Please use a different email.'
-                );
-            }
-        }
-
         let passwordPassed = false;
 
-        if (isMentor && !oneTimePassword) {
+        if (!oneTimePassword) {
             passwordPassed = true;
         } else {
             const oneTimePasswords = await this.oneTimePasswordRepo.find({
                 where: {
-                    email: isMentor ? email : eduEmail,
+                    email,
                     expire: MoreThanOrEqual(new Date()),
                 },
             });
@@ -273,7 +233,6 @@ export class AuthService {
         } else {
             let user = new User();
             user.email = email;
-            user.eduEmail = isMentor ? null : eduEmail;
             user.passwordHashed = null;
             const userRoles = await this.userRoleRepo.find({
                 where: {
@@ -608,11 +567,6 @@ export class AuthService {
                 emailPostfix: last_two_postfix,
             },
         });
-        if (!school) {
-            throw new BadRequestException(
-                'School does not exist or you are not using an education email!'
-            );
-        }
         return school;
     }
 }

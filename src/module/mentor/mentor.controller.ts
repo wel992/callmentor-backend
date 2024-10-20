@@ -33,18 +33,23 @@ export class MentorController {
         const origin = req.headers.origin || '';
         const mentor = await this.mentorService.getMentorProfile(mentorId);
         const mentorName = `${mentor.user.firstName} ${mentor.user.lastName}`;
-        if (origin.includes('https://www.linkedin.com')) {
+        const checkIfFromLinkedin =
+            origin.includes('https://www.linkedin.com') ||
+            userAgent.includes('LinkedInBot') ||
+            userAgent.includes('https://www.linkedin.com');
+        if (checkIfFromLinkedin) {
             // send from linkedin
             return res.render('mentor-profile', {
-                mentorName: mentorName,
+                mentorName,
                 description: mentor.description,
                 imgUrl: `${envConfigObj().general.host}/file/azure/${mentor.user.avatarId}`,
                 url: `${envConfigObj().general.host}/mentor/profile/${mentorId}`,
             });
+        } else {
+            return res.redirect(
+                `${envConfigObj().general.frontendHost}/#/mentor-profile/${mentorId}/${mentorName.toLowerCase().replaceAll(' ', '-')}`
+            );
         }
-        return res.redirect(
-            `${envConfigObj().general.frontendHost}/#/mentor-profile/${mentorId}/${mentorName.toLowerCase().replaceAll(' ', '-')}`
-        );
     }
 
     @UseGuards(AuthGuard('jwt'), LoggedInGuard())
