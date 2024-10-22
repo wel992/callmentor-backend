@@ -23,6 +23,8 @@ import { SchedulerModule } from './module/scheduler/scheduler.module';
 import { SearchModule } from './module/search/search.module';
 import { MentorModule } from './module/mentor/mentor.module';
 import { SchedulerOnDemandModule } from './module/schedulerOnDemand/schedulerOnDemand.module';
+import { APP_FILTER } from '@nestjs/core';
+import { NotFoundExceptionFilter } from './notFoundExceptionFilter';
 
 @Injectable()
 export class StartupService implements OnApplicationBootstrap {
@@ -112,6 +114,12 @@ export class StartupService implements OnApplicationBootstrap {
         //Start scheduler only on production mode.
         ...(envConfigObj().workingEnvironment == 'production' ? [SchedulerModule] : []),
     ],
-    providers: [StartupService],
+    providers: [
+        StartupService,
+        {
+            provide: APP_FILTER,
+            useClass: NotFoundExceptionFilter,
+        },
+    ],
 })
 export class AppModule {}
