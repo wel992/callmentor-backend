@@ -381,7 +381,7 @@ export const entityConfigs = {
                 'meeting.meetingStatus',
                 'report',
             ],
-            sortableColumns: ['meeting.start'],
+            sortableColumns: ['meeting.start', 'orderStatusId'],
             defaultSortBy: [['meeting.start', 'ASC']],
             searchableColumns: [],
             filterableColumns: {
