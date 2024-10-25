@@ -29,6 +29,7 @@ import { UserRole } from '@/entity/userRole.entity';
 import { FilterOperator, FilterSuffix } from 'nestjs-paginate';
 import { DayofWeek } from '@/entity/dayofweek.entity';
 import { Availability } from '@/entity/availability.entity';
+import { Resume } from '@/entity/resume.entity';
 
 export const entityConfigs = {
     User: {
@@ -380,7 +381,7 @@ export const entityConfigs = {
                 'meeting.meetingStatus',
                 'report',
             ],
-            sortableColumns: ['meeting.start'],
+            sortableColumns: ['meeting.start', 'orderStatusId'],
             defaultSortBy: [['meeting.start', 'ASC']],
             searchableColumns: [],
             filterableColumns: {
@@ -592,6 +593,25 @@ export const entityConfigs = {
         self: {
             field: 'mentorId',
             currentUserValue: 'mentorId',
+        },
+    },
+    Resume: {
+        class: Resume,
+        paginateConfig: {
+            relations: ['file'],
+            sortableColumns: ['id'],
+            defaultSortBy: [['id', 'ASC']],
+            searchableColumns: ['jobTitile'],
+            filterableColumns: {
+                id: [FilterOperator.IN],
+                menteeId: [FilterOperator.EQ],
+            },
+        },
+        reportableColumns: ['jobTitile'],
+        noneditableColumns: ['id', 'createdAt', 'updatedAt', 'deletedAt'],
+        self: {
+            field: 'menteeId',
+            currentUserValue: 'menteeId',
         },
     },
 };

@@ -21,6 +21,9 @@ export class Resume {
     @ManyToOne(() => File, { createForeignKeyConstraints: false })
     file: File;
 
+    @Column()
+    fileId: number;
+    
     @ManyToOne(() => Mentee, { createForeignKeyConstraints: false })
     mentee: Mentee;
 
