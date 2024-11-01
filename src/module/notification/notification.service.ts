@@ -112,7 +112,7 @@ export class NotificationService {
                 content: icsString,
             };
 
-            const googleCalendarLink = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(events[0].title)}&dates=${events[0].startUTC.toISOString().replace(/-|:|\.\d+/g, '')}/${events[0].endUTC.toISOString().replace(/-|:|\.\d+/g, '')}&details=Callmentor+Meeting&location=Online&sf=true&output=xml`;
+            const googleCalendarLink = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(events[0].title)}&dates=${events[0].startUTC.toISOString().replace(/-|:|\.\d+/g, '')}/${events[0].endUTC.toISOString().replace(/-|:|\.\d+/g, '')}&details=Callmentor+Meeting&location=${encodeURIComponent(callLink)}&sf=true&output=xml`;
             // const outlookCalendarLink = `https://outlook.office.com/calendar/0/deeplink/compose?path=/calendar/action/compose&ics=${encodeURIComponent(envConfigObj().general.host + '/calendar/' + events[0].id)}`;
             const outlookCalendarLink =
                 envConfigObj().general.host + '/calendar/' + events[0].id;
