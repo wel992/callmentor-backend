@@ -30,7 +30,7 @@ export class MeetingService {
     // async getAllMeetingsRescheduledRequestsToBeRejected():Promise<Meeting[]>{
     //     const nowTime = new Date();
     //     const queryStartTime = new Date();
-    //     queryStartTime.setHours( queryStartTime.getHours() + 12);
+    //     queryStartTime.setHours( queryStartTime.getHours() + 2);
     //     return await this.meetingRepo.find({
     //         relations:{order: {mentor: {user: true}, mentee: {user: true}}, meetingStatus: true}, 
     //         where:[{start: Between(nowTime, queryStartTime)}, {rescheduledStart: Between(nowTime, queryStartTime)}]
