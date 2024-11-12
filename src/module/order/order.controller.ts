@@ -627,9 +627,9 @@ export class OrderController {
             throw new ForbiddenException('The order does not belong to the user.');
         }
 
-        //Check if the first meeting is 12 hours ahead:
+        //Check if the first meeting is 2 hours ahead:
         const now = new Date();
-        now.setHours(now.getHours() + 12);
+        now.setHours(now.getHours() + 2);
         const startTimeOfFirstMeeting =
             this.orderService.getFirstMeetingStartTimeFromOrder(orderDetail.order);
 
@@ -673,14 +673,14 @@ export class OrderController {
                     );
                 } else {
                     if (isMentor) {
-                        //Mentor can canel order within 12 hours.
-                        //Mentor cannot cancel order within 12 hours
+                        //Mentor can canel order within 2 hours.
+                        //Mentor cannot cancel order within 2 hours
                         // throw new BadRequestException(
-                        //     'A mentor cannot cancel an order when the first meeting starts within 12 hours.'
+                        //     'A mentor cannot cancel an order when the first meeting starts within 2 hours.'
                         // );
                     } else {
-                        //Partial Refund if mentee cancel the order within 12 hours
-                        refundRatio = 0.7;
+                        //Partial Refund if mentee cancel the order within 2 hours
+                        refundRatio = 0.8;
                         mentorTransferRatio = 1 - refundRatio;
                     }
                 }
@@ -870,10 +870,10 @@ export class OrderController {
         }
 
         const now = new Date();
-        now.setHours(now.getHours() + 12); //12 hours later
+        now.setHours(now.getHours() + 2); //2 hours later
         if (meetingDetail.start < now) {
             throw new BadRequestException(
-                'You can only reschedule the meeting at least 12 hours before the meeting starts.'
+                'You can only reschedule the meeting at least 2 hours before the meeting starts.'
             );
         }
 
@@ -886,7 +886,7 @@ export class OrderController {
 
         //Notify the mentor about this bad news via websocket and email.
         const link = `${envConfigObj().general.frontendHost}/#/mentor/order-details/${meetingDetail.order.id}`;
-        const notificationContentToMentor = `<p>Your mentee ${meetingDetail.order.mentee.user.firstName} ${meetingDetail.order.mentee.user.lastName} has just requested a meeting reschedule with you! Please go to <a href="${link}" target="_blank">order</a> and confirm the order.</p> <p>PS: If the new proposed start time is not responded to within 12 hours of the meeting start time, the new proposal will be automatically rejected.</p>`;
+        const notificationContentToMentor = `<p>Your mentee ${meetingDetail.order.mentee.user.firstName} ${meetingDetail.order.mentee.user.lastName} has just requested a meeting reschedule with you! Please go to <a href="${link}" target="_blank">order</a> and confirm the order.</p> <p>PS: If the new proposed start time is not responded to within 2 hours of the meeting start time, the new proposal will be automatically rejected.</p>`;
         this.realtimeService.publishNotificationToUserViaSocket(
             meetingDetail.order.mentor.userId,
             notificationContentToMentor
@@ -923,17 +923,17 @@ export class OrderController {
         }
 
         const now = new Date();
-        now.setHours(now.getHours() + 12); //12 hours later
+        now.setHours(now.getHours() + 2); //2 hours later
         if (meetingDetail.rescheduledStart > meetingDetail.start) {
             if (meetingDetail.start < now) {
                 throw new BadRequestException(
-                    'There are no more then 12 hours left before the old meeting time. The new time has been automatically rejected.'
+                    'There are no more then 2 hours left before the old meeting time. The new time has been automatically rejected.'
                 );
             }
         } else {
             if (meetingDetail.rescheduledStart < now) {
                 throw new BadRequestException(
-                    'There are no more then 12 hours left before the pending rescheduled meeting time. The new time has been automatically rejected.'
+                    'There are no more then 2 hours left before the pending rescheduled meeting time. The new time has been automatically rejected.'
                 );
             }
         }

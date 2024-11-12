@@ -1,7 +1,7 @@
 # Callmentor Backend
 
 ### How to Launch the Dev Server
-1. npm install (npm i)
+1. npm install --legacy-peer-deps
 2. setup .env
 3. npm run start:dev
 

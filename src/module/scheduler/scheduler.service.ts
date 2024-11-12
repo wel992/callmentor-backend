@@ -190,7 +190,7 @@ export class SchedulerService {
     }
 
     //At 0 and 30 minutes past the hour
-    //Automatically reject meeting rescheduling request, if the original start time, or the new requested start time, is no more than 12 hours left.
+    //Automatically reject meeting rescheduling request, if the original start time, or the new requested start time, is no more than 2 hours left.
     @Cron('0 */30 * * * *')
     async scanAndRejectMeetingReschedulingRequest() {
         this.logger.log(
@@ -199,7 +199,7 @@ export class SchedulerService {
         //const meetings = await this.meetingSerivce.getAllMeetingsRescheduledRequestsToBeRejected();
         const nowTime = new Date();
         const queryStartTime = new Date();
-        queryStartTime.setHours(queryStartTime.getHours() + 12);
+        queryStartTime.setHours(queryStartTime.getHours() + 2);
         const meetings = await this.meetingRepo.find({
             relations: {
                 order: { mentor: { user: true }, mentee: { user: true } },
@@ -243,8 +243,8 @@ export class SchedulerService {
                 //Let both mentee and mentor know that the rescheduling request has been automatically rejected
                 const linkMentor = `${envConfigObj().general.frontendHost}/#/mentor/order-details/${meeting.order.id}`;
                 const linkMentee = `${envConfigObj().general.frontendHost}/#/order-details/${meeting.order.id}`;
-                const notificationContentMentor = `The meeting reschedule request has been automatically rejected by Callmentor as it was not accepted or declined by the mentor 12 hours before the original start time. The meeting will starts at the original time as shown above. Please go to <a href="${linkMentor}" target="_blank">order</a> and check details.`;
-                const notificationContentMentee = `The meeting reschedule request has been automatically rejected by Callmentor as it was not accepted or declined by the mentor 12 hours before the original start time. The meeting will starts at the original time as shown above. Please go to <a href="${linkMentee}" target="_blank">order</a> and check details.`;
+                const notificationContentMentor = `The meeting reschedule request has been automatically rejected by Callmentor as it was not accepted or declined by the mentor 2 hours before the original start time. The meeting will starts at the original time as shown above. Please go to <a href="${linkMentor}" target="_blank">order</a> and check details.`;
+                const notificationContentMentee = `The meeting reschedule request has been automatically rejected by Callmentor as it was not accepted or declined by the mentor 2 hours before the original start time. The meeting will starts at the original time as shown above. Please go to <a href="${linkMentee}" target="_blank">order</a> and check details.`;
                 const meetingLinkMentor = `${envConfigObj().general.frontendHost}/#/mentor/zoom-meeting/${meeting.id}`;
                 const meetingLinkMentee = `${envConfigObj().general.frontendHost}/#/zoom-meeting/${meeting.id}`;
                 this.realtimeService.publishNotificationToUserViaSocket(
@@ -400,7 +400,7 @@ export class SchedulerService {
             ) {
                 //Notify mentor
                 const link = `${envConfigObj().general.frontendHost}/#/mentor/order-details/${order.id}`;
-                const notificationContent = `Reminder: There is an order with ${order.mentee.user.firstName} ${order.mentee.user.lastName} pending approval. Please go to <a href="${link}" target="_blank">order</a> and confirm the order; otherwise, it will be automatically canceled 12 hours before the meeting.`;
+                const notificationContent = `Reminder: There is an order with ${order.mentee.user.firstName} ${order.mentee.user.lastName} pending approval. Please go to <a href="${link}" target="_blank">order</a> and confirm the order; otherwise, it will be automatically canceled 12 hours before the first meeting.`;
                 this.realtimeService.publishNotificationToUserViaSocket(
                     order.mentor.userId,
                     notificationContent
