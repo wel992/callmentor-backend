@@ -90,22 +90,7 @@ export class AuthService {
             throw new BadRequestException('No such a user!');
         }
         
-        if((new Date().getTime() - user.lastLockoutTime.getTime()) >= this.LOCKOUT_TIMEOUT_MINUTES * 60000){
-            //Allow user to try after 15 min of lockout
-            if(user.loginAttempt >= this.MAX_LOGIN_ATTEMPT){
-                user.loginAttempt = 0;
-            }
-            
-        }
-        else{
-            throw new InternalServerErrorException(
-                'Your account is locked because of too many login attempts. Please try again in ' + this.LOCKOUT_TIMEOUT_MINUTES + ' minutes.'
-            );
-        }
-
-        if(user.loginAttempt >= this.MAX_LOGIN_ATTEMPT){
-            user.lastLockoutTime = new Date();
-            user = await this.userRepo.save(user);
+        if((new Date().getTime() - user.lastLockoutTime.getTime()) < this.LOCKOUT_TIMEOUT_MINUTES * 60000){
             throw new InternalServerErrorException(
                 'Your account is locked because of too many login attempts. Please try again in ' + this.LOCKOUT_TIMEOUT_MINUTES + ' minutes.'
             );
@@ -126,6 +111,15 @@ export class AuthService {
 
         user.loginAttempt += 1;
         user = await this.userRepo.save(user);
+
+        if(user.loginAttempt == this.MAX_LOGIN_ATTEMPT){
+            user.lastLockoutTime = new Date();
+            user.loginAttempt = 0;
+            user = await this.userRepo.save(user);
+            throw new InternalServerErrorException(
+                'Your account is locked because of too many login attempts. Please try again in ' + this.LOCKOUT_TIMEOUT_MINUTES + ' minutes.'
+            );
+        }
         throw new BadRequestException('Wrong password!');
     }
 
