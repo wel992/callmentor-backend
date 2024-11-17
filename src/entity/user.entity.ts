@@ -81,6 +81,11 @@ export class User {
     @OneToMany(() => Experience, (experience: Experience) => experience.user)
     experience: Experience[];
 
+    @Column({
+        default: '2020-01-01',
+    })
+    lastLockoutTime: Date;
+
     toJSON () {
         delete this.passwordHashed;
         return this;

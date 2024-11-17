@@ -16,6 +16,7 @@ import { OrderStatus } from '@/entity/orderStatus.entity';
 import { ReportStatus } from '@/entity/reportStatus.entity';
 import { IcsModule } from '../ics/ics.module';
 import { ServiceModule } from '../service/service.module';
+import { Mentee } from '@/entity/mentee.entity';
 
 @Module({
     imports: [
@@ -28,6 +29,8 @@ import { ServiceModule } from '../service/service.module';
             MeetingStatus,
             OrderStatus,
             ReportStatus,
+            Mentor,
+            Mentee
         ]),
         RealtimeModule,
         NotificationModule,

@@ -73,9 +73,11 @@ export class AuthService {
     @InjectRepository(Notification)
     private notificationRepo: Repository<Notification>;
 
-    public MAX_LOGIN_ATTEMPT = 3;
+    public MAX_LOGIN_ATTEMPT = 5;
 
     public EXPIRE_HOURS = 2;
+
+    private LOCKOUT_TIMEOUT_MINUTES = 15
 
     public PASSWORD_RESET_TOKEN_EXPIRE_MINUTES = 30;
 
@@ -87,10 +89,25 @@ export class AuthService {
         if (!user) {
             throw new BadRequestException('No such a user!');
         }
-
-        if (user.loginAttempt >= this.MAX_LOGIN_ATTEMPT) {
+        
+        if((new Date().getTime() - user.lastLockoutTime.getTime()) >= this.LOCKOUT_TIMEOUT_MINUTES * 60000){
+            //Allow user to try after 15 min of lockout
+            if(user.loginAttempt >= this.MAX_LOGIN_ATTEMPT){
+                user.loginAttempt = 0;
+            }
+            
+        }
+        else{
             throw new InternalServerErrorException(
-                'Your account is locked because of too many login attempts. '
+                'Your account is locked because of too many login attempts. Please try again in ' + this.LOCKOUT_TIMEOUT_MINUTES + ' minutes.'
+            );
+        }
+
+        if(user.loginAttempt >= this.MAX_LOGIN_ATTEMPT){
+            user.lastLockoutTime = new Date();
+            user = await this.userRepo.save(user);
+            throw new InternalServerErrorException(
+                'Your account is locked because of too many login attempts. Please try again in ' + this.LOCKOUT_TIMEOUT_MINUTES + ' minutes.'
             );
         }
 
@@ -346,6 +363,7 @@ export class AuthService {
                 mentorActive: false,
                 payoutReady: false,
                 unReadMessages: 0,
+                lastLockoutTime: new Date(),
                 toJSON() {
                     delete this.passwordHashed;
                     return this;
