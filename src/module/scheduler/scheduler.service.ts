@@ -1,10 +1,10 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { RealtimeService } from '../realtime/realtime.service';
 import { NotificationService } from '../notification/notification.service';
 import { InjectRepository } from '@nestjs/typeorm';
 import Timeslot from '@/entity/timeslot.entity';
-import { Between, In, LessThan, LessThanOrEqual, Repository } from 'typeorm';
+import { Between, In, LessThan, LessThanOrEqual, MoreThan, Repository } from 'typeorm';
 import { StripeService } from '../stripe/stripe.service';
 import { Order } from '@/entity/order.entity';
 import { Report } from '@/entity/report.entity';
@@ -16,6 +16,9 @@ import { ReportStatus } from '@/entity/reportStatus.entity';
 import { EventForICS } from '../ics/dto/eventModel.dto';
 import { envConfigObj } from '@/config';
 import { ServiceService } from '../service/service.service';
+import { Mentor } from '@/entity/mentor.entity';
+import { Mentee } from '@/entity/mentee.entity';
+import { MailerService } from '@nestjs-modules/mailer';
 
 @Injectable()
 export class SchedulerService {
@@ -40,7 +43,13 @@ export class SchedulerService {
         @InjectRepository(MeetingStatus)
         private readonly meetingStatusRepo: Repository<MeetingStatus>,
         @InjectRepository(OrderStatus)
-        private readonly orderStatusRepo: Repository<OrderStatus>
+        private readonly orderStatusRepo: Repository<OrderStatus>,
+        @InjectRepository(Mentor)
+        private readonly mentorRepo: Repository<Mentor>,
+        @InjectRepository(Mentee)
+        private readonly menteeRepo: Repository<Mentee>,
+        @Inject(MailerService)
+        private readonly mailerService: MailerService,
     ) {}
 
     //For testing only.
@@ -703,5 +712,46 @@ export class SchedulerService {
         await this.serviceService.createTimeslotsBasedOnAvailability();
 
         this.logger.log('Executed Create Timeslots Based On Availability job.');
+    }
+
+    //At 00:00 every Sunday
+    @Cron('0 0 0 * * 7')
+    async sendWeeklyReport() {
+        this.logger.log('Start executing weekly report job...');
+        const dateOffset = 24 * 60 * 60 * 1000 * 7; //7 days
+        const SevenDaysAgo = new Date();
+        SevenDaysAgo.setTime(SevenDaysAgo.getTime() - dateOffset); //7 days ago
+        const weeklyNewOrderNumber = await this.orderRepo.count({
+            where: { 
+                createdAt: MoreThan(SevenDaysAgo)
+            },
+        });
+        const weeklyNewMentorNumber = await this.mentorRepo.count({
+            where: { 
+                createdAt: MoreThan(SevenDaysAgo)
+            },
+        });
+        const weeklyNewMenteeNumber = await this.menteeRepo.count({
+            where: { 
+                createdAt: MoreThan(SevenDaysAgo)
+            },
+        });
+        const targetUserEmail = ['info@call-mentor.com', 'lishang9412@gmail.com'];
+        const mailOptions = {
+            to: targetUserEmail, // list of receivers
+            from: {
+                name: 'Callmentor',
+                address: process.env.EMAIL_SENDER, // sender address
+            },
+            subject: 'Callmentor Weekly Report', // Subject line
+            template: './email_template_v2',
+            context: {
+                content: `<p>WeeklyNewOrderNumber: ${weeklyNewOrderNumber}; WeeklyNewMentorNumber: ${weeklyNewMentorNumber}; weeklyNewMenteeNumber: ${weeklyNewMenteeNumber}.</p>`,
+            },
+        };
+        //Send email
+        await this.mailerService.sendMail(mailOptions);
+
+        this.logger.log('Executed weekly report job.');
     }
 }
