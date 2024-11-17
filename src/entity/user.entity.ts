@@ -81,7 +81,9 @@ export class User {
     @OneToMany(() => Experience, (experience: Experience) => experience.user)
     experience: Experience[];
 
-    @Column({ default: () => new Date(2020, 1, 1) })
+    @Column({
+        default: '2020-01-01',
+    })
     lastLockoutTime: Date;
 
     toJSON () {
