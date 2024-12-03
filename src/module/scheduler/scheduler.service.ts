@@ -705,7 +705,7 @@ export class SchedulerService {
     //     this.logger.log('Executed monthly payout job.');
     // }
 
-    @Cron('0 0 0 28 * *')
+    @Cron('0 0 0 * * 1')
     async createTimeslotsBasedOnAvailability() {
         this.logger.log('Started Create Timeslots Based On Availability job.');
 

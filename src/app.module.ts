@@ -25,6 +25,7 @@ import { MentorModule } from './module/mentor/mentor.module';
 import { SchedulerOnDemandModule } from './module/schedulerOnDemand/schedulerOnDemand.module';
 import { APP_FILTER } from '@nestjs/core';
 import { NotFoundExceptionFilter } from './notFoundExceptionFilter';
+import { GoogleCalendarModule } from './module/oauthCalendar/googleOauthCalendar.module';
 
 @Injectable()
 export class StartupService implements OnApplicationBootstrap {
@@ -109,6 +110,7 @@ export class StartupService implements OnApplicationBootstrap {
         RealtimeModule,
         SearchModule,
         MentorModule,
+        GoogleCalendarModule,
         ScheduleModule.forRoot(),
         // SchedulerOnDemandModule,
         //Start scheduler only on production mode.
